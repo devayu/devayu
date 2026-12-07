@@ -8,11 +8,14 @@ export default function PageHeader({
   title,
   intro,
   children,
+  rule = true,
 }: {
   n: string;
   title: string;
   intro?: string;
   children?: React.ReactNode;
+  /** The tide line under the head. Off where a sea starts right below (its shore is the line). */
+  rule?: boolean;
 }) {
   return (
     <header className="page-head">
@@ -26,7 +29,7 @@ export default function PageHeader({
       </h1>
       {intro ? <p className="page-head-intro">{intro}</p> : null}
       {children}
-      <WaterRule />
+      {rule ? <WaterRule /> : null}
     </header>
   );
 }

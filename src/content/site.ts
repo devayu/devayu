@@ -11,15 +11,14 @@ export const nav = [
 
 export const contactCard = {
   heading: "Let's talk about what you're building.",
-  body: "A role on your team or a project of your own: either way, a short call is the fastest way to see if I'm the right person for it.",
+  body: "Hiring for a role, or building something of your own? A short call is the fastest way to find out if I'm the right fit.",
   book: "Book a call",
   copy: "Copy",
   copied: "Copied",
 };
 
 export const footer = {
-  colophon: "Built with Next.js, GSAP and a hand-written WebGL fluid shader. Set in Host Grotesk.",
-  updated: "Updated December 2026",
+  colophon: "Designed and built by me, with Next.js, GSAP and a WebGL water shader. Set in Host Grotesk.",
 };
 
 export const meta = {
@@ -27,5 +26,5 @@ export const meta = {
   url: "https://devayu.vercel.app",
   title: "Ayush Maurya (devayu) · Senior full stack engineer",
   description:
-    "Senior full stack engineer in India, 5+ years. Fraud prevention, authorization and a hotel booking engine at Pilot; four years of healthcare software at agilon Health. React, Next.js, Node.js, Spring Boot.",
+    "Senior full stack engineer in India who also designs, 5+ years. Fraud prevention, permissions and a hotel booking engine at Pilot; four years of healthcare software at agilon Health. React, Next.js, Node.js, Spring Boot.",
 };

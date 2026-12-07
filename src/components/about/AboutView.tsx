@@ -10,9 +10,9 @@ import "./about.css";
 
 // /about, the long-form log. Experience as a tide table whose rows open to the
 // full résumé record (native <details>, so it works without JS; each entry
-// carries the work id, so /about#pilot lands on it open). Then recognition and
-// education as two small rows, then skills: the core six large, the résumé
-// groups as a table. One light at a time on every table.
+// carries the work id, so /about#pilot lands on it open). Then skills (the core
+// six large, the rest as a table), which recruiters look for next, and last
+// recognition and education as two small rows. One light at a time on every table.
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -50,7 +50,7 @@ function Experience() {
             <span>{c.heading}</span>
           </span>
         </h2>
-        <p className="about-note">{c.note}</p>
+        {c.note ? <p className="about-note">{c.note}</p> : null}
       </div>
 
       <div className="tide about-log" data-lit={lit ?? undefined} onPointerLeave={() => setLit(null)}>
@@ -119,7 +119,7 @@ function Recognition() {
   const [lit, setLit] = useState<string | null>(null);
   const { award, education } = personalInfo;
   const rows = [
-    { id: "award", what: award.name, sub: `${c.awardFor} ${award.for}`, where: award.from, when: "" },
+    { id: "award", what: award.name, sub: `${c.awardFor} ${award.for}`, where: award.from, when: award.year },
     { id: "education", what: education.degree, sub: "", where: education.school, when: education.years },
   ];
 
@@ -217,8 +217,8 @@ export default function AboutView() {
     <>
       <PageHeader n={aboutPage.n} title={aboutPage.title} intro={aboutPage.intro} />
       <Experience />
-      <Recognition />
       <Skills />
+      <Recognition />
     </>
   );
 }

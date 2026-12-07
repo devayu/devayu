@@ -17,8 +17,8 @@
   --color-rule: rgb(14 26 36 / 0.12); /* hairlines: every divider inside a section */
   --color-water: #1f5f8b; /* sounding blue: water, curves, gauge, links in tables */
   --color-water-deep: #174a6d;
-  --color-signal: #c63a23; /* harbour light: the primary action and "now" only */
-  --color-signal-deep: #a92f1b;
+  --color-signal: #0e1a24; /* the primary action (Book a call): deep ink, found by contrast, not by hue */
+  --color-signal-deep: #24394a; /* its hover: a touch lighter */
   --color-sea: #d5e2e8; /* the still-water band behind tables */
 
   /* type scale (fluid) */

@@ -2,7 +2,7 @@
 
 import Clock from "@/components/site/Clock";
 import { contactPage } from "@/content/contact";
-import { personalInfo, socialLinks } from "@/data/personal";
+import { socialLinks } from "@/data/personal";
 import { useRef, useState } from "react";
 import { useWaterSurface } from "../water/Water";
 
@@ -10,19 +10,14 @@ type Channel = { id: string; name: string; note: string; href: string; at: strin
 
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-// Every way to reach me, in the order a visitor is most likely to want them,
-// set as a tide table on still water. One row lit at a time.
+// The rest of my links (the call and the email sit above, under the intro), set as a tide
+// table on still water. One row lit at a time.
 function channels(): Channel[] {
-  const { email, call } = contactPage.channels;
   const social = ["LinkedIn", "GitHub", "X"]
     .map((name) => socialLinks.find((s) => s.name === name))
     .filter((s): s is NonNullable<typeof s> => s !== undefined)
     .map((s) => ({ id: s.name.toLowerCase(), name: s.name, note: s.note, href: s.url, at: bare(s.url), external: true }));
-  return [
-    { id: "email", name: email.name, note: email.note, href: `mailto:${personalInfo.email}`, at: personalInfo.email, external: false },
-    { id: "call", name: call.name, note: call.note, href: personalInfo.calendarLink, at: bare(personalInfo.calendarLink), external: true },
-    ...social,
-  ];
+  return social;
 }
 
 export default function Channels() {
@@ -34,7 +29,7 @@ export default function Channels() {
 
   return (
     <section className="contact-sea-band" aria-labelledby="channels-h" data-rise-scope>
-      <div ref={sea} className="contact-sea" data-water-surface aria-hidden />
+      <div ref={sea} className="contact-sea" data-water-surface data-flow-target aria-hidden />
       <div className="contact-channels-inner">
         <header className="door-head channels-head">
           <p className="door-n" aria-hidden>

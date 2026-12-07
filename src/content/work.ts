@@ -7,11 +7,11 @@ export const workPage = {
   n: "01",
   title: "Work",
   intro:
-    "Five things I've built: three on my own time and two for clients. Under them, the jobs where most of my work happens. Open any row for its full record.",
+    "Things I've built, on my own time and for clients, and under them the jobs where most of my work happens.",
   projectsHeading: "Projects",
   jobsHeading: "Where I've worked",
   jobsLink: "Full history",
-  jobsColumns: { no: "No.", from: "From", where: "Where", what: "What", mark: "Mark" },
+  jobsColumns: { no: "No.", from: "When", where: "Company", what: "What", mark: "Impact" },
   since: "Since",
 };
 

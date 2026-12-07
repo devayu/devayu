@@ -6,7 +6,7 @@ export const fragmentsPage = {
   n: "03",
   title: "Fragments",
   intro:
-    "I keep a running file of things worth keeping: notes, quotes and images I collect while I read and build. This is that file, dated as it fills, newest first.",
+    "Notes, quotes and images I keep while I read and build. Newest first.",
   heading: "The file",
   columns: {
     no: "No.",

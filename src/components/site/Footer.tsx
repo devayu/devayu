@@ -52,7 +52,6 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {personalInfo.name} · {personalInfo.handle}
           </p>
-          <p>{footer.updated}</p>
           <BackToTop>
             Back to top <span aria-hidden>↑</span>
           </BackToTop>

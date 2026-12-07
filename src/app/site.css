@@ -1036,11 +1036,11 @@ main[data-surfacing] {
   font-size: 1.1875rem;
 }
 .btn-signal > .lg-surface .lg-surface__tint {
-  background: rgb(198 58 35 / 0.92);
+  background: rgb(14 26 36 / 0.92);
   transition: background-color var(--duration-micro) var(--ease-swell);
 }
 .btn-signal:hover > .lg-surface .lg-surface__tint {
-  background: rgb(169 47 27 / 0.95);
+  background: rgb(36 57 74 / 0.95);
 }
 .btn-label {
   white-space: nowrap;

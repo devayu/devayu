@@ -19,7 +19,7 @@ export const personalInfo = {
     href: "https://github.com/devayu/beacon",
     blurb: "an accessibility checker that scans websites and helps teams decide what to fix first",
   },
-  award: { name: "CTO Recognition Award", from: "agilon Health", for: "high-impact backend engineering" },
+  award: { name: "CTO Recognition Award", from: "agilon Health", for: "high-impact backend engineering", year: "2024" },
   education: { school: "Sharda University", degree: "B.Tech in Computer Science", years: "2018 – 2022" },
 };
 

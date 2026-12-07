@@ -1,12 +1,11 @@
 // Home page copy. Facts come from src/data.
 
 export const home = {
-  claim: "I take systems from first sketch to production.",
-  intro: "Senior software engineer, full stack, 5+ years. Now at Pilot, building the parts of a travel booking product that have to be right.",
+  claim: "Engineer who cares how things look.",
+  intro: "Senior full stack engineer, 5+ years. I work on travel booking at Pilot, and design and build sites for clients on the side.",
   tideHeading: "The record",
-  tideColumns: { no: "No.", from: "From", where: "Where", what: "What", mark: "Mark" },
+  tideColumns: { no: "No.", from: "When", where: "Company", what: "What", mark: "Impact" },
   workHeading: "Selected work",
-  workIntro: "Things I've built outside the day job, and two for clients. Open a row to see it.",
   allWork: "All work",
   open: "Open",
   viewProject: "View project",

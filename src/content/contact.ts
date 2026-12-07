@@ -5,38 +5,15 @@
 export const contactPage = {
   n: "04",
   title: "Contact",
-  intro: "Tell me what you're building and I'll tell you how I'd approach it. Pick the door that fits you.",
+  intro: "Tell me what you're building, and I'll tell you how I'd approach it.",
 
-  hiring: {
-    n: "01",
-    heading: "Hiring?",
-    body: "If you're filling a role, here's where I am now and where to read the rest.",
-    nowLabel: "Now",
-    /** Joined with the role and company from src/data/work.ts: "<role> at <company>, since <from>". */
-    nowAt: "at",
-    nowSince: "since",
-    historyLabel: "History",
-    historyLink: "My full work history is on LinkedIn",
-    emailLabel: "Email",
-  },
-
-  project: {
-    n: "02",
-    heading: "Have a project?",
-    body: "Bring the idea, the problem or the half-built thing. A short call is the quickest way for me to understand it.",
-    callLabel: "Call",
-    emailLabel: "Email",
-    codeLabel: "Code",
-    codeLink: "See how I write code on GitHub",
-  },
+  /** After the intro; the company comes from src/data/work.ts (the current job). */
+  now: (company: string) => `Right now I'm a senior full stack engineer at ${company}.`,
 
   channels: {
-    n: "03",
-    heading: "Every channel",
+    n: "01",
+    heading: "Elsewhere",
     columns: { no: "No.", name: "Channel", what: "For", at: "Address" },
-    /** Notes for the two channels socialLinks does not carry. The others use socialLinks' notes. */
-    email: { name: "Email", note: "A role, a project, or a question" },
-    call: { name: "Book a call", note: "A short video call, booked on cal.com" },
     whereLabel: "Where I am",
   },
 
