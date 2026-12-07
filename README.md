@@ -1,1 +1,1 @@
-https://devayu.vercel.app/
+https://ayushmaurya.in/
