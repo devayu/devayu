@@ -203,6 +203,9 @@
   inset: 0;
 }
 /* with the water running, the canvas draws the screenshot as it surfaces */
+.project-shot-desktop img {
+  transition: opacity 700ms var(--ease-swell);
+}
 .project-shot-desktop[data-water-ready] img {
   opacity: 0;
 }

@@ -54,12 +54,8 @@
 .hero-sea {
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--color-sea), var(--sea-deep));
-  border-top: 2px solid var(--color-water);
-}
-.hero-sea[data-water-ready] {
-  background: none;
-  border-top-color: transparent;
+  --stand-in: linear-gradient(var(--color-sea), var(--sea-deep));
+  --stand-in-edge: 2px solid var(--color-water);
 }
 .hero-tide {
   position: relative;

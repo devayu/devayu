@@ -30,6 +30,8 @@ const CURL = 18;
 const SPLAT_RADIUS = 0.0022;
 const SPLAT_FORCE = 2600;
 const DPR_CAP = 1.5;
+/** Phones and tablets draw the water a little softer: smoother, and kinder to the battery. */
+const DPR_CAP_TOUCH = 1.25;
 
 const VERT = `#version 300 es
 precision highp float;
@@ -173,6 +175,12 @@ uniform vec2 viewport; uniform vec2 rectPx;
 uniform sampler2D uPanel; uniform vec4 panelRect; uniform float panelOn; uniform float panelRefraction;
 // ripples, caustic light and the living tide line
 uniform sampler2D uWave; uniform vec2 waveTexel; uniform float time;
+// 0..1: how much passing ripples and the flow lift the tide lines. Eased back in after a page
+// change, so the pour hands over to a line that is exactly the swell it landed on.
+uniform float lift;
+// 1: the sea ends in a flowing edge at the bottom too (a wave, no line); 0: a straight cut
+// (the footer's sea, which runs to the end of the page)
+uniform float shoreBottom;
 // light patterns like sun on a pool floor: a slow, tileable iteration (after joltz0r's water caustics)
 float caustic(vec2 p, float t){
   p = mod(p, 6.28318) - 250.0;
@@ -234,7 +242,7 @@ void main(){
     float sx = vScreen.x * viewport.x;
     float yPx = (1.0 - vUv.y) * rectPx.y;
     float swell = 3.2 * sin(sx * 0.011 + time * 0.85) + 1.8 * sin(sx * 0.027 - time * 1.25) + 1.1 * sin(sx * 0.053 + time * 0.6);
-    float linePx = rectPx.y * 0.5 + swell * 0.75 + clamp(vel.y * 14.0, -3.0, 4.0) + (hL + hR) * 6.0;
+    float linePx = rectPx.y * 0.5 + swell * 0.75 + lift * (clamp(vel.y * 14.0, -3.0, 4.0) + (hL + hR) * 6.0);
     float lineMask = smoothstep(1.7, 0.2, abs(yPx - linePx));
     o = vec4(line, lineMask);
   } else {
@@ -242,24 +250,30 @@ void main(){
     // shaded by the flow, quiet unless the pointer moves through it.
     float y = 1.0 - vUv.y;
     float panelRim = 0.0;
-    if (panelOn > 0.5) {
+    // panelOn eases 0..1 when the glass's map first arrives, so the panel fades in, never pops
+    if (panelOn > 0.001) {
       vec2 spx = vec2(vScreen.x, 1.0 - vScreen.y) * viewport;
       vec2 pp = (spx - panelRect.xy) / panelRect.zw;
       if (pp.x >= 0.0 && pp.y >= 0.0 && pp.x <= 1.0 && pp.y <= 1.0) {
         vec4 m = texture(uPanel, pp);
-        vec2 bend = (m.rg - 0.5) * 2.0 * panelRefraction * m.a; // px, the glass bends the water under its rim
+        vec2 bend = (m.rg - 0.5) * 2.0 * panelRefraction * m.a * panelOn; // px, the glass bends the water under its rim
         y += bend.y / rectPx.y;
         vel = texture(uVelocity, vScreen + vec2(bend.x, -bend.y) / viewport).xy * 0.00035;
-        panelRim = max(0.0, (m.b - 0.502) * 2.0) * m.a;
+        panelRim = max(0.0, (m.b - 0.502) * 2.0) * m.a * panelOn;
       }
     }
     // the tide line breathes: two slow swells along the shore, lifted by passing ripples
     float sx = vScreen.x * viewport.x;
     float yPx = y * rectPx.y;
     float swell = 3.2 * sin(sx * 0.011 + time * 0.85) + 1.8 * sin(sx * 0.027 - time * 1.25) + 1.1 * sin(sx * 0.053 + time * 0.6);
-    float linePx = 9.0 + swell + clamp(vel.y * 0.35 * rectPx.y, -3.0, 5.0) + (hL + hR) * 6.0;
+    float linePx = 9.0 + swell + lift * (clamp(vel.y * 0.35 * rectPx.y, -3.0, 5.0) + (hL + hR) * 6.0);
     float lineMask = smoothstep(1.7, 0.2, abs(yPx - linePx));
     float body = smoothstep(linePx - 0.8, linePx + 1.2, yPx);
+    // the far shore: the water ends in its own slow swell, softly, with no line
+    float fromBottom = rectPx.y - yPx;
+    // close to straight: a slight drift, not a wave
+    float swellB = 1.1 * sin(sx * 0.009 - time * 0.55) + 0.6 * sin(sx * 0.023 + time * 0.8) + 0.3 * sin(sx * 0.047 - time * 0.4);
+    body *= mix(1.0, smoothstep(9.0 + swellB - 1.0, 9.0 + swellB + 1.5, fromBottom), shoreBottom);
     // foam just under the line, broken up along the shore
     float foam = smoothstep(14.0, 0.0, yPx - linePx) * body * (0.45 + 0.55 * noise(vec2(sx * 0.035 + time * 0.4, time * 0.25)));
     // light catching the moving surface: a gentle sheen, never a hole
@@ -296,10 +310,11 @@ export class WaterEngine {
   private lensTex: WebGLTexture | null = null;
 
   private lensRefraction = 28;
+  /** How much ripples and flow lift the tide lines (0..1); see the shader's lift. */
+  lift = 1;
 
   static capable(): boolean {
     if (typeof window === "undefined") return false;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return false;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2");
@@ -394,7 +409,8 @@ export class WaterEngine {
 
   resize() {
     const gl = this.gl;
-    const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    const touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, touch ? DPR_CAP_TOUCH : DPR_CAP);
     const w = Math.round(window.innerWidth * dpr);
     const h = Math.round(window.innerHeight * dpr);
     this.canvas.width = w;
@@ -555,6 +571,8 @@ export class WaterEngine {
   }
 
   private panelTex: WebGLTexture | null = null;
+  /** When the panel's glass first arrived; it fades in over 700ms from then. */
+  private panelSince = 0;
   private panelRefraction = 24;
 
   /** The glass panel's displacement map, sized to the panel. */
@@ -568,6 +586,7 @@ export class WaterEngine {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (!this.panelTex) this.panelSince = performance.now(); // a resize regenerates the map: no refade
     this.panelTex = tex;
     this.panelRefraction = refraction;
   }
@@ -586,6 +605,7 @@ export class WaterEngine {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     const u = this.use("surface");
+    gl.uniform1f(u.lift, this.lift);
     const { sea, seaDeep, line, ground } = this.colors;
     gl.uniform3fv(u.sea, sea);
     gl.uniform3fv(u.seaDeep, seaDeep);
@@ -615,12 +635,13 @@ export class WaterEngine {
       gl.uniform4f(u.rect, r.left / vw, r.top / vh, r.width / vw, r.height / vh);
       gl.uniform2f(u.rectPx, r.width, r.height);
       gl.uniform1f(u.kind, s.kind === "image" ? 0 : s.kind === "sea" ? 1 : 2);
+      gl.uniform1f(u.shoreBottom, s.kind === "sea" && s.el.dataset.shore !== "top" ? 1 : 0);
       const pr = s.kind === "sea" && s.panel && this.panelTex ? s.panel.getBoundingClientRect() : null;
       if (pr && pr.width > 0) {
         gl.uniform1i(u.uPanel, this.bind(3, this.panelTex!));
         gl.uniform4f(u.panelRect, pr.left, pr.top, pr.width, pr.height);
         gl.uniform1f(u.panelRefraction, this.panelRefraction);
-        gl.uniform1f(u.panelOn, 1);
+        gl.uniform1f(u.panelOn, Math.min(1, (performance.now() - this.panelSince) / 700));
       } else {
         gl.uniform1f(u.panelOn, 0);
       }

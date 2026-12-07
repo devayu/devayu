@@ -35,7 +35,7 @@ export default function Hero() {
       </div>
 
       <div className="hero-water">
-        <div ref={sea} className="hero-sea" data-water-surface aria-hidden />
+        <div ref={sea} className="hero-sea" data-water-surface data-flow-target aria-hidden />
         <div className="tide hero-tide" data-lit={lit ?? undefined} onPointerLeave={() => setLit(null)}>
           <h2 className="sr-only">{home.tideHeading}</h2>
           <div className="tide-head" aria-hidden>

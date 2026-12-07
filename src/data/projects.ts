@@ -45,6 +45,29 @@ export const projects: Project[] = [
     },
   },
   {
+    // From the live site (www.kalasatech.com, read 2026-12-07): Next.js on Vercel, styled with
+    // Tailwind; title, description and sections as published; "© 2025" in its footer.
+    id: "kalasa-tech",
+    title: "Kalasa Tech",
+    kind: "Client landing site",
+    description: "A landing site for a technology partner that connects companies with offshore engineering teams.",
+    record: [
+      "Designed and built with Next.js and Tailwind CSS, responsive from phone to desktop.",
+      "A hero with a drawn delivery pipeline, six capability areas, how they work, and a call to get in touch.",
+    ],
+    techStack: ["Next.js", "Tailwind CSS"],
+    liveLink: "https://www.kalasatech.com",
+    featured: true,
+    year: "2025",
+    status: "completed",
+    context: "client work",
+    images: {
+      desktop: "/work/kalasa-1440.webp",
+      mobile: "/work/kalasa-390.webp",
+      alt: "The Kalasa Tech home page: Bridging ideas to execution, beside a diagram of a delivery pipeline.",
+    },
+  },
+  {
     id: "a1-associates",
     title: "A1 Associates",
     kind: "Client landing site",

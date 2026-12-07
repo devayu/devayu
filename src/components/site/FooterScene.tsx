@@ -222,7 +222,7 @@ export default function FooterScene({ children }: { children: React.ReactNode })
           <circle ref={drop} className="foot-drop" cx={m.spring[0]} cy={m.spring[1]} r={3.2} />
         </g>
       </svg>
-      <div ref={sea} className="foot-sea" data-water-surface>
+      <div ref={sea} className="foot-sea" data-water-surface data-shore="top">
         {children}
       </div>
     </div>

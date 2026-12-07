@@ -122,15 +122,12 @@
   border-bottom: 0;
 }
 .frag-sea {
+  position: relative;
   height: clamp(7rem, 18vh, 12rem);
   margin-inline: calc(var(--spacing-gutter) * -1);
   margin-bottom: calc(var(--spacing-band) * -1);
-  background: linear-gradient(var(--color-sea), var(--sea-deep));
-  border-top: 2px solid var(--color-water);
-}
-.frag-sea[data-water-ready] {
-  background: none;
-  border-top-color: transparent;
+  --stand-in: linear-gradient(var(--color-sea), var(--sea-deep));
+  --stand-in-edge: 2px solid var(--color-water);
 }
 
 @media (max-width: 1000px) {

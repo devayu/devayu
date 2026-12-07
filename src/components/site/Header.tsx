@@ -5,76 +5,8 @@ import { personalInfo } from "@/data/personal";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useGlass } from "../glass/glass";
 import Clock from "./Clock";
 import HeaderTide from "./HeaderTide";
-
-// The desktop nav: a glass pill glides under the item you point at and settles back on the
-// current page when you leave. It moves by translate, so the glass stays aligned.
-function GlassNav({ current }: { current: (href: string) => boolean }) {
-  const wrap = useRef<HTMLDivElement>(null);
-  const pill = useRef<HTMLSpanElement>(null);
-  const [at, setAt] = useState<{ x: number; w: number } | null>(null);
-  useGlass(pill, { radius: 999, bleed: 6, optics: { refraction: 10, bezel: 0.8, curvature: 3, chroma: 0.05, blur: 0.5, specular: 0.7, specularWidth: 1.5 } });
-  const path = usePathname();
-
-  const measure = (a: Element | null) => {
-    const w = wrap.current;
-    if (!a || !w) return setAt(null);
-    const r = a.getBoundingClientRect();
-    const wr = w.getBoundingClientRect();
-    setAt({ x: r.left - wr.left - 12, w: r.width + 24 });
-  };
-
-  useEffect(() => {
-    const home = () => {
-      const w = wrap.current;
-      const a = w?.querySelector('a[aria-current="page"]') ?? null;
-      if (!a || !w) return setAt(null);
-      const r = a.getBoundingClientRect();
-      const wr = w.getBoundingClientRect();
-      setAt({ x: r.left - wr.left - 12, w: r.width + 24 });
-    };
-    const id = requestAnimationFrame(home);
-    const w = wrap.current;
-    window.addEventListener("resize", home);
-    w?.addEventListener("pointerleave", home);
-    w?.addEventListener("focusout", home);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("resize", home);
-      w?.removeEventListener("pointerleave", home);
-      w?.removeEventListener("focusout", home);
-    };
-  }, [path]);
-
-  return (
-    <div
-      ref={wrap}
-      className="nav-glass-wrap"
-      onPointerOver={(e) => measure((e.target as HTMLElement).closest("a"))}
-      onFocus={(e) => measure((e.target as HTMLElement).closest("a"))}
-    >
-      <span
-        ref={pill}
-        className="nav-pill"
-        aria-hidden
-        data-on={at ? "" : undefined}
-        style={at ? ({ translate: `${at.x}px 0`, width: `${at.w}px` } as React.CSSProperties) : undefined}
-      />
-      <ol className="site-nav-list">
-        {nav.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href} aria-current={current(item.href) ? "page" : undefined}>
-              <span className="site-nav-n">{item.n}</span>
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 function NavList({ current, onPick }: { current: (href: string) => boolean; onPick?: () => void }) {
   return (
@@ -99,7 +31,8 @@ export default function Header() {
   const toggle = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  useGlass(bar, { radius: 0, bleed: 0, optics: { refraction: 18, bezel: 0.9, curvature: 2.5, chroma: 0.08, blur: 2, specular: 0.35 } });
+  // The bar is frosted (a cheap blur), not liquid glass: a full-width displacement filter is
+  // recomputed on every scroll frame and lags on large, sharp screens. The pill keeps the glass.
 
   const current = (href: string) => {
     const p = decodeURIComponent(path ?? "/");
@@ -144,7 +77,7 @@ export default function Header() {
         </Link>
         <Clock className="site-clock" />
         <nav aria-label="Main" className="site-nav">
-          <GlassNav current={current} />
+          <NavList current={current} />
         </nav>
         <button
           ref={toggle}

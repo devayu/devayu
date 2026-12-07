@@ -25,7 +25,7 @@ export const personalInfo = {
 
 export const socialLinks: SocialLink[] = [
   { name: "GitHub", url: "https://github.com/devayu", note: "Code and side projects" },
-  { name: "LinkedIn", url: "https://www.linkedin.com/in/devayu/", note: "Full work history" },
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/ayushmaurya-work/", note: "Full work history" },
   { name: "X", url: "https://x.com/idntkno_w", note: "Notes in passing" },
 ];
 

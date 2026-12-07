@@ -7,7 +7,7 @@ export const workPage = {
   n: "01",
   title: "Work",
   intro:
-    "Four things I've built: three on my own time and one for a client. Under them, the jobs where most of my work happens. Open any row for its full record.",
+    "Five things I've built: three on my own time and two for clients. Under them, the jobs where most of my work happens. Open any row for its full record.",
   projectsHeading: "Projects",
   jobsHeading: "Where I've worked",
   jobsLink: "Full history",
@@ -182,6 +182,23 @@ export const projectStories: Record<string, ProjectStory> = {
   // No public repo. From src/data/projects.ts and the live site
   // (www.a1associates.ai, read 2026-12-07: page sections, meta tags,
   // robots.txt, sitemap, served by Vercel).
+  // www.kalasatech.com, read 2026-12-07: its HTML (title, meta description, headings) and the
+  // response headers (Next.js on Vercel); Tailwind from its class names.
+  "kalasa-tech": {
+    overview:
+      "Kalasa Tech is a global technology partner: it connects organisations with offshore engineering talent and delivery expertise. This is the landing site I designed and built for them, one page that says what they do, how they work and how to reach them, from a phone up to a desktop.",
+    how: [
+      {
+        title: "One page, four stops",
+        body: "A hero with their line, Bridging ideas to execution, and a drawn pipeline from idea to execution; six capability areas, from product engineering to legacy modernisation; how they work; and a closing call to build something together.",
+      },
+      {
+        title: "Next.js and Tailwind, served as HTML",
+        body: "The page is built with Next.js, styled with Tailwind CSS and served from Vercel, so the words are already in the HTML when it arrives.",
+      },
+    ],
+  },
+
   "a1-associates": {
     overview:
       "A1 Associates is an IT and business consulting company, and this is the landing site I designed and built for them. It's one page that says who they are, lists what they do and gives people a way to reach them, from a phone up to a desktop.",
@@ -273,6 +290,14 @@ export const todo: { project: string; supply: string[] }[] = [
       "Why you moved from the Express and Drizzle backend to Next.js server actions and Prisma.",
       "Whether the Basic and Premium plans ever took payment, or were a gate for the demo.",
       "Why you wrote your own auth with Redis sessions instead of a library.",
+    ],
+  },
+  {
+    project: "kalasa-tech",
+    supply: [
+      "Confirm the year: the site's footer says 2025.",
+      "Confirm the scope: design and build, or build from someone else's design; and permission to name the client.",
+      "Anything measured since launch (leads, rankings), only if it was actually measured.",
     ],
   },
   {

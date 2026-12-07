@@ -6,7 +6,7 @@ export const home = {
   tideHeading: "The record",
   tideColumns: { no: "No.", from: "From", where: "Where", what: "What", mark: "Mark" },
   workHeading: "Selected work",
-  workIntro: "Things I've built outside the day job, and one for a client. Open a row to see it.",
+  workIntro: "Things I've built outside the day job, and two for clients. Open a row to see it.",
   allWork: "All work",
   open: "Open",
   viewProject: "View project",

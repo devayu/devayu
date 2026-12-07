@@ -1,0 +1,402 @@
+/* The flowing UI prototype (/flow). One screen; the water is drawn on .flow-canvas and the words
+   ride above it. The site's own chrome steps aside on this route. */
+
+/* set by FlowStage while it is mounted (a class, not :has(), which the browser re-checks on
+   every change to the page) */
+html.flow-route .site-head,
+html.flow-route .site-foot,
+html.flow-route .tide-gauge,
+html.flow-route .water-canvas {
+  display: none;
+}
+html.flow-route {
+  overflow: hidden;
+}
+
+.flow-stage {
+  --G: clamp(16px, 5vw, 80px);
+  --head: 72px;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+.flow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flow-main {
+  position: absolute;
+  inset: 0;
+}
+.flow-main:focus {
+  outline: none;
+}
+
+/* ——— the header: name and three ways to pour ——— */
+.flow-head {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--head);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 var(--G);
+}
+.flow-head button,
+.flow-head a {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.flow-name {
+  font-weight: 600;
+}
+.flow-head nav {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.25rem);
+}
+.flow-head nav > * {
+  position: relative;
+  color: var(--color-muted);
+  transition: color var(--duration-short) var(--ease-swell);
+}
+.flow-head nav > *:hover,
+.flow-head nav [aria-current] {
+  color: var(--color-ink);
+}
+/* where the water is: a drop under the current place */
+.flow-head nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--color-water);
+}
+
+/* ——— surface ——— */
+.flow-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.flow-surface > * {
+  pointer-events: auto;
+}
+.flow-claim {
+  position: absolute;
+  left: var(--G);
+  right: var(--G);
+  top: calc(var(--head) + clamp(1rem, 5vh, 3.5rem));
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 1rem + 5.6vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.flow-sea-text {
+  position: absolute;
+  left: var(--G);
+  right: var(--G);
+  top: calc(56vh + clamp(1.75rem, 5vh, 3.5rem));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.flow-sea-text p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+.flow-pour {
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  color: var(--color-water-deep);
+  background: none;
+  border: 0;
+  padding: 0.4rem 0;
+  cursor: pointer;
+}
+.flow-pour span {
+  display: inline-block;
+  transition: translate var(--duration-mid) var(--ease-swell);
+}
+.flow-pour:hover span {
+  translate: 0 4px;
+}
+
+/* the surface's words leave first and come back last */
+.flow-claim,
+.flow-sea-text {
+  transition:
+    opacity 380ms var(--ease-swell) 260ms,
+    translate 600ms var(--ease-swell) 200ms;
+}
+.flow-stage:not([data-view="surface"]) .flow-claim {
+  opacity: 0;
+  translate: 0 -24px;
+  transition-delay: 0ms;
+  transition-duration: 220ms, 360ms;
+}
+.flow-stage:not([data-view="surface"]) .flow-sea-text {
+  opacity: 0;
+  translate: 0 40px;
+  transition-delay: 0ms;
+  transition-duration: 200ms, 360ms;
+}
+
+/* ——— work ——— */
+.flow-work-title {
+  position: absolute;
+  z-index: 2;
+  left: var(--G);
+  top: calc(var(--head) + 0.5rem);
+  margin: 0;
+  font-size: clamp(2.2rem, 1rem + 3.4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 260ms var(--ease-swell),
+    translate 420ms var(--ease-swell);
+  pointer-events: none;
+}
+.flow-stage[data-view="work"] .flow-work-title {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 380ms;
+}
+
+.flow-vessels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* each vessel is placed by its spring (FlowStage); without WebGL it draws its own water */
+.flow-vessel {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  background: linear-gradient(var(--color-sea), #c3d4de);
+  box-shadow: inset 0 2px 0 var(--color-water);
+}
+.flow-stage[data-liquid] .flow-vessel {
+  background: none;
+  box-shadow: none;
+}
+.flow-row {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 2.5rem);
+  padding: 0 clamp(1rem, 2.5vw, 2rem);
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-swell);
+}
+.flow-stage[data-view="work"] .flow-row {
+  opacity: 1;
+  transition-duration: 420ms;
+  transition-delay: 420ms;
+}
+.flow-row:focus-visible {
+  outline: 2px solid var(--color-water);
+  outline-offset: -6px;
+  border-radius: 20px;
+}
+.flow-no {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.flow-row-text {
+  display: grid;
+  min-width: 0;
+}
+.flow-row-title {
+  font-size: clamp(1.6rem, 0.9rem + 2.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+/* the eddy: the swollen channel shows the line under its name */
+.flow-row-desc {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: var(--text-body);
+  color: var(--color-muted);
+  transition:
+    opacity 300ms var(--ease-swell),
+    max-height 500ms var(--ease-swell);
+}
+.flow-vessel[data-hover] .flow-row-desc {
+  max-height: 4.5em;
+  opacity: 1;
+  margin-top: 0.4rem;
+  transition-delay: 120ms;
+}
+.flow-row-meta {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--color-muted);
+}
+
+/* ——— project: the pool's contents, where the pool settles ——— */
+.flow-detail {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--head) + 8px);
+  left: calc(var(--G) * 0.5);
+  right: calc(var(--G) * 0.5);
+  bottom: calc(var(--G) * 0.5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 36px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms var(--ease-swell),
+    visibility 0s 200ms;
+}
+.flow-detail[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 500ms var(--ease-swell) 480ms,
+    visibility 0s;
+}
+.flow-detail-inner {
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem);
+}
+.flow-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+.flow-back {
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-water-deep);
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+.flow-detail-meta {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.flow-detail-title {
+  margin: clamp(1rem, 3vh, 2rem) 0 0;
+  font-size: clamp(2.6rem, 1rem + 5vw, 6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.flow-detail-title:focus {
+  outline: none;
+}
+.flow-detail-lead {
+  margin: 1rem 0 0;
+  max-width: 40ch;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+.flow-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+}
+.flow-detail-record {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-detail-record li {
+  padding: 0.75rem 0;
+  border-top: 1px solid rgb(14 26 36 / 0.12);
+}
+.flow-detail-stack {
+  margin: 0.5rem 0 0;
+}
+.flow-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 1.25rem 0 0;
+}
+.flow-detail-links a {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-water-deep);
+}
+.flow-detail-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 rgb(14 26 36 / 0.08);
+}
+
+@media (max-width: 700px) {
+  .flow-row {
+    grid-template-columns: 2.5ch minmax(0, 1fr);
+  }
+  .flow-row-meta {
+    display: none;
+  }
+  .flow-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-stage * {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}

@@ -180,6 +180,18 @@ class WaterHub {
     });
   }
 
+  /** While a page change pours into a sea or a divider line, that one element's water is held
+   *  back (the pour draws it), so only one tide line is ever on screen; released at the hand-off.
+   *  Every other water element keeps drawing. */
+  private held: HTMLElement | null = null;
+  private liftFrom = -1e9;
+  hold(el: HTMLElement | null) {
+    // released: the lines start as the pure swell the pour landed on; ripples and flow ease back
+    if (this.held && !el) this.liftFrom = performance.now();
+    this.held = el;
+    this.wake();
+  }
+
   wake() {
     this.lastActive = performance.now();
     if (!this.raf && this.engine) this.raf = requestAnimationFrame(this.frame);
@@ -210,8 +222,9 @@ class WaterHub {
     this.syncPanel(engine);
     const lensVisible = engine.hasLens && this.stepLens();
     const l = this.lens;
+    engine.lift = this.held ? 0 : Math.min(1, Math.max(0, (now - this.liftFrom) / 1200));
     engine.render(
-      this.surfaces,
+      this.held ? this.surfaces.filter((s) => s.el !== this.held) : this.surfaces,
       lensVisible ? { x: l.x - LENS.width / 2, y: l.y - LENS.height / 2, w: LENS.width, h: LENS.height, alpha: l.alpha } : undefined,
       now / 1000
     );
@@ -238,6 +251,8 @@ export function WaterProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     root.dataset.water = "on";
     hub.attach(engine);
+    // the canvas fades in once it has drawn, while the CSS stand-ins fade out beneath it
+    const ready = requestAnimationFrame(() => requestAnimationFrame(() => (el.dataset.ready = "")));
 
     const move = (e: PointerEvent) => {
       if (e.pointerType === "mouse") hub.pointer(e.clientX, e.clientY);
@@ -252,17 +267,35 @@ export function WaterProvider({ children }: { children: React.ReactNode }) {
       delete root.dataset.water;
       hub.detach();
     };
+    // a click drops a ring; on touch, only a real tap does (a quick touch that didn't move),
+    // so starting a scroll never splashes. Touch never stirs the flow: a swipe isn't a glide.
+    let touchAt: { x: number; y: number; t: number } | null = null;
     const down = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.button === 0) hub.tap(e.clientX, e.clientY);
+      if (e.pointerType === "mouse") {
+        if (e.button === 0) hub.tap(e.clientX, e.clientY);
+      } else touchAt = { x: e.clientX, y: e.clientY, t: performance.now() };
     };
+    const up = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || !touchAt) return;
+      const still = Math.hypot(e.clientX - touchAt.x, e.clientY - touchAt.y) < 10;
+      if (still && performance.now() - touchAt.t < 400) hub.tap(e.clientX, e.clientY);
+      touchAt = null;
+    };
+    const cancel = () => (touchAt = null);
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
+    window.addEventListener("pointerup", up, { passive: true });
+    window.addEventListener("pointercancel", cancel, { passive: true });
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", resize);
     el.addEventListener("webglcontextlost", lost);
     return () => {
+      cancelAnimationFrame(ready);
+      delete el.dataset.ready;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", resize);
       el.removeEventListener("webglcontextlost", lost);
@@ -284,6 +317,11 @@ export function WaterProvider({ children }: { children: React.ReactNode }) {
  * (0 under the water, 1 surfaced) can be tweened; call `wake()` from the
  * tween's onUpdate. Without the engine the handle is inert and the DOM shows.
  */
+/** The water hub, for the page-change pour (null without the provider). */
+export function useWaterHub() {
+  return useContext(Ctx);
+}
+
 export function useWaterSurface(
   ref: React.RefObject<HTMLElement | null>,
   kind: SurfaceKind,
