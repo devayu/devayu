@@ -3,7 +3,7 @@ import { DadaDefs, Manicule, Rotorelief } from "@/components/worlds/dada/art";
 import DadaHeading from "@/components/worlds/dada/DadaHeading";
 import DadaNav from "@/components/worlds/dada/DadaNav";
 import PaperWorld from "@/components/worlds/dada/PaperWorld";
-import "./dada/dada.css";
+import "@/components/worlds/dada/dada.css";
 
 // The dead end, as a Dada room: a missing page declared a readymade.
 export default function NotFound() {

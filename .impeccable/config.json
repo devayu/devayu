@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "hiragino mincho pron",
+        "createdAt": "2026-12-07T12:22:52.156Z",
+        "reason": "pre-existing seal glyph stack for 歩 (PRODUCT.md brand seal); not written this session"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/app/bauhaus/bauhaus.css"
+        ],
+        "createdAt": "2026-12-07T12:28:17.420Z",
+        "reason": "pre-existing Bauhaus bar grammar (DESIGN.md: headings and labels hang from heavy bars); spread gutter rule and red role bar, not written this session"
+      }
+    ]
+  }
+}

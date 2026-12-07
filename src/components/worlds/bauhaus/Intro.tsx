@@ -1,13 +1,39 @@
+"use client";
+
 import { personalInfo } from "@/data/personal";
+import { useRef } from "react";
+import { CAM, SCRUB, WHEN, gsap, takeOver, useGSAP } from "./motion";
 import Reveal from "./Reveal";
 
 // Who I am, as a typophoto spread: the name at poster scale held by a thick
 // red bar (Bayer's Kandinsky poster), the seal as the picture, tilted on its
-// own bar, and a colophon of plain facts.
+// own bar, and a colophon of plain facts. Scrolling in grows the bar, slides
+// the name out from behind it and tips the seal over onto its ledge.
 export default function Intro() {
+  const bar = useRef<HTMLSpanElement>(null);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(WHEN, (ctx) => {
+      const section = bar.current?.closest("section") ?? null;
+      if (!ctx.conditions?.motion || !section) return;
+      const give = takeOver(section);
+      const tl = gsap.timeline({
+        defaults: { ease: CAM },
+        scrollTrigger: { trigger: section, start: "top 85%", end: "top 35%", scrub: SCRUB },
+      });
+      tl.fromTo(".bh-intro-bar", { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0)
+        .fromTo(".bh-h1-a", { x: "-0.9em" }, { x: 0, duration: 0.7 }, 0.1)
+        .fromTo(".bh-h1-b", { x: "-0.6em" }, { x: 0, duration: 0.7 }, 0.25)
+        .fromTo(".bh-seal-plate", { rotate: 0 }, { rotate: -12, duration: 0.6 }, 0.4);
+      return give;
+    });
+    return () => mm.revert();
+  });
+
   return (
     <Reveal className="bh-intro" aria-labelledby="bh-h1" id="who">
-      <span className="bh-intro-bar" aria-hidden />
+      <span ref={bar} className="bh-intro-bar" aria-hidden />
       <h1 id="bh-h1" className="bh-h1">
         <span className="bh-h1-a">i&rsquo;m</span>
         <span className="bh-h1-b">ayush.</span>

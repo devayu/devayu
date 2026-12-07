@@ -12,13 +12,13 @@ Primarily Ayush himself. The site is a personal identity piece first; career out
 
 ## Product Purpose
 
-devayu is Ayush Maurya's personal portfolio. It presents the same person inside four art movements, Bauhaus, Dada, Pop Art and Cubism, chosen from a select screen like rooms in a gallery. Each room tells his whole story in that movement's own language.
+devayu is Ayush Maurya's personal portfolio. It presents the same person inside two art movements, Bauhaus and Pop Art, chosen from a select screen like rooms in a gallery. Each room tells his whole story in that movement's own language.
 
 Success: the visitor leaves remembering him. No specific action (call, email, repo visit) is required for a visit to count as a success, though those paths stay available.
 
 ## Positioning
 
-The portfolio is a gallery of four rooms, not a page. Each room is built from its movement's real practice (its type, materials, composition and the way its art moved), not a filter over a template, and presents the same real content: who Ayush is, where he has worked, what he can do, what he has built, and how to reach him. Ambition: Awwwards-level craft, with micro-interactions that come from each movement.
+The portfolio is a gallery of two rooms, not a page. Each room is built from its movement's real practice (its type, materials, composition and the way its art moved), not a filter over a template, and presents the same real content: who Ayush is, where he has worked, what he can do, what he has built, and how to reach him. Ambition: Awwwards-level craft, with micro-interactions that come from each movement.
 
 ## Operating Context
 
@@ -30,7 +30,7 @@ The portfolio is a gallery of four rooms, not a page. Each room is built from it
 ## Capabilities and Constraints
 
 - Next.js 16 (App Router), React 19, Tailwind CSS 4. Content lives in `src/data/` (projects, work, personal, worlds) and is shared by every room.
-- Rooms: Bauhaus (`/bauhaus`), Dada (`/dada`), Pop Art (`/pop`), Cubism (`/cubism`). Research dossiers for each live in `.impeccable/research/`.
+- Rooms: Bauhaus (`/bauhaus`) and Pop Art (`/pop`). Research dossiers live in `.impeccable/research/`. The Dada and Cubism rooms were removed on 2026-12-07; the Fragments page (`/∅`) and the 404 page keep the Dada paper styling.
 - All sound is generated in the browser (`src/lib/audio`); no recordings are hosted.
 - Fragments needs `NOTION_TOKEN` and `NOTION_DB_ID`; without them the page shows its empty state.
 - Must work well on phones.
@@ -41,7 +41,7 @@ The portfolio is a gallery of four rooms, not a page. Each room is built from it
 - Name: Ayush Maurya. Handle: devayu. Seal: 歩 ("ayu(mu)", to walk).
 - Voice: first person, conversational, as if Ayush is talking directly to the visitor and telling them who he is.
 - Hero sections show only the scene; the name and introduction start below the hero.
-- Each room's interactions come from its movement (for example Bauhaus parts sliding on rails, Dada chance and rubber stamps, Pop silkscreen pulls and misregistration, Cubist planes shifting viewpoint).
+- Each room's interactions come from its movement (Bauhaus parts sliding on rails, Pop silkscreen pulls and misregistration).
 
 ## Evidence on Hand
 

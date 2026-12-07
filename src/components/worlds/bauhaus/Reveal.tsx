@@ -15,11 +15,17 @@ export default function Reveal({ children, margin = "0px 0px -22% 0px", ...rest 
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.dataset.reveal === "scrub") return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
     el.dataset.reveal = "armed";
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
+        // a scroll scene took this section over: it scrubs instead
+        if (el.dataset.reveal !== "armed") {
+          io.disconnect();
+          return;
+        }
         el.dataset.reveal = "in";
         io.disconnect();
       },

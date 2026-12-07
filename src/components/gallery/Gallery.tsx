@@ -1,6 +1,6 @@
 "use client";
 
-import { BauhausArt, CubismArt, DadaArt, PopArt } from "@/components/gallery/panels";
+import { BauhausArt, PopArt } from "@/components/gallery/panels";
 import WorldLink from "@/components/gallery/WorldLink";
 import { worlds, type WorldSlug } from "@/data/worlds";
 import { audio } from "@/lib/audio/manager";
@@ -8,7 +8,7 @@ import { useAudio } from "@/lib/audio/use-audio";
 import { cn } from "@/lib/utils";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-// The select screen: four rooms hung side by side. Highlighting one widens it,
+// The select screen: two rooms hung side by side. Highlighting one widens it,
 // sets its canvas performing and plays its theme; choosing it takes you in.
 
 const readEntered = () => {
@@ -21,7 +21,7 @@ const readEntered = () => {
 const noop = () => () => {};
 
 const Art = ({ slug, active }: { slug: WorldSlug; active: boolean }) =>
-  slug === "bauhaus" ? <BauhausArt /> : slug === "dada" ? <DadaArt active={active} /> : slug === "pop" ? <PopArt active={active} /> : <CubismArt />;
+  slug === "bauhaus" ? <BauhausArt /> : <PopArt active={active} />;
 
 export default function Gallery() {
   const enteredBefore = useSyncExternalStore(noop, readEntered, () => true);
@@ -88,7 +88,7 @@ export default function Gallery() {
       </nav>
 
       <footer className="gallery-foot">
-        <p>Four movements, one person. Pick a room.</p>
+        <p>Two movements, one person. Pick a room.</p>
         <WorldLink href="/%E2%88%85" className="gallery-foot-link" tabIndex={gate ? -1 : undefined}>
           Fragments
         </WorldLink>
@@ -98,7 +98,7 @@ export default function Gallery() {
         <div className="gallery-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
           <div className="gallery-gate-inner">
             <h1 id="gate-title" className="gallery-gate-title">
-              Four movements.
+              Two movements.
               <br />
               One person.
             </h1>

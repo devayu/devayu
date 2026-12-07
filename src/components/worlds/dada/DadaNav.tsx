@@ -1,7 +1,7 @@
 "use client";
 
 import WorldLink from "@/components/gallery/WorldLink";
-import { getWorld, worlds, type WorldSlug } from "@/data/worlds";
+import { worlds, type WorldSlug } from "@/data/worlds";
 import { audio } from "@/lib/audio/manager";
 import { useAudio } from "@/lib/audio/use-audio";
 import { Gramophone, Manicule } from "./art";
@@ -13,8 +13,6 @@ const TICKETS: Record<WorldSlug | "gallery", { stamp: string; serial: string; to
   gallery: { stamp: "retour", serial: "0000", tone: "ink" },
   bauhaus: { stamp: "genehmigt", serial: "1919", tone: "aged" },
   pop: { stamp: "ja", serial: "1956", tone: "orange" },
-  cubism: { stamp: "dada", serial: "1907", tone: "green" },
-  dada: { stamp: "dada", serial: "1916", tone: "aged" },
 };
 
 export function SoundTag({ compact }: { compact?: boolean }) {
@@ -38,13 +36,12 @@ export function SoundTag({ compact }: { compact?: boolean }) {
           </span>
         </span>
       </button>
-      <p className="dd-tag-desc">{getWorld("dada").sound}</p>
+      <p className="dd-tag-desc">a sound poem, by chance</p>
     </div>
   );
 }
 
 export default function DadaNav({ label = "Rooms", sound = true }: { label?: string; sound?: boolean }) {
-  const others = worlds.filter((w) => w.slug !== "dada");
   return (
     <nav className="dd-nav" aria-label={label}>
       <ul className="dd-tickets">
@@ -57,13 +54,13 @@ export default function DadaNav({ label = "Rooms", sound = true }: { label?: str
               <Manicule className="dd-ticket-hand" />
               Gallery
             </span>
-            <span className="dd-ticket-sub">back to all four rooms</span>
+            <span className="dd-ticket-sub">back to both rooms</span>
             <span className="dd-ticket-stamp" aria-hidden>
               {TICKETS.gallery.stamp}
             </span>
           </WorldLink>
         </li>
-        {others.map((w) => {
+        {worlds.map((w) => {
           const t = TICKETS[w.slug];
           return (
             <li key={w.slug}>

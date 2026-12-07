@@ -1,4 +1,4 @@
-export type WorldSlug = "bauhaus" | "dada" | "pop" | "cubism";
+export type WorldSlug = "bauhaus" | "pop";
 
 export interface World {
   slug: WorldSlug;
@@ -21,28 +21,12 @@ export const worlds: World[] = [
     sound: "glass, wood and a grid",
   },
   {
-    slug: "dada",
-    name: "Dada",
-    years: "1916–1924",
-    tagline: "Cut me up and paste me back together.",
-    href: "/dada",
-    sound: "a sound poem, by chance",
-  },
-  {
     slug: "pop",
     name: "Pop Art",
     years: "1956–1970",
     tagline: "New! Improved! Now with TypeScript.",
     href: "/pop",
     sound: "a jingle on repeat",
-  },
-  {
-    slug: "cubism",
-    name: "Cubism",
-    years: "1907–1920s",
-    tagline: "One person, every side at once.",
-    href: "/cubism",
-    sound: "café jazz from four angles",
   },
 ];
 

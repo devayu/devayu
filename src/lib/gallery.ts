@@ -26,5 +26,5 @@ export const useCover = () => useSyncExternalStore(coverStore.subscribe, coverSt
 
 export const destinationFor = (href: string): Destination => {
   const slug = href.replace(/^\//, "").split(/[?#/]/)[0];
-  return (["bauhaus", "dada", "pop", "cubism"] as const).find((s) => s === slug) ?? "gallery";
+  return (["bauhaus", "pop"] as const).find((s) => s === slug) ?? "gallery";
 };

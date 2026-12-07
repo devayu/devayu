@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CAM, SCRUB, WHEN, gsap, useGSAP } from "./motion";
 
 // The hero is a stage, nothing else: the 1923 poster's diagonal cross with a
 // Triadic Ballet figure standing on the rail. Parts assemble along straight
@@ -31,7 +32,7 @@ const PARTS: Part[] = [
   { k: "torso", cls: "bh-p-torso", at: [6.5, -27, 13, 13.4], i: 7, dy: -24 },
   { k: "head", cls: "bh-p-circle bh-p-ink", at: [10, -33.4, 6, 6], i: 8, dy: -24 },
   { k: "arms", cls: "bh-p-bar bh-p-ink bh-grow-x", at: [2, -25.4, 22, 0.8], i: 8 },
-  { k: "triangle", cls: "bh-p-tri", at: [48, 2.6, 16, 14], i: 9, dx: 24 },
+  { k: "triangle", cls: "bh-p-tri", at: [44, 2.6, 16, 14], i: 9, dx: 24 },
 ];
 
 const LETTERS = "bauhaus".split("");
@@ -64,9 +65,50 @@ export default function Stage() {
     };
   }, []);
 
+  // Leaving the stage: scroll runs through the cam, the axis turns level and
+  // every part slides back out along the rail it came in on (CSS reads --exit).
+  const read = useRef<HTMLSpanElement>(null);
+  const tiltNow = useRef(-30);
+  const exit = useRef(0);
+  const showRead = () => {
+    if (read.current) read.current.textContent = `axis ${Math.round(Math.abs(tiltNow.current) * (1 - exit.current))}°`;
+  };
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(WHEN, (ctx) => {
+        if (!ctx.conditions?.motion || !ref.current) return;
+        const el = ref.current;
+        gsap.fromTo(
+          el,
+          { "--exit": 0 },
+          {
+            "--exit": 1,
+            ease: CAM,
+            scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: SCRUB },
+            onUpdate() {
+              exit.current = Number(gsap.getProperty(el, "--exit")) || 0;
+              showRead();
+            },
+          }
+        );
+        return () => {
+          exit.current = 0;
+          showRead();
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: ref }
+  );
+  useEffect(() => {
+    tiltNow.current = tilt;
+    showRead();
+  }, [tilt]);
+
   return (
-    <div ref={ref} className="bh-stage" aria-hidden>
-      <div className="bh-axis" style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
+    <div ref={ref} className="bh-stage" aria-hidden style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
+      <div className="bh-axis">
         {PARTS.map((p) => (
           <span
             key={p.k}
@@ -87,7 +129,7 @@ export default function Stage() {
         <span className="bh-p bh-p-type" style={{ "--x": -19, "--y": 4, "--i": 11 } as React.CSSProperties}>
           form follows function. so do i.
         </span>
-        <span className="bh-p bh-p-type bh-p-type-s" style={{ "--x": -66, "--y": -6.4, "--i": 12 } as React.CSSProperties}>
+        <span className="bh-p bh-p-type bh-p-type-s" style={{ "--x": -59, "--y": -6.4, "--i": 12 } as React.CSSProperties}>
           kunst und technik, eine neue einheit
         </span>
       </div>
@@ -130,7 +172,9 @@ export default function Stage() {
           </g>
           <circle cx="10" cy="110" r="6" fill="#161514" />
         </svg>
-        <span className="bh-gauge-read">axis {Math.abs(tilt)}°</span>
+        <span ref={read} className="bh-gauge-read">
+          {`axis ${Math.abs(tilt)}°`}
+        </span>
       </div>
 
       <span className="bh-cue">

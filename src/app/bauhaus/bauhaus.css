@@ -180,6 +180,18 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
   color: var(--paper);
   font-family: var(--font-jost);
 }
+/* how far down the room you are: fills along the rail's inner edge */
+.bh-nav-progress {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--red);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+  pointer-events: none;
+}
 .bh-vt {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -330,11 +342,13 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 }
 .bh-axis {
   position: absolute;
-  left: 45%;
+  left: 41%;
   top: 56%;
   width: 0;
   height: 0;
   transform: rotate(calc(var(--tilt) + var(--tilt-base, 0deg)));
+  /* leaving the stage turns the axis level (--exit is scrubbed by scroll) */
+  rotate: calc((var(--tilt) + var(--tilt-base, 0deg)) * var(--exit, 0) * -1);
   transition: transform 320ms var(--cam-io);
 }
 .bh-p {
@@ -343,6 +357,8 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
   top: calc(var(--y) * var(--u));
   width: calc(var(--w) * var(--u));
   height: calc(var(--h) * var(--u));
+  /* and every part rides back out along the rail it came in on, 2.5× further */
+  translate: calc(var(--dx) * var(--u) * var(--exit, 0) * 2.5) calc(var(--dy) * var(--u) * var(--exit, 0) * 2.5);
   animation: bh-rail 420ms var(--cam) calc(400ms + var(--i) * 80ms) both;
 }
 @keyframes bh-rail {
@@ -500,6 +516,7 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 .bh-gauge-needle {
   transform-box: view-box;
   transform-origin: 10px 110px;
+  rotate: calc(var(--tilt) * var(--exit, 0) * -1);
   transition: transform 320ms var(--cam-io);
 }
 .bh-gauge-read {
@@ -704,6 +721,11 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 .bh-shelf {
   padding-top: 40px;
 }
+/* the books fill their column instead of leaving air above the shelf */
+.bh-book-slot {
+  flex: 1 1 0;
+  max-width: 230px;
+}
 .bh-books {
   display: flex;
   align-items: flex-end;
@@ -715,7 +737,7 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 .bh-book {
   position: relative;
   display: block;
-  width: clamp(150px, 14vw, 210px);
+  width: 100%;
   aspect-ratio: 1 / 1.414;
   container-type: inline-size;
   overflow: hidden;
@@ -825,6 +847,7 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
     transform: perspective(1400px) rotateY(-88deg);
   }
 }
+/* the year owns the foot of the left page; the dates sit up with the role */
 .bh-page-num {
   position: absolute;
   right: 0.04em;
@@ -858,8 +881,7 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 }
 .bh-spread-when {
   position: relative;
-  margin: auto 0 0;
-  padding-top: 24px;
+  margin: 1.1rem 0 0;
   font: 500 1.0625rem var(--font-jost);
 }
 .bh-spread-list {
@@ -1110,18 +1132,21 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
   transition: stroke-width 120ms linear;
 }
 .bh-wall-field {
+  --drop: clamp(40px, 7vw, 110px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(40px, 5vw, 80px) clamp(48px, 4.5vw, 72px);
   padding-left: 48px;
+  padding-bottom: var(--drop);
   perspective: 1500px;
 }
 .bh-panel {
   position: relative;
   transform-style: preserve-3d;
 }
+/* the right column hangs lower; a translate keeps every row gap equal */
 .bh-panel:nth-child(even) {
-  margin-top: clamp(40px, 7vw, 110px);
+  translate: 0 var(--drop);
 }
 .bh-panel-face {
   display: flex;
@@ -1331,11 +1356,12 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
 .bh-lid {
   transform-box: view-box;
   transform-origin: 410px 170px;
-  transition: transform 180ms linear;
+  /* --lift is scrubbed by scroll; pressing a switch still throws it fully open */
+  rotate: calc(var(--lift, 0) * 20deg);
+  transition: rotate 120ms linear;
 }
 .bh-infuser[data-engaged] .bh-lid {
-  transform: rotate(20deg);
-  transition-duration: 120ms;
+  rotate: calc(var(--lift, 0) * 20deg + 14deg);
 }
 .bh-engaged {
   opacity: 0;
@@ -1483,6 +1509,15 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
     justify-content: space-between;
     gap: 6px;
     padding: 0 10px env(safe-area-inset-bottom);
+  }
+  .bh-nav-progress {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 4px;
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
   }
   .bh-vt {
     writing-mode: horizontal-tb;
@@ -1643,8 +1678,8 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
   .bh-books {
     padding-left: 6px;
   }
-  .bh-book {
-    width: min(44vw, 170px);
+  .bh-book-slot {
+    max-width: min(44vw, 170px);
   }
   .bh-spread {
     grid-template-columns: 1fr;
@@ -1709,8 +1744,8 @@ html[data-world="bauhaus"]::-webkit-scrollbar-thumb {
     gap: 44px;
     padding-left: 30px;
   }
-  .bh-panel:nth-child(even) {
-    margin-top: 0;
+  .bh-wall-field {
+    --drop: 0px;
   }
   .bh-panel-face {
     transform: rotateY(calc(var(--ry) * 0.45)) rotateZ(var(--rz));

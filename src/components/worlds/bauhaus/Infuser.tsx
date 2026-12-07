@@ -2,7 +2,8 @@
 
 import { personalInfo, socialLinks } from "@/data/personal";
 import { audio } from "@/lib/audio/manager";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CAM, SCRUB, WHEN, gsap, useGSAP } from "./motion";
 import Reveal from "./Reveal";
 
 // What's next and how to reach me. The contact object is Marianne Brandt's
@@ -12,6 +13,25 @@ import Reveal from "./Reveal";
 
 export default function Infuser() {
   const [engaged, setEngaged] = useState(false);
+  const pot = useRef<HTMLDivElement>(null);
+
+  // Arriving at the end of the room lifts the lid on its pivot, ready.
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(WHEN, (ctx) => {
+      if (!ctx.conditions?.motion || !pot.current) return;
+      gsap.fromTo(
+        pot.current,
+        { "--lift": 0 },
+        {
+          "--lift": 1,
+          ease: CAM,
+          scrollTrigger: { trigger: pot.current, start: "top 90%", end: "top 30%", scrub: SCRUB },
+        }
+      );
+    });
+    return () => mm.revert();
+  });
   const press = () => {
     if (engaged) return;
     setEngaged(true);
@@ -61,7 +81,7 @@ export default function Infuser() {
         </ul>
       </div>
 
-      <div className="bh-infuser" data-engaged={engaged || undefined}>
+      <div ref={pot} className="bh-infuser" data-engaged={engaged || undefined}>
         <svg viewBox="0 0 520 470" className="bh-infuser-art" aria-hidden>
           {/* cross base: the long arm, and the cross arm seen end on */}
           <rect x="150" y="430" width="220" height="16" fill="#161514" />

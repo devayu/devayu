@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
 
 // Things I've made, hung as Herbert Bayer's "extended field of vision": the
-// panels are angled on the wall around an eye; look at one (hover, focus or,
-// on a phone, scroll it to the middle) and it turns to face you in fixed
+// panels are angled on the wall around an eye; look at one (scroll it to the
+// middle of the screen, hover or focus it) and it turns to face you in fixed
 // steps while a red arrow points at it.
 
 const TONES = ["ink", "buff", "card", "buff"] as const;
@@ -24,10 +24,10 @@ export default function Field() {
   const [active, setActive] = useState(0);
   const wall = useRef<HTMLDivElement>(null);
 
-  // Phones can't hover: the panel crossing the middle of the screen is the one you're looking at.
+  // The panel crossing the middle of the screen is the one you're looking at.
   useEffect(() => {
     const el = wall.current;
-    if (!el || window.matchMedia("(hover: hover)").matches) return;
+    if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

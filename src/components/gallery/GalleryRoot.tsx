@@ -1,8 +1,6 @@
 "use client";
 
 import BauhausCover, { timing as bauhausTiming } from "@/components/worlds/bauhaus/Cover";
-import CubismCover, { timing as cubismTiming } from "@/components/worlds/cubism/Cover";
-import DadaCover, { timing as dadaTiming } from "@/components/worlds/dada/Cover";
 import PopCover, { timing as popTiming } from "@/components/worlds/pop/Cover";
 import GalleryCover, { timing as galleryTiming } from "@/components/gallery/GalleryCover";
 import { audio } from "@/lib/audio/manager";
@@ -15,9 +13,7 @@ import { useEffect } from "react";
 
 const covers: Record<Destination, { Cover: React.ComponentType<{ phase: "cover" | "reveal" }>; timing: { cover: number; reveal: number } }> = {
   bauhaus: { Cover: BauhausCover, timing: bauhausTiming },
-  dada: { Cover: DadaCover, timing: dadaTiming },
   pop: { Cover: PopCover, timing: popTiming },
-  cubism: { Cover: CubismCover, timing: cubismTiming },
   gallery: { Cover: GalleryCover, timing: galleryTiming },
 };
 

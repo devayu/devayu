@@ -6,7 +6,7 @@ import PaperWorld from "@/components/worlds/dada/PaperWorld";
 import { getFragments } from "@/lib/notion";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import "../dada/dada.css";
+import "@/components/worlds/dada/dada.css";
 
 export const revalidate = 3600;
 

@@ -2,7 +2,11 @@
 
 import Highlight from "@/components/Highlight";
 import { workExperience } from "@/data/work";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
+import { POP_MOTION } from "./Press";
 
 // Where I've been, as a billboard panorama: one panel per job, each a tightly
 // cropped flat-printed fragment beside the copy, stencil numerals for the
@@ -78,15 +82,20 @@ const highlightsOf = (lines: string[]) =>
 const dates = (s = "") => s.replace("Present", "Now").toUpperCase();
 
 export default function Panorama() {
+  const frame = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const total = workExperience.length + 1;
+  // Set while the panorama is pinned: the trigger and each board's place on it (0..1).
+  const pinned = useRef<{ st: ScrollTrigger; stops: number[] } | null>(null);
 
+  // Native sideways scroller (phones, reduced motion): the counter follows it.
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
     let raf = 0;
     const onScroll = () => {
+      if (pinned.current) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth;
@@ -100,12 +109,87 @@ export default function Panorama() {
     };
   }, [total]);
 
+  // Wide screens with motion: the hoarding is pinned and the vertical scroll
+  // drives it sideways, snapping to each board with a two-frame jolt.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(POP_MOTION, (ctx) => {
+        const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
+        const el = scroller.current;
+        if (!motion || !wide || !el || !frame.current) return;
+        const boards = Array.from(el.querySelectorAll<HTMLElement>(".pp-board"));
+        el.scrollLeft = 0;
+        el.dataset.pinned = "";
+        const shift = () => el.scrollWidth - el.clientWidth;
+        const stops = () => {
+          const max = shift() || 1;
+          return boards.map((b) => Math.min(1, (b.offsetLeft - boards[0].offsetLeft) / max));
+        };
+        let idx = 0;
+        const tween = gsap.to(boards, {
+          x: () => -shift(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: frame.current,
+            start: "center center",
+            end: () => `+=${(total - 1) * window.innerHeight}`,
+            pin: true,
+            scrub: true,
+            invalidateOnRefresh: true,
+            // the pin adds scroll length: measure it before the scenes below it
+            refreshPriority: 1,
+            // nearest board, no fling: the press stops where you leave it
+            snap: {
+              snapTo: (v: number) => gsap.utils.snap(stops(), v),
+              duration: 0.18,
+              ease: "steps(2)",
+              inertia: false,
+              directional: false,
+            },
+            onUpdate: (self) => {
+              const s = stops();
+              const near = s.reduce((best, v, i) => (Math.abs(v - self.progress) < Math.abs(s[best] - self.progress) ? i : best), 0);
+              if (near !== idx) {
+                idx = near;
+                setAt(near);
+              }
+            },
+          },
+        });
+        // The room's other scenes were made first; put them back below the pin.
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+        pinned.current = { st: tween.scrollTrigger!, stops: stops() };
+        const onRefresh = () => {
+          if (pinned.current) pinned.current.stops = stops();
+        };
+        ScrollTrigger.addEventListener("refresh", onRefresh);
+        return () => {
+          ScrollTrigger.removeEventListener("refresh", onRefresh);
+          pinned.current = null;
+          delete el.dataset.pinned;
+          setAt(0);
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: frame },
+  );
+
   const go = (dir: 1 | -1) => {
     const el = scroller.current;
     if (!el) return;
-    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth;
+    const next = Math.max(0, Math.min(total - 1, at + dir));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ left: Math.max(0, Math.min(total - 1, at + dir)) * w, behavior: reduce ? "auto" : "smooth" });
+    const pin = pinned.current;
+    if (pin) {
+      const { st, stops } = pin;
+      window.scrollTo({ top: st.start + stops[next] * (st.end - st.start), behavior: "smooth" });
+      return;
+    }
+    const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth;
+    el.scrollTo({ left: next * w, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
@@ -117,7 +201,7 @@ export default function Panorama() {
         <p className="pp-work-intro">Two jobs, pasted up billboard-size. Scroll along; the numbers on the stickers are the real ones.</p>
       </div>
 
-      <div className="pp-work-frame">
+      <div className="pp-work-frame" ref={frame}>
         <div ref={scroller} className="pp-billboards" tabIndex={0} role="region" aria-label="Work history, scrolls sideways">
           {workExperience.map((w, i) => {
             const Frag = FRAGMENTS[w.id] ?? SpringFragment;

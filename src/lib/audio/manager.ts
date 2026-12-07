@@ -142,7 +142,7 @@ export const audio = {
   },
 
   /** One-shot effects for micro-interactions, one family per movement. */
-  sfx(kind: "click" | "stamp" | "tear" | "pop" | "slide") {
+  sfx(kind: "click" | "stamp" | "tear" | "pop") {
     if (!ctx || !master || !state.enabled) return;
     const c = ctx;
     const t = c.currentTime;
@@ -185,18 +185,15 @@ export const audio = {
       // Bauhaus: a precise wooden click, like a block snapping into a grid
       tone("sine", 1800, 1200, 0.05, 0.12);
     } else if (kind === "stamp") {
-      // Dada: a rubber stamp hitting the desk
+      // Fragments (Dada paper): a rubber stamp hitting the desk
       tone("sine", 160, 60, 0.12, 0.35);
       burst("lowpass", 900, 0.08, 0.2);
     } else if (kind === "tear") {
-      // Dada: paper tearing
+      // Fragments (Dada paper): paper tearing
       burst("bandpass", 800, 0.3, 0.18, 4000);
-    } else if (kind === "pop") {
+    } else {
       // Pop: a bright, round bubble pop
       tone("sine", 420, 1100, 0.09, 0.2);
-    } else {
-      // Cubism: a plane of card sliding over another
-      burst("bandpass", 2400, 0.16, 0.08, 1400);
     }
   },
 };

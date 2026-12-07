@@ -7,6 +7,7 @@ import { workExperience } from "@/data/work";
 import { audio } from "@/lib/audio/manager";
 import { useRef, useState } from "react";
 import { KANDINSKY, type Prim } from "./kit";
+import { SCRUB, WHEN, gsap, takeOver, useGSAP } from "./motion";
 import Reveal from "./Reveal";
 
 // What I can do, as Alma Siedhoff-Buscher's building kit: every skill is a
@@ -84,6 +85,51 @@ function PieceArt({ shape, tone }: { shape: Shape; tone: string }) {
 export default function Blocks() {
   const [sel, setSel] = useState("React");
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const kit = useRef<HTMLDivElement>(null);
+
+  // On a wide screen the kit holds still and your scroll builds it: each
+  // piece falls in its own slice of the pin, floor first, a straight fall
+  // with a 2px settle. Phones keep the one-shot drop.
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(WHEN, (ctx) => {
+      const section = kit.current?.closest("section") ?? null;
+      if (!ctx.conditions?.motion || !ctx.conditions.wide || !section || !kit.current) return;
+      const give = takeOver(section);
+      const pieces = gsap.utils.toArray<HTMLElement>(".bh-piece", kit.current);
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: section,
+          start: "center center",
+          end: "+=150%",
+          pin: true,
+          scrub: SCRUB,
+          invalidateOnRefresh: true,
+        },
+      });
+      // Pieces wait above the frame, which clips them; nothing is hidden from
+      // the keyboard: tabbing into an unbuilt kit scrolls to the built one.
+      pieces.forEach((p, i) => {
+        tl.fromTo(p, { y: () => -(p.offsetTop + p.offsetHeight + 40) }, { y: 2, duration: 0.88 }, i).to(
+          p,
+          { y: 0, duration: 0.12 },
+          i + 0.88
+        );
+      });
+      const st = tl.scrollTrigger!;
+      const built = (e: FocusEvent) => {
+        if (tl.progress() < 1 && (e.target as Element).matches?.(":focus-visible")) window.scrollTo(0, st.end);
+      };
+      kit.current.addEventListener("focusin", built);
+      const el = kit.current;
+      return () => {
+        el.removeEventListener("focusin", built);
+        give();
+      };
+    });
+    return () => mm.revert();
+  });
   const piece = PIECES[sel] ?? FALLBACK;
   const uses = usesOf(sel);
   const prim = PRIM[piece.shape];
@@ -116,7 +162,7 @@ export default function Blocks() {
 
       <div className="bh-skills-grid">
         <div className="bh-kit-frame">
-          <div className="bh-kit">
+          <div ref={kit} className="bh-kit">
             {ordered.map((p, i) => (
               <button
                 key={p.name}
