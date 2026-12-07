@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 const exporting = process.env.BUNSHIN_EXPORT === "1";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   ...(exporting ? { output: "export" as const } : {}),
   images: {
     unoptimized: exporting,
