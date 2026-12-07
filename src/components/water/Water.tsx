@@ -184,6 +184,10 @@ class WaterHub {
    *  back (the pour draws it), so only one tide line is ever on screen; released at the hand-off.
    *  Every other water element keeps drawing. */
   private held: HTMLElement | null = null;
+  /** The engine's field margin above the screen (0 without the engine), for the pour's match. */
+  fieldOver() {
+    return this.engine?.over ?? 0;
+  }
   private liftFrom = -1e9;
   hold(el: HTMLElement | null) {
     // released: the lines start as the pure swell the pour landed on; ripples and flow ease back
@@ -201,14 +205,16 @@ class WaterHub {
     this.raf = 0;
     const engine = this.engine;
     if (!engine) return;
+    // pointer and taps are in screen px; the field adds its top margin
     const w = window.innerWidth;
-    const h = window.innerHeight;
+    const h = engine.fieldH;
+    const over = engine.over;
     if (this.pending) {
       const { x, y, dx, dy } = this.pending;
-      engine.splat(x / w, 1 - y / h, dx / w, -dy / h);
+      engine.splat(x / w, 1 - (y + over) / h, dx / w, -dy / h);
       this.pending = null;
     }
-    for (const d of this.drops) engine.drop(d.x / w, 1 - d.y / h, d.amount, d.radius);
+    for (const d of this.drops) engine.drop(d.x / w, 1 - (d.y + over) / h, d.amount, d.radius);
     if (this.drops.length) {
       this.lastDrop = now;
       this.drops = [];
@@ -306,7 +312,9 @@ export function WaterProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={hub}>
-      <canvas ref={canvas} className="water-canvas" aria-hidden />
+      <div className="water-layer" aria-hidden>
+        <canvas ref={canvas} className="water-canvas" />
+      </div>
       {children}
     </Ctx.Provider>
   );

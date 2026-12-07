@@ -23,6 +23,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={allFonts}>
       <head>
+        {/* A reload opens at the top, under the water, like any fresh visit: the browser would
+            otherwise restore the old scroll position mid-page. Back/forward and #links keep theirs. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload"&&!location.hash){history.scrollRestoration="manual";window.scrollTo(0,0);addEventListener("pageshow",function(){window.scrollTo(0,0)})}}catch(e){}`,
+          }}
+        />
         <StructuredData />
       </head>
       <body>

@@ -30,6 +30,9 @@ uniform vec2 uSeaBand; uniform vec3 uSeaDeep;
 // character, scaled for small vessels (the nav's drop): tremble, the pull toward the pointer,
 // and the edge line's strength and width
 uniform float uWobble; uniform float uBulge; uniform float uLineAlpha; uniform float uLineW;
+// the water engine's field margin (its canvas reaches above the screen): its light pattern is
+// laid out in the field's coordinates, so the pool's must be too, to match it at the hand-off
+uniform float uOver;
 float sdBox(vec2 p, vec2 b, float r){ r = min(r, min(b.x, b.y)); vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -82,9 +85,13 @@ void main(){
   float foam = smoothstep(16.0, 1.5, -d) * body * (0.35 + 0.65 * noise(vec2(p.x * 0.04 + uTime * 0.4, p.y * 0.04 - uTime * 0.3)));
   c = mix(c, vec3(1.0), foam * 0.32);
   if (uSeaBand.y > 0.5) {
+    // exactly the engine's sea (engine.ts, the sea branch, with its lift at 0): depth gradient,
+    // caustic light in field coordinates, and its foam under the 9px tide line
     vec3 e = mix(uSea, uSeaDeep, clamp((sp.y - uSeaBand.x) / uSeaBand.y * 0.9, 0.0, 1.0));
-    e += vec3(caustic(sp / 210.0, uTime * 0.32) * 0.13);
-    e = mix(e, vec3(1.0), foam * 0.35);
+    e += vec3(caustic(vec2(sp.x, sp.y + uOver) / 210.0, uTime * 0.32) * 0.13);
+    float yPx = sp.y - uSeaBand.x;
+    float eFoam = smoothstep(14.0, 0.0, yPx - (9.0 + swell)) * body * (0.45 + 0.55 * noise(vec2(sp.x * 0.035 + uTime * 0.4, uTime * 0.25)));
+    e = mix(e, vec3(1.0), eFoam * 0.35);
     c = mix(c, e, uTide);
   }
   c = mix(c, uLine, line);
@@ -128,7 +135,7 @@ export class Liquid {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "link");
     this.prog = p;
     gl.useProgram(p);
-    for (const n of ["uRes", "uDpr", "uTime", "uK", "uEnergy", "uCount", "uRect", "uRad", "uSea", "uDeep", "uLine", "uPointer", "uPointerOn", "uTide", "uTideAmp", "uSeaBand", "uSeaDeep", "uWobble", "uBulge", "uLineAlpha", "uLineW"])
+    for (const n of ["uRes", "uDpr", "uTime", "uK", "uEnergy", "uCount", "uRect", "uRad", "uSea", "uDeep", "uLine", "uPointer", "uPointerOn", "uTide", "uTideAmp", "uSeaBand", "uSeaDeep", "uWobble", "uBulge", "uLineAlpha", "uLineW", "uOver"])
       this.u[n] = gl.getUniformLocation(p, n);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -163,7 +170,7 @@ export class Liquid {
     energy: number,
     pointer: { x: number; y: number } | null,
     tide: { mix: number; amp: number; band?: { top: number; h: number } } = { mix: 0, amp: 1 },
-    look: { wobble?: number; bulge?: number; lineAlpha?: number; lineW?: number } = {}
+    look: { wobble?: number; bulge?: number; lineAlpha?: number; lineW?: number; over?: number } = {}
   ) {
     const gl = this.gl;
     const n = Math.min(shapes.length, MAX);
@@ -190,6 +197,7 @@ export class Liquid {
     gl.uniform1f(this.u.uBulge, look.bulge ?? 1);
     gl.uniform1f(this.u.uLineAlpha, look.lineAlpha ?? 1);
     gl.uniform1f(this.u.uLineW, look.lineW ?? 1);
+    gl.uniform1f(this.u.uOver, look.over ?? 0);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

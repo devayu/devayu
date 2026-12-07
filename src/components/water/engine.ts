@@ -210,7 +210,7 @@ void main(){
   vec2 slope = clamp(vec2(hR - hL, hT - hB), vec2(-1.0), vec2(1.0));
   float glint = clamp(dot(slope, normalize(vec2(-0.6, 0.8))) * 1.6, -0.25, 0.35);
   vec2 spxAll = vec2(vScreen.x, 1.0 - vScreen.y) * viewport;
-  float light = caustic(spxAll / 210.0 + slope * 0.8, time * 0.32);
+  float light = caustic(spxAll / 210.0 + slope * 0.8 * lift, time * 0.32);
   if(kind < 0.5){
     // a screenshot surfacing: the water line rises through the frame from the
     // bottom with a turbulent edge, and the image stays displaced by the flow.
@@ -277,7 +277,8 @@ void main(){
     // foam just under the line, broken up along the shore
     float foam = smoothstep(14.0, 0.0, yPx - linePx) * body * (0.45 + 0.55 * noise(vec2(sx * 0.035 + time * 0.4, time * 0.25)));
     // light catching the moving surface: a gentle sheen, never a hole
-    float shade = clamp(dot(normalize(vec2(-0.6,0.8)), vel) * 12.0, -0.2, 0.2) + glint * 0.5;
+    // ripples and flow shade the water; like the tide line's lift, they ease back in after a pour
+    float shade = (clamp(dot(normalize(vec2(-0.6,0.8)), vel) * 12.0, -0.2, 0.2) + glint * 0.5) * lift;
     vec3 c = mix(sea, seaDeep, clamp(y*0.9 - shade, 0.0, 1.0));
     c += vec3(light * 0.13);
     c = mix(c, vec3(1.0), foam * 0.35);
@@ -407,14 +408,34 @@ export class WaterEngine {
     } as DoubleFBO;
   }
 
+  /**
+   * The field the canvas covers: the screen plus half a screen above and below. The canvas lives
+   * in the page (not fixed to the screen), so the browser scrolls it with the content on its own
+   * fast path, and water and content can never drift apart between frames; each frame re-anchors
+   * it at the scroll position. The margins mean a fast swipe never uncovers an undrawn edge.
+   * On phones the address bar sliding in and out changes the screen height; that is ignored.
+   */
+  over = 0;
+  fieldH = 0;
+  private fieldW = 0;
+  private fieldVh = 0;
+
   resize() {
     const gl = this.gl;
     const touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const cssW = window.innerWidth;
+    const vh = window.innerHeight;
+    if (touch && cssW === this.fieldW && this.fieldVh && Math.abs(vh - this.fieldVh) < 160) return; // the address bar
+    this.fieldW = cssW;
+    this.fieldVh = vh;
+    this.over = Math.round(vh * 0.5);
+    this.fieldH = vh + this.over * 2;
     const dpr = Math.min(window.devicePixelRatio || 1, touch ? DPR_CAP_TOUCH : DPR_CAP);
-    const w = Math.round(window.innerWidth * dpr);
-    const h = Math.round(window.innerHeight * dpr);
+    const w = Math.round(cssW * dpr);
+    const h = Math.round(this.fieldH * dpr);
     this.canvas.width = w;
     this.canvas.height = h;
+    this.canvas.style.height = `${this.fieldH}px`;
     const aspect = w / h;
     const simW = aspect >= 1 ? Math.round(SIM * aspect) : SIM;
     const simH = aspect >= 1 ? SIM : Math.round(SIM / aspect);
@@ -612,8 +633,11 @@ export class WaterEngine {
     gl.uniform3fv(u.line, line);
     gl.uniform3fv(u.ground, ground);
     gl.uniform1i(u.uVelocity, this.bind(0, this.velocity.read.tex));
+    // the field: the screen plus its margins; anchored at the scroll position for this frame
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vh = this.fieldH;
+    const over = this.over;
+    this.canvas.style.transform = `translate3d(0, ${window.scrollY - over}px, 0)`;
     gl.uniform2f(u.viewport, vw, vh);
     gl.uniform1f(u.time, time);
     gl.uniform1i(u.uWave, this.bind(4, this.wave.read.tex));
@@ -621,7 +645,7 @@ export class WaterEngine {
     gl.uniform1f(u.refraction, this.lensRefraction);
     if (this.lensTex && lens && lens.alpha > 0.001) {
       gl.uniform1i(u.uLens, this.bind(2, this.lensTex));
-      gl.uniform4f(u.lensRect, lens.x, lens.y, lens.w, lens.h);
+      gl.uniform4f(u.lensRect, lens.x, lens.y + over, lens.w, lens.h);
       gl.uniform1f(u.lensAlpha, lens.alpha);
     } else {
       gl.uniform1f(u.lensAlpha, 0);
@@ -630,16 +654,16 @@ export class WaterEngine {
     const ordered = [...surfaces].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "sea" ? -1 : 1));
     for (const s of ordered) {
       const r = s.el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh || r.width === 0) continue;
+      if (r.bottom < -over || r.top > vh - over || r.width === 0) continue;
       if (s.kind === "image" && (!s.texture || s.progress <= 0.001)) continue;
-      gl.uniform4f(u.rect, r.left / vw, r.top / vh, r.width / vw, r.height / vh);
+      gl.uniform4f(u.rect, r.left / vw, (r.top + over) / vh, r.width / vw, r.height / vh);
       gl.uniform2f(u.rectPx, r.width, r.height);
       gl.uniform1f(u.kind, s.kind === "image" ? 0 : s.kind === "sea" ? 1 : 2);
       gl.uniform1f(u.shoreBottom, s.kind === "sea" && s.el.dataset.shore !== "top" ? 1 : 0);
       const pr = s.kind === "sea" && s.panel && this.panelTex ? s.panel.getBoundingClientRect() : null;
       if (pr && pr.width > 0) {
         gl.uniform1i(u.uPanel, this.bind(3, this.panelTex!));
-        gl.uniform4f(u.panelRect, pr.left, pr.top, pr.width, pr.height);
+        gl.uniform4f(u.panelRect, pr.left, pr.top + over, pr.width, pr.height);
         gl.uniform1f(u.panelRefraction, this.panelRefraction);
         gl.uniform1f(u.panelOn, Math.min(1, (performance.now() - this.panelSince) / 700));
       } else {

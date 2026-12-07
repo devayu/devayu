@@ -162,7 +162,7 @@ export default function LiquidPour() {
               band: band ? { top: band.top, h: band.height } : undefined,
             }
           : { mix: 0, amp: 1 };
-      lq.render([{ ...cur, h: Math.max(2, cur.h), w: Math.max(2, cur.w) }], now / 1000, 8, Math.min(1, energy / 5000), null, tide);
+      lq.render([{ ...cur, h: Math.max(2, cur.h), w: Math.max(2, cur.w) }], now / 1000, 8, Math.min(1, energy / 5000), null, tide, { over: hub?.fieldOver() ?? 0 });
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -188,7 +188,7 @@ export default function LiquidPour() {
             mix: dest.kind === "drain" ? 0 : 1,
             amp: dest.kind === "sea" ? 1 : 0.75,
             band: r ? { top: r.top, h: r.height } : undefined,
-          });
+          }, { over: hub?.fieldOver() ?? 0 });
           phase = "idle";
           show(false);
           window.setTimeout(() => {
