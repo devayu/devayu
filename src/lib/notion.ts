@@ -39,8 +39,10 @@ export const getPropertyValue = (
       return property.date?.start || null;
     case "checkbox":
       return property.checkbox ?? false;
+    case "number":
+      return property.number ?? null;
     case "url":
-      return property.url;
+      return property.url ?? null;
     case "files":
       return property.files || [];
     default:
@@ -48,17 +50,35 @@ export const getPropertyValue = (
   }
 };
 
-// Fetches every page in the fragments database, flattened into plain values.
+// Keys the page itself owns. A database property with the same name (a "URL"
+// column, say) is stored as prop_<key> so it never overwrites the private
+// notion.so page url.
+const RESERVED = new Set(["id", "created_time", "last_edited_time", "url", "cover", "icon"]);
+
+// Fetches every page in the fragments database (all result pages, newest
+// first), flattened into plain values.
 export const getFragments = async (): Promise<TransformedNotionItem[]> => {
   const databaseId = process.env.NOTION_DB_ID;
-  if (!databaseId) {
-    throw new Error("NOTION_DB_ID is not configured");
+  if (!process.env.NOTION_TOKEN || !databaseId) {
+    throw new Error("NOTION_TOKEN / NOTION_DB_ID are not configured");
   }
 
-  const response = await notion.databases.query({ database_id: databaseId });
+  const pages: NotionPage[] = [];
+  let cursor: string | undefined;
+  do {
+    const response = await notion.databases.query({
+      database_id: databaseId,
+      start_cursor: cursor,
+      page_size: 100,
+      sorts: [{ timestamp: "created_time", direction: "descending" }],
+    });
+    for (const page of response.results) {
+      if ("properties" in page) pages.push(page as unknown as NotionPage);
+    }
+    cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
+  } while (cursor);
 
-  return response.results.map((page) => {
-    const notionPage = page as NotionPage;
+  return pages.map((notionPage) => {
     const properties = notionPage.properties;
 
     const transformed: TransformedNotionItem = {
@@ -69,11 +89,20 @@ export const getFragments = async (): Promise<TransformedNotionItem[]> => {
     };
 
     if (notionPage.cover) {
-      transformed.cover = {
-        type: notionPage.cover.type,
-        url: notionPage.cover.url,
-        expiry_time: notionPage.cover.expiry_time || null,
+      const cover = notionPage.cover as unknown as {
+        type: "file" | "external";
+        url?: string;
+        file?: { url: string; expiry_time?: string };
+        external?: { url: string };
       };
+      const url = cover.url ?? cover.file?.url ?? cover.external?.url;
+      if (url) {
+        transformed.cover = {
+          type: cover.type,
+          url,
+          expiry_time: cover.file?.expiry_time ?? null,
+        };
+      }
     }
 
     if (notionPage.icon) {
@@ -84,8 +113,8 @@ export const getFragments = async (): Promise<TransformedNotionItem[]> => {
     }
 
     Object.keys(properties).forEach((propertyName) => {
-      const key = propertyName.toLowerCase().replace(/\s+/g, "_");
-      transformed[key] = getPropertyValue(properties, propertyName);
+      const key = propertyName.toLowerCase().trim().replace(/\s+/g, "_");
+      transformed[RESERVED.has(key) ? `prop_${key}` : key] = getPropertyValue(properties, propertyName);
     });
 
     return transformed;

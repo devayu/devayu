@@ -1,52 +1,108 @@
 @import "tailwindcss";
 
-/* The shared floor only. Each world owns its look in its own stylesheet
-   (src/app/<world>/<world>.css); nothing here may carry a movement's style. */
+/* ————————————————————————————————————————————————————————————————
+   The tide table. One cool chart-white ground, near-black navy ink,
+   sounding blue for water only, harbour-light red for the action only.
+   Every list is a hairline-ruled, numbered table. One family: Host Grotesk.
+   Source of truth: .impeccable/surfaces/src-app-page-tsx.md
+   ———————————————————————————————————————————————————————————————— */
 
 @theme inline {
-  --font-archivo: var(--font-archivo);
-  --font-work: var(--font-work);
-  --font-jost: var(--font-jost);
-  --font-holtwood: var(--font-holtwood);
-  --font-abril: var(--font-abril);
-  --font-archivo-black: var(--font-archivo-black);
-  --font-elite: var(--font-elite);
-  --font-old-standard: var(--font-old-standard);
-  --font-bodoni: var(--font-bodoni);
-  --font-ultra: var(--font-ultra);
-  --font-anton: var(--font-anton);
-  --font-familjen: var(--font-familjen);
-  --font-big-stencil: var(--font-big-stencil);
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-host), "Helvetica Neue", Arial, sans-serif;
+
+  /* inks */
+  --color-ground: #f3f6f6; /* chart white */
+  --color-ink: #0e1a24; /* navy-black: text, rules */
+  --color-muted: #59636b; /* secondary text: 5.7:1 on ground */
+  --color-rule: rgb(14 26 36 / 0.12); /* hairlines: every divider inside a section */
+  --color-water: #1f5f8b; /* sounding blue: water, curves, gauge, links in tables */
+  --color-water-deep: #174a6d;
+  --color-signal: #c63a23; /* harbour light: the primary action and "now" only */
+  --color-signal-deep: #a92f1b;
+  --color-sea: #d5e2e8; /* the still-water band behind tables */
+
+  /* type scale (fluid) */
+  --text-label: 0.75rem; /* table column heads, tracked caps */
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.125rem, 0.95rem + 0.6vw, 1.375rem);
+  --text-entry: clamp(1.375rem, 1rem + 1.2vw, 2.125rem); /* table entry names, marks */
+  --text-title: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem); /* inner page titles */
+  --text-claim: clamp(2.75rem, 1.2rem + 5.4vw, 6rem); /* the one claim per page */
+
+  /* spacing (4px base) */
+  --spacing-gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+  --spacing-band: clamp(4rem, 2.5rem + 6vw, 9rem);
+
+  /* motion: one swell curve, four durations */
+  --ease-swell: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ebb: cubic-bezier(0.55, 0, 0.78, 0.4);
+  --duration-micro: 160ms;
+  --duration-short: 240ms;
+  --duration-mid: 320ms;
+  --duration-long: 420ms;
 }
 
 html {
-  background: #0f0e0d;
-  color: #efe9dc;
+  overflow-x: clip;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
+  scrollbar-color: var(--color-ink) var(--color-ground);
 }
 
 body {
   min-height: 100svh;
   font-family: var(--font-sans);
-}
-
-/* The gallery's own chrome (select screen, covers between worlds). */
-:root {
-  --gallery-wall: #0f0e0d;
-  --gallery-ink: #efe9dc;
-  --gallery-dim: #a39c8f;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #efe9dc;
-  color: #0f0e0d;
+  background: var(--color-water);
+  color: var(--color-ground);
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--color-water);
   outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+/* ——— the one motif: a line rising from its hairline ——— */
+/* Content is at rest in the HTML. Only an element still below the fold is
+   armed (held under its mask) and then released. */
+.rise {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+}
+.rise > * {
+  display: block;
+  transition: translate var(--duration-long) var(--ease-swell);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+[data-rise="armed"] .rise > * {
+  translate: 0 108%;
+}
+[data-rise="in"] .rise > * {
+  translate: 0 0;
+}
+
+/* tracked caps: table column heads only */
+.label {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -56,29 +112,7 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
-
-/* Cover between rooms on the way back to the gallery (GalleryCover). */
-.gallery-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--gallery-wall);
-  animation: gc-wall-in 300ms ease-out both;
-}
-.gallery-cover[data-phase="reveal"]::before {
-  animation: gc-wall-out 260ms 340ms ease-in both;
-}
-.gallery-cover-panel {
-  position: relative;
-  animation: gc-panel-in 440ms calc(var(--i) * 40ms) cubic-bezier(0.7, 0, 0.3, 1) both;
-}
-.gallery-cover[data-phase="reveal"] .gallery-cover-panel {
-  animation: gc-panel-out 460ms calc(var(--i) * 40ms) cubic-bezier(0.7, 0, 0.3, 1) both;
-}
-@keyframes gc-wall-in { from { opacity: 0; } }
-@keyframes gc-wall-out { to { opacity: 0; } }
-@keyframes gc-panel-in { from { transform: translateY(-101%); } }
-@keyframes gc-panel-out { to { transform: translateY(101%); } }

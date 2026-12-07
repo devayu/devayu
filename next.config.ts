@@ -1,54 +1,33 @@
 import type { NextConfig } from "next";
 
+// BUNSHIN_EXPORT=1 builds a static export into `out/`, which the capture
+// harness serves from disk. Production builds keep the normal server output.
+const exporting = process.env.BUNSHIN_EXPORT === "1";
+
 const nextConfig: NextConfig = {
+  ...(exporting ? { output: "export" as const } : {}),
   images: {
+    unoptimized: exporting,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "prod-files-secure.s3.us-west-2.amazonaws.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "s3.us-west-2.amazonaws.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.notion.so",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "notion.so",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "file.notion.so",
-        port: "",
-        pathname: "/**",
-      },
+      { protocol: "https", hostname: "prod-files-secure.s3.us-west-2.amazonaws.com", pathname: "/**" },
+      { protocol: "https", hostname: "s3.us-west-2.amazonaws.com", pathname: "/**" },
+      { protocol: "https", hostname: "www.notion.so", pathname: "/**" },
+      { protocol: "https", hostname: "notion.so", pathname: "/**" },
+      { protocol: "https", hostname: "file.notion.so", pathname: "/**" },
     ],
   },
-  // The old game worlds are gone; their links land on the gallery.
-  async redirects() {
-    return ["noir", "frontier", "night-city", "yotei"].map((slug) => ({
-      source: `/${slug}`,
-      destination: "/",
-      permanent: false,
-    }));
-  },
+  // Old rooms and game worlds land on the home page.
+  ...(exporting
+    ? {}
+    : {
+        async redirects() {
+          return ["noir", "frontier", "night-city", "yotei", "bauhaus", "pop", "dada", "cubism"].map((slug) => ({
+            source: `/${slug}`,
+            destination: "/",
+            permanent: false,
+          }));
+        },
+      }),
 };
 
 export default nextConfig;

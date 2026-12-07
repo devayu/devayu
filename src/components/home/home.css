@@ -1,0 +1,111 @@
+/* The home page's first screen: the claim and the action above, the record
+   floating on still water below. */
+
+.hero {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: calc(100svh - var(--head-h));
+}
+.hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  padding: clamp(2rem, 5vh, 4rem) var(--spacing-gutter) clamp(2rem, 5vh, 3.5rem);
+}
+.hero-claim {
+  margin: 0;
+  max-width: 16ch;
+  font-size: var(--text-claim);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hero-side {
+  display: grid;
+  gap: 1.25rem;
+}
+.hero-intro {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+.hero-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+.hero-actions .copy-email {
+  width: 100%;
+}
+.hero-actions .copy-email-link {
+  flex: 1;
+}
+
+.hero-water {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(2.5rem, 7vh, 4.5rem) var(--spacing-gutter) clamp(1.5rem, 4vh, 2.5rem);
+}
+/* the sea: a CSS band, which the WebGL layer replaces when it runs */
+.hero-sea {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--color-sea), var(--sea-deep));
+  border-top: 2px solid var(--color-water);
+}
+.hero-sea[data-water-ready] {
+  background: none;
+  border-top-color: transparent;
+}
+.hero-tide {
+  position: relative;
+  width: 100%;
+}
+.hero-tide .tide-head,
+.hero-tide .tide-row {
+  border-color: rgb(14 26 36 / 0.28);
+}
+.hero-tide .tide-head {
+  border-bottom-color: var(--color-rule);
+}
+.hero-tide .tide-no,
+.hero-tide .tide-role,
+.hero-tide .tide-mark-label {
+  color: var(--quiet);
+}
+.hero-tide .tide-row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+  .hero-top {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .hero-actions {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 0;
+  }
+  .hero-claim {
+    font-size: clamp(2.5rem, 11.5vw, 3.25rem);
+  }
+  .hero-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-actions .btn-signal {
+    width: 100%;
+  }
+  .hero-water {
+    padding-top: 2rem;
+  }
+}

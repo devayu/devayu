@@ -8,52 +8,59 @@ web
 
 ## Users
 
-Primarily Ayush himself. The site is a personal identity piece first; career outcomes are a bonus, not the goal. The people who land on it are whoever finds the link (recruiters, clients, peers, friends), and none of them is the design target.
+Hiring managers, recruiters and freelance clients who arrive from a shared link (LinkedIn, a job application, the GitHub profile, a direct message), on a phone or a laptop. Recruiters want role, seniority, dates, stack and proof of impact in under a minute; clients want to see what Ayush builds, proof it worked, and how to start a conversation. (Confirmed at the bunshin summoning gate, 2026-12-07. This replaces the earlier identity-first stance.)
 
 ## Product Purpose
 
-devayu is Ayush Maurya's personal portfolio. It presents the same person inside two art movements, Bauhaus and Pop Art, chosen from a select screen like rooms in a gallery. Each room tells his whole story in that movement's own language.
-
-Success: the visitor leaves remembering him. No specific action (call, email, repo visit) is required for a visit to count as a success, though those paths stay available.
+devayu is Ayush Maurya's portfolio site. It exists so that a recruiter or a client leaves knowing what he builds and how to reach him. Success: they contact him (book a call, email, LinkedIn). Contact is the main action.
 
 ## Positioning
 
-The portfolio is a gallery of two rooms, not a page. Each room is built from its movement's real practice (its type, materials, composition and the way its art moved), not a filter over a template, and presents the same real content: who Ayush is, where he has worked, what he can do, what he has built, and how to reach him. Ambition: Awwwards-level craft, with micro-interactions that come from each movement.
+A senior full stack engineer (5+ years) who owns delivery end to end, from discovery and architecture to production: now at Pilot (since Nov 2025, remote) on a travel booking product (a multi-stage fraud prevention system, a Zanzibar-inspired authorization framework across 4 repositories, a re-architected hotel booking engine, a cross-platform design system); before that four years at agilon Health on healthcare software (a React clinical review module behind an estimated $10M revenue impact, a Groovy monolith rebuilt as Spring Boot microservices, 60% faster; a CTO Recognition Award). Plus client and side projects shipped with Next.js. The site itself is the demonstration of craft: clean, minimalist, and moving like liquid, in the owner's words.
 
 ## Operating Context
 
-- Visitors arrive from a shared link on desktop or phone.
-- Entry is the gallery select screen (first visit asks once whether to enter with sound). Esc returns to the gallery from any room.
-- Sound is part of the experience: each movement has an original generative Web Audio theme, previewed on hover in the gallery and continued into its room. All themes share one tempo and downbeat, so moving between rooms crossfades on the beat.
-- A Notion database feeds a separate "Fragments" page of collected thoughts, quotes and images.
+- Visitors arrive from a shared link, often on a phone, often with seconds to spare.
+- Pages: home, /work (index), one page per project, /about (experience, skills), /contact, plus Fragments (a Notion-fed page of collected notes at /∅).
+- Contact paths that exist: email ayushmaurya36@gmail.com, cal.com booking (https://cal.com/idntknw/quick-chat), LinkedIn, GitHub, X.
 
 ## Capabilities and Constraints
 
-- Next.js 16 (App Router), React 19, Tailwind CSS 4. Content lives in `src/data/` (projects, work, personal, worlds) and is shared by every room.
-- Rooms: Bauhaus (`/bauhaus`) and Pop Art (`/pop`). Research dossiers live in `.impeccable/research/`. The Dada and Cubism rooms were removed on 2026-12-07; the Fragments page (`/∅`) and the 404 page keep the Dada paper styling.
-- All sound is generated in the browser (`src/lib/audio`); no recordings are hosted.
-- Fragments needs `NOTION_TOKEN` and `NOTION_DB_ID`; without them the page shows its empty state.
-- Must work well on phones.
-- No reproductions of artworks, artists' images or real brands; every composition is original SVG/CSS made from each movement's grammar.
+- Next.js 16 (App Router), React 19, Tailwind CSS 4, GSAP 3.13 with @gsap/react. No new runtime dependency without asking.
+- "Liquid" is WebGL fluid distortion through a custom shader (no library): images, and possibly type, ripple or melt under the cursor and during page transitions. Every page is complete HTML without it; reduced motion and phones get a designed static path.
+- All text, links and controls stay HTML; the canvas never holds content.
+- Fragments needs NOTION_TOKEN and NOTION_DB_ID; without them it shows its empty state.
+- Must work well on phones. No content gated behind a loader or intro.
+- Undecided (owner to confirm before they appear as facts on the page): whether he is open to full-time roles, open to freelance work and from when; a résumé PDF; a reply-time promise; the list of work he takes on for clients; which email the site shows (ayushmaurya.work@gmail.com on the résumé, ayushmaurya36@gmail.com in the data); whether the résumé PDF is offered for download (it carries his phone number); The Kicks Store's year (2021 repo, 2022 data).
 
 ## Brand Commitments
 
 - Name: Ayush Maurya. Handle: devayu. Seal: 歩 ("ayu(mu)", to walk).
-- Voice: first person, conversational, as if Ayush is talking directly to the visitor and telling them who he is.
-- Hero sections show only the scene; the name and introduction start below the hero.
-- Each room's interactions come from its movement (Bauhaus parts sliding on rails, Pop silkscreen pulls and misregistration).
+- Voice: first person, conversational, Ayush talking directly to the visitor; never a résumé register.
+- Reference the owner made binding: https://serhiirohachov.com/ as the "clean minimalist with motion" bar. Its look is a level to reach, not a template to copy; its content, copy and images belong to its owner.
 
 ## Evidence on Hand
 
-- Projects (`src/data/projects.ts`): Beacon (accessibility checker, in progress), Logbase (analytics and monitoring), A1 Associates landing site, The Kicks Store (e-commerce).
-- Work (`src/data/work.ts`): Senior Software Engineer at agilon Health, Oct 2022 to present (Groovy-to-Spring Boot migration with a 60% performance boost; React modules with an estimated $10M revenue impact). Freelance for A1 Associates, 2024 (SEO work reaching the top 5 Google results for the company name).
-- Skills list (`src/data/personal.ts`), links to GitHub, LinkedIn, X, email and a cal.com booking page.
-- Absent, and not to be fabricated: testimonials, client logos, skill levels or percentages, photos of Ayush, metrics beyond those above.
+- Résumé (`.bunshin/harvest/docs/resume-2025-11-26.pdf`, supplied 2026-12-07), the primary source for experience; `src/data/work.ts` is outdated and gets corrected from it:
+  - Pilot, Senior Software Engineer, Full Stack, Nov 2025 to present, remote: end-to-end delivery; multi-stage fraud prevention (50+ signals; an estimated $15K–$20K in booking fraud prevented within six months); Zanzibar-inspired authorization across 4 repositories; hotel booking engine re-architecture with asynchronous workflows and automated recovery; cross-platform design system from Figma tokens; travel integrations (experiences, eSIMs); programmatic SEO and internal inventory tools; Secret Manager, Sentry, phone auth.
+  - agilon Health, Senior Software Engineer, Full Stack, Oct 2021 to Oct 2025, Gurugram: React clinical condition review module (est. $10M revenue impact); Groovy monolith to Spring Boot microservices (60% faster, horizontal scalability); Kafka processing replaced with Spring Boot scheduling (50% faster).
+  - CTO Recognition Award, agilon Health. B.Tech Computer Science, Sharda University, 2018 to 2022.
+  - Skills across TypeScript, Java, Python, SQL; React, Next.js, React Native; Node.js, Spring Boot, GraphQL, PostgreSQL, MongoDB, Redis, Kafka; AWS, GCP, Docker, CI/CD, Sentry.
+- Freelance for A1 Associates, 2024 (`src/data/work.ts`): Next.js landing page; SEO to the top 5 Google results for the company name.
+- Projects: Beacon (2025, in progress; accessibility SaaS with Playwright, axe-core, Redis-backed async scanning, AI-assisted violation analysis), Logbase (2025; React event-tracking SDK, analytics dashboard, uptime monitoring), A1 Associates landing site (2024), The Kicks Store (sneaker e-commerce with Stripe and Firebase).
+- Screenshots of the live Logbase, A1 Associates and Kicks Store sites (`.bunshin/harvest/img/`). Beacon's live site did not respond.
+- Absent, never to be fabricated: photos of Ayush, testimonials, client logos, prices, skill levels, metrics beyond those above, Pilot or agilon internals (screens, product names, customers) beyond the résumé lines, case-study narratives he has not written. The phone number on the résumé is never published.
 
 ## Product Principles
 
-1. Identity over conversion: every choice should make the visitor feel who Ayush is, not funnel them toward a CTA.
-2. Practice, not skins: a room earns its place by working the way its movement worked.
-3. One person, many rooms: every room tells the same true story from the same data.
-4. Talk to the visitor: copy is Ayush speaking, never a résumé.
-5. Phones are first-class: every room must hold up on a small screen.
+1. Contact within reach: from any page, a visitor is one tap from booking a call or copying the email.
+2. Proof over adjectives: real employers, real numbers, real stacks, real links; nothing invented.
+3. Both audiences, one story: the same work serves the recruiter's scan and the client's question, framed so neither has to dig.
+4. Craft you can feel, never a gate: the liquid motion rewards attention but never stands between the visitor and the content.
+5. Talk to the visitor: copy is Ayush speaking.
+
+## Accessibility & Inclusion
+
+- WCAG 2.2 AA: contrast, keyboard paths, visible focus, 44px touch targets.
+- Reduced motion is a designed path: no fluid, no scrubbed motion, everything in place.
+- No pinch-zoom blocking; no landscape lock.

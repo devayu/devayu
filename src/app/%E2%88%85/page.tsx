@@ -1,50 +1,30 @@
-import NotionGrid from "@/components/NotionGrid";
-import { DadaDefs } from "@/components/worlds/dada/art";
-import DadaHeading from "@/components/worlds/dada/DadaHeading";
-import DadaNav from "@/components/worlds/dada/DadaNav";
-import PaperWorld from "@/components/worlds/dada/PaperWorld";
+import FragmentsView from "@/components/fragments/FragmentsView";
+import ContactCard from "@/components/site/ContactCard";
 import { getFragments } from "@/lib/notion";
+import type { TransformedNotionItem } from "@/types";
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import "@/components/worlds/dada/dada.css";
-
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Fragments",
-  description: "Little pieces of thoughts, quotes, and images I've collected.",
+  description: "Notes, quotes and images Ayush Maurya has collected.",
+  alternates: { canonical: "/%E2%88%85" },
 };
 
-async function NotionContent() {
-  let fragments: Awaited<ReturnType<typeof getFragments>> = [];
+async function load(): Promise<TransformedNotionItem[]> {
   try {
-    fragments = await getFragments();
-  } catch (error) {
-    console.error("Error fetching Notion data:", error);
+    return await getFragments();
+  } catch {
+    // Without NOTION_TOKEN / NOTION_DB_ID the page shows its empty state.
+    return [];
   }
-  return <NotionGrid data={fragments} />;
 }
 
-export default function FragmentsPage() {
+export default async function Page() {
+  const items = await load();
   return (
-    <div className="dd-root dd-frag">
-      <PaperWorld />
-      <DadaDefs />
-      <header className="dd-top">
-        <DadaNav label="Rooms" />
-      </header>
-      <main className="dd-sec dd-frag-main">
-        <div className="dd-sec-head">
-          <DadaHeading as="h1" text="Frag|ments" loud="Fragments" seed={1919} lean={1} />
-          <p className="dd-lede">
-            Little pieces of thoughts, quotes, and images I&apos;ve collected, pasted down the way Schwitters kept tram
-            tickets: whatever caught my eye, in the order it arrived.
-          </p>
-        </div>
-        <Suspense fallback={<p role="status" className="dd-frag-loading">Gluing the scraps down…</p>}>
-          <NotionContent />
-        </Suspense>
-      </main>
-    </div>
+    <main id="main" tabIndex={-1}>
+      <FragmentsView items={items} />
+      <ContactCard />
+    </main>
   );
 }

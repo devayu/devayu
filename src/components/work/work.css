@@ -1,0 +1,325 @@
+/* /work and /work/[slug]. The index is the full table; a project page is one
+   station's record: overview, metadata, numbered lines, how it's built, then
+   the one image that owns the sheet. Tokens: globals.css. Tables: site.css. */
+
+/* ——— /work ——— */
+/* the page head already names the sheet: the projects table starts under it */
+.work-projects {
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+.work-band + .work-band {
+  padding-top: 0;
+}
+.work-jobs-title {
+  font-size: var(--text-entry);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+/* the employment record sits quieter than the projects above it */
+.work-jobs .tide-where,
+.work-jobs .tide-mark {
+  font-size: var(--text-lead);
+}
+.work-jobs .tide-what {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+.work-jobs[data-lit] .tide-row:not([data-lit]) .tide-what {
+  color: var(--quiet);
+}
+
+/* ——— /work/[slug]: the record ——— */
+.project-record {
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+.project-meta {
+  --cols: 4ch minmax(5.5rem, 0.5fr) minmax(0, 1.6fr);
+}
+.project-meta .tide-rows {
+  margin: 0;
+}
+.project-meta-key {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: subgrid;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+.project-meta-val {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.35;
+  min-width: 0;
+}
+.project-meta-row {
+  align-items: baseline;
+}
+
+.project-built {
+  --cols: 4ch minmax(0, 1fr);
+}
+.project-built-line {
+  max-width: 44ch;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* external links: label, where it goes, an arrow */
+.project-links {
+  display: grid;
+  gap: 0;
+  margin-top: -0.6rem;
+  margin-bottom: -0.6rem;
+}
+.project-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.6rem;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.project-link-label {
+  font-weight: 600;
+}
+.project-link-host {
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.project-link-arrow {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: translate var(--duration-micro) var(--ease-swell);
+}
+.project-link:hover .project-link-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-water);
+}
+.project-link:hover .project-link-arrow {
+  translate: 2px -2px;
+}
+
+/* ——— the story: overview, how it's built, why these pieces ——— */
+.project-section-title {
+  margin: 0;
+  font-size: var(--text-entry);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+/* the overview sits on the record's grid: heading left, lead right */
+.project-overview {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1rem clamp(2.5rem, 5vw, 5rem);
+  align-items: baseline;
+}
+.project-overview-lead {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.project-story {
+  padding-top: 0;
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+.project-stack-title {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+.project-how {
+  --cols: 4ch minmax(9rem, 1fr) minmax(0, 2.2fr);
+}
+.project-how-part,
+.project-how-body {
+  margin: 0;
+  min-width: 0;
+}
+.project-how-part {
+  text-wrap: balance;
+}
+.project-how-body {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.project-how-row {
+  padding: 1.35rem 0;
+}
+/* the stack notes sit quieter than the parts above them */
+.project-stack .project-how-part {
+  font-size: var(--text-lead);
+}
+.project-stack .project-how-row {
+  padding: 1rem 0;
+}
+
+/* ——— the sheet's one image ——— */
+.project-sheet {
+  padding-top: 0;
+}
+.project-figure {
+  margin: 0;
+}
+.project-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 3.46fr) minmax(0, 1fr); /* equal heights: 16:10 beside 390:844 */
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.project-shot-desktop,
+.project-shot-mobile {
+  position: relative;
+  border: 1px solid var(--color-rule);
+  overflow: hidden;
+}
+.project-shot-desktop {
+  aspect-ratio: 16 / 10;
+}
+.project-shots img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.project-shot-mobile img {
+  position: absolute;
+  inset: 0;
+}
+/* with the water running, the canvas draws the screenshot as it surfaces */
+.project-shot-desktop[data-water-ready] img {
+  opacity: 0;
+}
+.project-figure-cap {
+  margin-top: 0.9rem;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* no screenshot yet: said plainly */
+.project-pending {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-rule);
+}
+.project-pending-text {
+  max-width: 40ch;
+  margin: 0;
+  font-size: var(--text-entry);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+/* ——— next ——— */
+.project-next {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0;
+}
+.project-next .tide {
+  --cols: 4ch minmax(0, 2fr) minmax(0, 1.6fr) 7rem;
+}
+.project-next .tide-where {
+  font-size: var(--text-title);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.project-next .tide-state {
+  justify-self: end;
+}
+.project-next-row {
+  align-items: end;
+  padding: 1.5rem 0;
+}
+.project-next-row:hover .tide-where,
+.project-next-row:focus-visible .tide-where {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--color-water);
+}
+.project-all {
+  justify-self: start;
+}
+
+/* ——— phones ——— */
+@media (max-width: 760px) {
+  .project-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-meta .tide-row {
+    grid-template-columns: 3ch 4.25rem minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 0.75rem;
+  }
+  .project-meta .tide-no {
+    grid-area: auto;
+  }
+  .project-built .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 0.75rem;
+  }
+  .project-built .tide-no {
+    grid-area: auto;
+  }
+  .project-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-how .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what";
+    gap: 0.5rem 0.75rem;
+  }
+  .project-how .tide-no {
+    grid-area: no;
+  }
+  .project-how .tide-where {
+    grid-area: where;
+  }
+  .project-how .tide-what {
+    grid-area: what;
+  }
+  .project-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-shot-mobile {
+    width: 64%;
+    aspect-ratio: 390 / 844;
+  }
+  .project-next .tide-row {
+    grid-template-areas:
+      "no where where"
+      ". state state"
+      ". what what";
+  }
+  .project-next .tide-state {
+    justify-self: start;
+  }
+  .project-next .tide-where {
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+}

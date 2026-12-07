@@ -1,16 +1,11 @@
-import { MetadataRoute } from 'next';
-import { siteConfig } from '@/lib/seo';
+import { meta } from "@/content/site";
+import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/admin/', '/_next/', '/assets/nope.gif'],
-      },
-    ],
-    sitemap: `${siteConfig.url}/sitemap.xml`,
-    host: siteConfig.url,
+    rules: [{ userAgent: "*", allow: "/" }],
+    sitemap: `${meta.url}/sitemap.xml`,
   };
 }

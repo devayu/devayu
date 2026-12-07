@@ -17,6 +17,12 @@
         ],
         "createdAt": "2026-12-07T12:28:17.420Z",
         "reason": "pre-existing Bauhaus bar grammar (DESIGN.md: headings and labels hang from heavy bars); spread gutter rule and red role bar, not written this session"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "host grotesk",
+        "createdAt": "2026-12-07T13:22:01.828Z",
+        "reason": "the validated direction contract (.impeccable/surfaces/src-app-page-tsx.md) names Host Grotesk; DESIGN.md still describes the replaced rooms and is rewritten by the documenter at SEAL"
       }
     ]
   }
