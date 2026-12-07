@@ -1,63 +1,30 @@
-import { Suspense } from "react";
-import NotionGrid from "@/components/NotionGrid";
-import { HeroBackground } from "@/components/HeroBackground";
-import Navbar from "@/components/Navbar";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import FragmentsView from "@/components/fragments/FragmentsView";
+import ContactCard from "@/components/site/ContactCard";
+import { getFragments } from "@/lib/notion";
+import type { TransformedNotionItem } from "@/types";
+import type { Metadata } from "next";
 
-async function fetchNotionData() {
+export const metadata: Metadata = {
+  title: "Fragments",
+  description: "Notes, quotes and images Ayush Maurya has collected.",
+  alternates: { canonical: "/%E2%88%85" },
+};
+
+async function load(): Promise<TransformedNotionItem[]> {
   try {
-    const baseUrl =
-      process.env.NODE_ENV === "production"
-        ? process.env.NEXT_PUBLIC_BASE_URL
-        : "http://localhost:3000";
-
-    const response = await fetch(`${baseUrl}/api/notion`, {
-      next: { revalidate: 3600 },
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch data");
-    }
-
-    const result = await response.json();
-    return result.data || [];
-  } catch (error) {
-    console.error("Error fetching Notion data:", error);
+    return await getFragments();
+  } catch {
+    // Without NOTION_TOKEN / NOTION_DB_ID the page shows its empty state.
     return [];
   }
 }
 
-async function NotionContent() {
-  const notionData = await fetchNotionData();
-
+export default async function Page() {
+  const items = await load();
   return (
-    <NotionGrid
-      data={notionData}
-      columns={3}
-      showImages={true}
-      showDates={true}
-    />
-  );
-}
-
-export default function FragmentsPage() {
-  return (
-    <div className="relative min-h-screen">
-      <HeroBackground />
-      <main className="relative px-6 md:px-12 lg:px-24 py-16">
-        <Navbar />
-        <div className="mt-5 md:mt-10">
-          <h1 className="text-xl font-bold tracking-tight text-primary font-space-grotesk">
-            Fragments
-          </h1>
-          <p className="font-garamond text-muted-foreground italic font-semibold">
-            Little pieces of thoughts, quotes, and images I&apos;ve collected.
-          </p>
-          <Suspense fallback={<LoadingSpinner />}>
-            <NotionContent />
-          </Suspense>
-        </div>
-      </main>
-    </div>
+    <main id="main" tabIndex={-1}>
+      <FragmentsView items={items} />
+      <ContactCard />
+    </main>
   );
 }

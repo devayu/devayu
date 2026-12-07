@@ -1,28 +1,48 @@
 export interface Project {
+  /** Also the URL slug: /work/<id>. */
   id: string;
   title: string;
+  /** One line, used in tables and metadata. */
   description: string;
+  /** What it is, as a short kind label ("Accessibility SaaS"). */
+  kind: string;
+  /** Longer record lines, from the résumé or the project's own data. */
+  record: string[];
   techStack: string[];
   githubLink?: string;
   liveLink?: string;
   featured?: boolean;
-  year?: string;
-  status?: "completed" | "in-progress" | "planned";
+  year: string;
+  status: "completed" | "in-progress" | "planned";
+  /** Who it was for. */
+  context: "side project" | "client work";
+  /** Screenshots of the live project, served from /public/work. Absent when none exist. */
+  images?: { desktop: string; mobile?: string; alt: string };
 }
 
 export interface WorkExperience {
   id: string;
-  title: string;
-  location: string;
+  company: string;
+  role: string;
+  /** "Nov 2025" */
+  from: string;
+  /** null while current. */
+  to: string | null;
+  place?: string;
+  /** One line for tables. */
+  summary: string;
+  /** Wrap a phrase in **double asterisks** to highlight it. */
   description: string[];
-  yearString?: string;
-  time?: "full-time" | "part-time";
+  /** The one real number for the table's Mark column. */
+  mark?: { value: string; label: string };
+  time: "full-time" | "part-time";
 }
 
 export interface SocialLink {
   name: string;
   url: string;
-  icon: string;
+  /** What a visitor finds there. */
+  note: string;
 }
 
 // Notion Types

@@ -1,0 +1,241 @@
+/* /contact: two doors side by side (stacked on a phone), then every channel as
+   a tide table on still water, closed by the location line. */
+
+/* ——— the two ways to reach me, under the intro ——— */
+.contact-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 3vh, 2.25rem);
+  max-width: 44rem;
+}
+.contact-book {
+  flex: 0 0 auto;
+  min-width: 13rem;
+}
+.contact-email {
+  flex: 1 1 20rem;
+}
+.contact-email .copy-email-link {
+  flex: 1;
+}
+
+/* the channels' heading */
+.door-head {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: start;
+}
+.door-n {
+  margin: 0.55em 0 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+.door-title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.door-body {
+  max-width: 40ch;
+  margin: 1.25rem 0 clamp(1.75rem, 4vh, 2.75rem) calc(6.5rem + 1.25rem);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+.door-rows {
+  align-self: start;
+  margin: 0;
+  border-top: 1px solid var(--color-rule);
+}
+.door-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.door-row dt {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.door-row dd {
+  margin: 0;
+  min-width: 0;
+}
+.door-fact {
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+.door-fact strong {
+  font-weight: 600;
+}
+.door-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  transition: text-decoration-color var(--duration-micro) var(--ease-swell);
+}
+.door-link:hover {
+  text-decoration-color: var(--color-water);
+  text-decoration-thickness: 2px;
+}
+.door-link:hover .btn-arrow {
+  translate: 2px -2px;
+}
+.door-book,
+.door-email {
+  width: 100%;
+}
+.door-email .copy-email-link {
+  flex: 1;
+}
+
+/* ——— every channel, on still water ——— */
+.contact-sea-band {
+  position: relative;
+  padding: var(--spacing-band) var(--spacing-gutter) clamp(2rem, 5vh, 3rem);
+}
+.contact-sea {
+  position: absolute;
+  inset: 0;
+  --stand-in: linear-gradient(var(--color-sea), var(--sea-deep));
+  --stand-in-edge: 2px solid var(--color-water);
+}
+.contact-channels-inner {
+  position: relative;
+}
+.channels-head {
+  grid-template-columns: 4ch minmax(0, 1fr);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+.contact-channels {
+  --cols: 4ch minmax(9rem, 1fr) minmax(0, 1.6fr) minmax(12rem, 1.2fr);
+}
+.contact-channels .tide-head,
+.contact-channels .tide-row,
+.channel-where {
+  border-color: rgb(14 26 36 / 0.28);
+}
+.contact-channels .tide-head {
+  border-bottom-color: var(--color-rule);
+}
+.contact-channels .tide-no {
+  color: var(--quiet);
+}
+.channel-row {
+  min-height: 44px;
+}
+.channel-at-head,
+.channel-at {
+  justify-self: end;
+  text-align: right;
+}
+.channel-at {
+  min-width: 0;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.channel-where {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 1.1rem 0;
+}
+.channel-where-label {
+  grid-column: 2 / 4;
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+.channel-clock {
+  margin: 0;
+  justify-self: end;
+  font-size: var(--text-small);
+}
+
+@media (max-width: 1000px) {
+  .door-head,
+  .door-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  .door-body {
+    margin-left: calc(4.5rem + 1.25rem);
+  }
+}
+
+@media (max-width: 760px) {
+  .contact-actions {
+    grid-column: 1;
+  }
+  .contact-book,
+  .contact-email {
+    flex-basis: 100%;
+  }
+  .contact-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .door + .door {
+    border-left: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .door {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+  .door-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .door-n {
+    margin: 0 0 0.25rem;
+  }
+  .door-title {
+    font-size: clamp(2.25rem, 10vw, 3rem);
+  }
+  .door-body {
+    margin-left: 0;
+  }
+  .door-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.5rem;
+    padding: 1rem 0;
+  }
+  .contact-channels .channel-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what"
+      ". at";
+    gap: 0.25rem 0.75rem;
+  }
+  .channel-at {
+    grid-area: at;
+    justify-self: start;
+    text-align: left;
+    color: var(--quiet);
+  }
+  .channel-where {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .channel-where .tide-no {
+    flex: none;
+    width: 3ch;
+    font-size: var(--text-body); /* empty: sized like the rows' number column */
+  }
+  .channel-where-label {
+    flex: 1;
+  }
+}

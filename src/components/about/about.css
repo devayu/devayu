@@ -1,0 +1,242 @@
+/* /about: the long-form log. Experience rows open to their full record;
+   recognition and education as two small rows; skills, the core six large,
+   then the résumé groups. Shared grammar (tide, band, page head): site.css. */
+
+.page-head + .about-band {
+  padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+.about-band + .about-band {
+  padding-top: 0;
+}
+.about-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* ——— experience: rows that open ——— */
+.about-log {
+  --cols: 4ch minmax(9rem, 1fr) minmax(0, 2fr) minmax(8rem, 1fr) minmax(6.5rem, 0.8fr) 1.5rem;
+}
+.about-entry {
+  scroll-margin-top: calc(var(--head-h) + 1rem);
+  border-bottom: 1px solid var(--color-rule);
+  interpolate-size: allow-keywords;
+}
+.about-summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+.about-summary::-webkit-details-marker {
+  display: none;
+}
+.about-log .about-row {
+  border-bottom: 0;
+  padding-block: 1.25rem;
+}
+.about-place {
+  display: grid;
+  gap: 0.15rem;
+  font-size: var(--text-small);
+}
+.about-time {
+  color: var(--color-muted);
+}
+.about-toggle-cell {
+  justify-self: end;
+  align-self: center;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.about-toggle {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.about-toggle-v {
+  transform-origin: 8px 8px;
+  transition: scale var(--duration-short) var(--ease-swell);
+}
+.about-entry[open] .about-toggle-v {
+  scale: 1 0;
+}
+
+/* the record, opened: aligned under the entry's name */
+.about-entry::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--duration-long) var(--ease-swell),
+    content-visibility var(--duration-long) var(--ease-swell) allow-discrete;
+}
+.about-entry[open]::details-content {
+  block-size: auto;
+}
+.about-record {
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 1.25rem;
+  padding-bottom: 1.75rem;
+}
+.about-lines {
+  grid-column: 3 / -1;
+  display: grid;
+  gap: 0.85rem;
+  max-width: 68ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.about-lines li {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-rule);
+}
+.about-lines li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.about-hl {
+  /* set by .flow: the metrics as flowing water */
+}
+/* one light at a time: an open record of a quiet row goes quiet with it */
+.about-log[data-lit] .about-entry:not([data-lit]) .about-record {
+  color: var(--quiet);
+}
+
+/* ——— recognition and education ——— */
+.about-band-tight .band-head {
+  margin-bottom: 1rem;
+}
+.about-small {
+  --cols: 4ch minmax(0, 2fr) minmax(0, 1.2fr) minmax(7rem, 0.8fr);
+}
+.about-small .tide-where {
+  font-size: calc(var(--text-entry) * 0.8);
+}
+.about-when {
+  justify-self: end;
+  text-align: right;
+}
+.about-small .tide-head > :last-child {
+  justify-self: end;
+}
+
+/* ——— skills ——— */
+.about-sub {
+  margin: 0 0 1rem;
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.about-core {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  margin: 0 0 clamp(3rem, 6vw, 5rem);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+}
+.about-core li {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: baseline;
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.about-core-no {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+.about-core-name {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.about-groups {
+  --cols: 4ch minmax(10rem, 1fr) minmax(0, 3fr);
+}
+.about-group-name {
+  font-size: calc(var(--text-entry) * 0.8);
+}
+
+/* ——— phones ——— */
+@media (max-width: 760px) {
+  .band-head:has(.about-note) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .about-log .about-row {
+    grid-template-columns: 3ch minmax(0, 1fr) auto;
+    grid-template-areas:
+      "no where where"
+      ". from mark"
+      ". place toggle";
+    align-items: start;
+  }
+  .about-log .tide-mark {
+    font-size: var(--text-lead);
+    align-self: end;
+  }
+  .about-place {
+    grid-area: place;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
+  }
+  .about-place > :not(:last-child)::after {
+    content: ",";
+  }
+  .about-toggle-cell {
+    grid-area: toggle;
+    width: 44px;
+    height: 44px;
+    margin: -0.75rem -0.6rem -0.75rem 0;
+  }
+  .about-record {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .about-lines {
+    grid-column: 2;
+  }
+  .about-small .tide-row,
+  .about-groups .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what"
+      ". from";
+  }
+  .about-when {
+    justify-self: start;
+    text-align: left;
+  }
+  .about-when:empty {
+    display: none;
+  }
+  .about-core {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-core li {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0.8rem 0 0.9rem;
+  }
+  .about-core-name {
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+}

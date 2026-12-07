@@ -1,0 +1,180 @@
+/* /∅ Fragments: the file of collected notes as a dated tide table.
+   Shared table grammar lives in site.css; this adds the fragment columns,
+   the row's single figure, and the still water under an empty shelf. */
+
+.frag-band {
+  padding-top: clamp(2.5rem, 6vh, 4.5rem);
+}
+.frag-count {
+  margin: 0 0 1.25rem;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.frag-tide {
+  --cols: 4ch 7.5rem minmax(0, 1fr) minmax(7rem, 0.38fr) 10rem;
+}
+.frag-row {
+  align-items: start;
+}
+.frag-date {
+  padding-top: 0.45em;
+}
+.frag-body {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+/* the shared phone grid names areas on .tide-where / .tide-what; inside the
+   body they flow in order */
+.frag-tide .frag-body > * {
+  grid-area: auto;
+}
+.frag-title {
+  margin: 0;
+  max-width: 28ch;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.frag-quote {
+  margin: 0;
+  max-width: 60ch;
+}
+.frag-quote p {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  text-indent: -0.45em;
+}
+.frag-quote p::before {
+  content: "\201C";
+}
+.frag-quote p::after {
+  content: "\201D";
+}
+.frag-note {
+  margin: 0;
+  max-width: 60ch;
+  color: inherit;
+}
+.frag-by {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+.frag-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--color-water);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  transition: text-decoration-color var(--duration-micro) var(--ease-swell);
+}
+.frag-link:hover {
+  text-decoration-color: currentColor;
+}
+.frag-link-arrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  transition: translate var(--duration-micro) var(--ease-swell);
+}
+.frag-link:hover .frag-link-arrow {
+  translate: 2px -2px;
+}
+.frag-tags {
+  padding-top: 0.45em;
+  color: inherit;
+}
+
+/* the row's single figure */
+.frag-figure {
+  margin: 0;
+  padding-top: 0.3rem;
+}
+.frag-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--color-rule);
+  transition: opacity var(--duration-short) var(--ease-swell);
+}
+/* one light at a time: the quiet rows' figures step back too */
+.frag-tide[data-lit] .frag-row:not([data-lit]) .frag-figure img {
+  opacity: 0.45;
+}
+
+/* the empty shelf */
+.frag-row-empty .frag-date {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.frag-row-empty .tide-no,
+.frag-row-empty .frag-tags {
+  color: var(--color-muted);
+}
+.frag-row-empty {
+  border-bottom: 0;
+}
+.frag-sea {
+  position: relative;
+  height: clamp(7rem, 18vh, 12rem);
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  margin-bottom: calc(var(--spacing-band) * -1);
+  --stand-in: linear-gradient(var(--color-sea), var(--sea-deep));
+  --stand-in-edge: 2px solid var(--color-water);
+}
+
+@media (max-width: 1000px) {
+  .frag-tide {
+    --cols: 4ch 7rem minmax(0, 1fr) minmax(6rem, 0.4fr) 7rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .frag-tide .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no from"
+      ". body"
+      ". tags"
+      ". figure";
+    gap: 0.5rem 0.75rem;
+  }
+  .frag-tide .tide-no {
+    grid-area: no;
+  }
+  .frag-tide .frag-date,
+  .frag-tide .frag-tags {
+    padding-top: 0;
+  }
+  .frag-tide .frag-date {
+    grid-area: from;
+  }
+  .frag-body {
+    grid-area: body;
+  }
+  .frag-tide .frag-tags {
+    grid-area: tags;
+    justify-self: start;
+    color: var(--color-muted);
+  }
+  .frag-figure {
+    grid-area: figure;
+    max-width: 22rem;
+  }
+  .frag-figure img {
+    aspect-ratio: 16 / 10;
+  }
+  .frag-row > span[aria-hidden]:empty {
+    display: none;
+  }
+  .frag-quote p {
+    font-size: var(--text-body);
+  }
+}

@@ -1,0 +1,2 @@
+liquidglass by gentpan, MIT. https://github.com/gentpan/liquidglass
+Vendored from commit d5db099ef00828496aa2733e4f35542c05a0b1f8 on 2026-12-07 (lib/components.js, lib/liquid-glass.js), unmodified.
