@@ -1,4 +1,4 @@
-import { midi, Theme } from "./sequencer";
+import { chance, midi, Theme } from "./sequencer";
 
 // Two original, generative pieces, one per art movement, all on the shared
 // transport (104 bpm, sixteenth-note steps). None quotes an existing work;
@@ -124,7 +124,104 @@ export class PopTheme extends Theme {
   }
 }
 
+
+/* ——— Dada: a sound poem. Formant-synthesised syllables, a toy piano and
+   desk noises, every event decided by chance (the same chance each time). ——— */
+
+// Vowel formants (F1, F2) in Hz.
+const VOWELS: [number, number][] = [
+  [730, 1090], // a
+  [570, 840], // o
+  [300, 870], // u
+  [270, 2290], // i
+  [530, 1840], // e
+  [440, 1020], // ö-ish
+];
+const TOY = [72, 74, 77, 79, 81, 84, 86];
+
+export class DadaTheme extends Theme {
+  protected play(step: number, t: number) {
+    const s = step % 16;
+    // a syllable on roughly a third of the eighths, pitch and vowel by chance
+    if (s % 2 === 0 && chance(step, 1) < 0.34) {
+      const v = VOWELS[Math.floor(chance(step, 2) * VOWELS.length)];
+      const pitch = 110 * Math.pow(2, Math.floor(chance(step, 3) * 7) / 12);
+      this.syllable(t, pitch, v, chance(step, 4) < 0.3 ? 0.32 : 0.14);
+    }
+    // the toy piano, cut from a hat
+    if (chance(step, 5) < 0.12) this.toy(midi(TOY[Math.floor(chance(step, 6) * TOY.length)]), t);
+    // desk noises: a stamp, a clock, paper tearing
+    if (s === 0 && chance(step, 7) < 0.7) this.noiseHit(t, "lowpass", 300, 1, 0.22, 0.12);
+    if (s % 4 === 2 && chance(step, 8) < 0.5) this.noiseHit(t, "bandpass", 3200, 8, 0.06, 0.03);
+    if (chance(step, 9) < 0.025) this.tear(t);
+    // and sometimes, absurdly, a slide whistle
+    if (s === 8 && chance(step, 10) < 0.08) this.whistle(t, chance(step, 11) < 0.5);
+  }
+
+  private syllable(t: number, pitch: number, [f1, f2]: [number, number], dur: number) {
+    const src = this.ctx.createOscillator();
+    src.type = "sawtooth";
+    src.frequency.setValueAtTime(pitch, t);
+    src.frequency.linearRampToValueAtTime(pitch * (0.92 + Math.random() * 0.16), t + dur);
+    const out = this.ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(0.07, t + 0.02);
+    out.gain.setValueAtTime(0.07, t + dur * 0.7);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const [f, q, lvl] of [
+      [f1, 9, 1],
+      [f2, 12, 0.6],
+    ] as const) {
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      const g = this.ctx.createGain();
+      g.gain.value = lvl;
+      src.connect(bp).connect(g).connect(out);
+    }
+    // a consonant: a puff of noise before the vowel
+    this.noiseHit(t - 0.012, "highpass", 2500, 1, 0.03, 0.02);
+    out.connect(this.out);
+    this.send(out, 0.25);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+  }
+
+  private toy(freq: number, t: number) {
+    const g = this.env(t, 0.002, 0.06, 0.5);
+    this.osc("sine", freq, t, 0.6, g);
+    this.osc("sine", freq * 2.76, t, 0.15, g); // inharmonic, like a struck rod
+    g.connect(this.out);
+    this.send(g, 0.4);
+  }
+
+  private tear(t: number) {
+    const src = this.noise();
+    const f = this.ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 2;
+    f.frequency.setValueAtTime(900, t);
+    f.frequency.exponentialRampToValueAtTime(4200, t + 0.35);
+    const g = this.env(t, 0.02, 0.08, 0.35);
+    src.connect(f).connect(g).connect(this.out);
+    src.start(t, Math.random());
+    src.stop(t + 0.45);
+  }
+
+  private whistle(t: number, up: boolean) {
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    const o = this.osc("sine", up ? 600 : 1800, t, 0.75, g);
+    o.frequency.exponentialRampToValueAtTime(up ? 1800 : 500, t + 0.65);
+    g.connect(this.out);
+  }
+}
+
 export const themes = {
   bauhaus: BauhausTheme,
   pop: PopTheme,
+  dada: DadaTheme,
 };

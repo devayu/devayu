@@ -201,6 +201,28 @@ export const projects: Project[] = [
     },
   },
   {
+    id: "hutnacht",
+    category: "lab",
+    title: "Hutnacht",
+    kind: "Dada exploration",
+    description: "A whole website for a one-night festival that never happens, printed like a Dada poster, its running order drawn from a hat on every visit.",
+    record: [
+      "A festival site for an invented night of sound poems: a soirée poster, a running order, eight acts, tickets and a telegram form.",
+      "The running order is drawn from Tzara's hat: a new order for every visitor, the same acts every time.",
+      "Headings cut from four printings with one red word; paper moves in stepped frames; a sound poem made live.",
+    ],
+    techStack: ["Next.js", "Seeded chance", "Web Audio"],
+    year: "2026",
+    status: "completed",
+    context: "exploration",
+    href: "/lab/hutnacht/how",
+    images: {
+      desktop: "/work/hutnacht-1440.webp",
+      mobile: "/work/hutnacht-390.webp",
+      alt: "Hutnacht: a soirée poster with HUTNACHT overprinted in red and cut-up syllables scattered around the bill.",
+    },
+  },
+  {
     id: "flow",
     category: "lab",
     title: "Flow",
