@@ -2,7 +2,7 @@
 // a made-up brand, built in the language of one art movement. Entering one, the portfolio turns
 // into it (RoomGate); leaving, it melts back into the site's water.
 
-export type RoomSlug = "pop" | "bauhaus" | "dada" | "cubism";
+export type RoomSlug = "pop" | "bauhaus" | "dada" | "cubism" | "blueprint";
 
 export interface Room {
   slug: RoomSlug;
@@ -52,6 +52,15 @@ export const rooms: Room[] = [
     movement: "Cubism",
     kind: "A café and jazz bar",
     note: "A café painted the Cubist way: a still life you walk round, every object seen from several sides at once.",
+    year: "2026",
+  },
+  {
+    slug: "blueprint",
+    href: "/lab/slow-turn",
+    brand: "the Slow Turn",
+    movement: "Technical drawing",
+    kind: "A tower",
+    note: "A drawing set for a made-up twisting tower, every part named in small words and every length, width and height marked.",
     year: "2026",
   },
 ];

@@ -245,6 +245,28 @@ export const projects: Project[] = [
     },
   },
   {
+    id: "slow-turn",
+    category: "lab",
+    title: "the Slow Turn",
+    kind: "Technical drawing exploration",
+    description: "A drawing set for a made-up twisting tower, explained in small words: a 3D wireframe you walk round, stack and cut open, with every measurement marked.",
+    record: [
+      "A full drawing set for an invented 45-floor tower: the whole building, its pieces pulled apart, flat views, floor plans and a visit form.",
+      "A 3D wireframe projected in the browser: walk round it, change its floors and its twist, cut it open, and every dimension redraws.",
+      "Every part named in plain words, after Thing Explainer; measurements in one red, on drafting paper or blueprint.",
+    ],
+    techStack: ["Next.js", "SVG", "3D projection"],
+    year: "2026",
+    status: "completed",
+    context: "exploration",
+    href: "/lab/slow-turn/how",
+    images: {
+      desktop: "/work/slow-turn-1440.webp",
+      mobile: "/work/slow-turn-390.webp",
+      alt: "The Slow Turn: a twisting tower drawn as a wireframe on drafting paper, its height and widths marked in red.",
+    },
+  },
+  {
     id: "flow",
     category: "lab",
     title: "Flow",
