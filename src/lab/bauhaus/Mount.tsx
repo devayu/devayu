@@ -19,7 +19,7 @@ export default function Mount() {
 
     let io: IntersectionObserver | null = null;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const els = Array.from(document.querySelectorAll<HTMLElement>(".tb-room [data-reveal]"));
+      const els = Array.from(document.querySelectorAll<HTMLElement>(".pl-room [data-reveal]"));
       io = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {

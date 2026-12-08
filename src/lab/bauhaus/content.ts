@@ -1,147 +1,211 @@
-// teilbar is a made-up furniture maker: the parts, finishes, rooms and prices are invented for
-// this design exploration, and nothing is for sale. The site says so in its footer.
+// plainly is a made-up company: a workshop that draws everyday things (a chair, a stool, lamps,
+// tables, a teapot) and has them made by machine so they cost what everyday things should. The
+// products, prices, reviews, papers and showrooms are invented for this design exploration, and
+// nothing is for sale. The site says so in its footer.
 
-export const BRAND = "teilbar";
-export const MODULE_CM = 36;
-export const COLS = 6;
-export const ROWS = 4;
+export const BRAND = "plainly";
 
-export type FinishId = "birch" | "vermilion" | "ultramarine" | "cadmium" | "black";
-export const finishes: { id: FinishId; name: string; color: string; ink: string }[] = [
-  { id: "birch", name: "birch, oiled", color: "#E2D3B4", ink: "#161514" },
-  { id: "vermilion", name: "vermilion", color: "#D0331F", ink: "#EDE7D9" },
-  { id: "ultramarine", name: "ultramarine", color: "#1E3C8C", ink: "#EDE7D9" },
-  { id: "cadmium", name: "cadmium yellow", color: "#F0B419", ink: "#161514" },
-  { id: "black", name: "black", color: "#161514", ink: "#EDE7D9" },
+/** Colour has a job here: red means you can do something; each family has its own colour. */
+export const INK = {
+  paper: "#efeae0",
+  sheet: "#f8f5ee",
+  buff: "#e2dacb",
+  ink: "#161514",
+  soft: "#55524d",
+  red: "#cf3a24",
+  yellow: "#f0b419",
+  blue: "#22418f",
+  steel: "#a7a59f",
+} as const;
+
+export type FamilyId = "seating" | "lighting" | "tables" | "tableware";
+export const families: { id: FamilyId; name: string; color: string; on: string }[] = [
+  { id: "seating", name: "seating", color: INK.blue, on: INK.sheet },
+  { id: "lighting", name: "lighting", color: INK.yellow, on: INK.ink },
+  { id: "tables", name: "tables", color: INK.ink, on: INK.sheet },
+  { id: "tableware", name: "tableware", color: INK.ink, on: INK.sheet },
 ];
-export const finishById = (id: FinishId) => finishes.find((f) => f.id === id)!;
+export const familyById = (id: FamilyId) => families.find((f) => f.id === id)!;
 
-export type PartId = "cube" | "double" | "tall" | "drawer" | "door" | "bench";
-export interface Part {
-  id: PartId;
+export type ProductId = "chair" | "stool" | "night-lamp" | "glass-lamp" | "tables" | "teapot";
+
+export interface Product {
+  id: ProductId;
+  sheet: string;
   name: string;
-  /** size in grid modules */
-  w: number;
-  h: number;
-  /** what the front looks like */
-  face: "open" | "drawer" | "door" | "bench";
-  price: number;
+  family: FamilyId;
   line: string;
-  finish: FinishId;
+  /** W × H × D in cm */
+  size: [number, number, number];
+  advantages: string[];
+  finishes: { name: string; color: string }[];
+  /** euro */
+  price: number;
+  ships: string;
+  badge?: string;
 }
 
-export const parts: Part[] = [
-  { id: "cube", name: "cube", w: 1, h: 1, face: "open", price: 89, line: "The unit everything else is measured in.", finish: "birch" },
-  { id: "double", name: "double", w: 2, h: 1, face: "open", price: 149, line: "Two cubes long, for books lying down.", finish: "vermilion" },
-  { id: "tall", name: "tall", w: 1, h: 2, face: "open", price: 139, line: "Two cubes high, for records standing up.", finish: "ultramarine" },
-  { id: "drawer", name: "drawer", w: 1, h: 1, face: "drawer", price: 119, line: "A cube that closes, on a wooden runner.", finish: "cadmium" },
-  { id: "door", name: "door", w: 1, h: 1, face: "door", price: 129, line: "A cube with a front that hinges down.", finish: "black" },
-  { id: "bench", name: "bench", w: 3, h: 1, face: "bench", price: 199, line: "Three cubes long. Sit on it, or build on it.", finish: "birch" },
+export const products: Product[] = [
+  {
+    id: "chair",
+    sheet: "01",
+    name: "the tube chair",
+    family: "seating",
+    line: "One steel tube, bent five times. No back legs, so it gives a little as you sit.",
+    size: [46, 80, 58],
+    advantages: ["frame bent from a single tube", "seat and back swap in five minutes", "10-year guarantee on the frame"],
+    finishes: [
+      { name: "chrome", color: INK.steel },
+      { name: "black steel", color: INK.ink },
+    ],
+    price: 249,
+    ships: "ships in 2–3 weeks",
+    badge: "best seller",
+  },
+  {
+    id: "stool",
+    sheet: "02",
+    name: "the stack stool",
+    family: "seating",
+    line: "A round seat on three bent legs. Stacks five high in a corner.",
+    size: [38, 45, 38],
+    advantages: ["stacks five high", "beech seat, oiled", "light enough to carry with one hand"],
+    finishes: [
+      { name: "beech", color: "#d9c39a" },
+      { name: "black", color: INK.ink },
+    ],
+    price: 89,
+    ships: "ships in 1 week",
+  },
+  {
+    id: "night-lamp",
+    sheet: "03",
+    name: "the night lamp",
+    family: "lighting",
+    line: "A shade that tilts on a hinge, so the light lands on the page, not in your eyes.",
+    size: [16, 24, 22],
+    advantages: ["shade tilts 60°", "switch on the base, where your hand falls", "takes any standard bulb"],
+    finishes: [
+      { name: "yellow", color: INK.yellow },
+      { name: "black", color: INK.ink },
+      { name: "white", color: INK.sheet },
+    ],
+    price: 79,
+    ships: "ships in 1 week",
+    badge: "new",
+  },
+  {
+    id: "glass-lamp",
+    sheet: "04",
+    name: "the glass lamp",
+    family: "lighting",
+    line: "A clear stem and a milk-glass dome. Soft light all round the room.",
+    size: [20, 36, 20],
+    advantages: ["milk glass spreads the light evenly", "steel base, felt underneath", "made by machine, so it costs a third of a handmade one"],
+    finishes: [
+      { name: "steel", color: INK.steel },
+      { name: "brass", color: "#c9a64a" },
+    ],
+    price: 169,
+    ships: "ships in 2–3 weeks",
+  },
+  {
+    id: "tables",
+    sheet: "05",
+    name: "the four tables",
+    family: "tables",
+    line: "Four tables, each slipping under the next. Pull out as many as you need.",
+    size: [60, 62, 40],
+    advantages: ["four tables in the space of one", "oak frames, lacquered tops", "each top a different grey"],
+    finishes: [
+      { name: "greys", color: "#8f8c86" },
+      { name: "oak", color: "#c7a77a" },
+    ],
+    price: 329,
+    ships: "ships in 3–4 weeks",
+  },
+  {
+    id: "teapot",
+    sheet: "06",
+    name: "the teapot",
+    family: "tableware",
+    line: "A half sphere, a disc and a cross. Pours without dripping, holds four cups.",
+    size: [22, 14, 12],
+    advantages: ["holds four cups (0.8 l)", "spout cut so it doesn't drip", "lid stays on when you pour"],
+    finishes: [
+      { name: "steel", color: INK.steel },
+      { name: "brass", color: "#c9a64a" },
+    ],
+    price: 69,
+    ships: "ships in 1 week",
+  },
 ];
-export const partById = (id: PartId) => parts.find((p) => p.id === id)!;
+export const productById = (id: ProductId) => products.find((p) => p.id === id)!;
 
-export type Placed = { part: PartId; x: number; y: number; finish: FinishId };
-
-/** Where each grid cell is taken, and by which placement. */
-export function occupancy(placed: Placed[]) {
-  const grid: number[][] = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
-  placed.forEach((pl, i) => {
-    const p = partById(pl.part);
-    for (let dy = 0; dy < p.h; dy++) for (let dx = 0; dx < p.w; dx++) grid[pl.y + dy][pl.x + dx] = i;
-  });
-  return grid;
-}
-
-/** Can this part sit here: inside the wall, on free cells, and resting on the floor or on parts? */
-export function fits(placed: Placed[], part: PartId, x: number, y: number) {
-  const p = partById(part);
-  if (x < 0 || y < 0 || x + p.w > COLS || y + p.h > ROWS) return false;
-  const g = occupancy(placed);
-  for (let dy = 0; dy < p.h; dy++) for (let dx = 0; dx < p.w; dx++) if (g[y + dy][x + dx] >= 0) return false;
-  if (y + p.h === ROWS) return true;
-  for (let dx = 0; dx < p.w; dx++) if (g[y + p.h][x + dx] >= 0) return true;
-  return false;
-}
-
-/** The lowest free place, left to right: where a part goes when you just press it. */
-export function firstFit(placed: Placed[], part: PartId) {
-  const p = partById(part);
-  for (let y = ROWS - p.h; y >= 0; y--) for (let x = 0; x <= COLS - p.w; x++) if (fits(placed, part, x, y)) return { x, y };
-  return null;
-}
-
-/** Nothing may rest on a part you take away. */
-export function canRemove(placed: Placed[], i: number) {
-  const pl = placed[i];
-  const p = partById(pl.part);
-  if (pl.y === 0) return true;
-  const g = occupancy(placed);
-  for (let dx = 0; dx < p.w; dx++) if (g[pl.y - 1][pl.x + dx] >= 0) return false;
-  return true;
-}
-
-export function measure(placed: Placed[]) {
-  if (!placed.length) return null;
-  let minX = COLS;
-  let maxX = 0;
-  let minY = ROWS;
-  for (const pl of placed) {
-    const p = partById(pl.part);
-    minX = Math.min(minX, pl.x);
-    maxX = Math.max(maxX, pl.x + p.w);
-    minY = Math.min(minY, pl.y);
-  }
-  return {
-    width: (maxX - minX) * MODULE_CM,
-    height: (ROWS - minY) * MODULE_CM,
-    price: placed.reduce((a, pl) => a + partById(pl.part).price, 0),
-    count: placed.length,
-  };
-}
-
+export const sizeText = ([w, h, d]: [number, number, number]) => `w ${w} × h ${h} × d ${d} cm`;
 export const euro = (n: number) => `€${n}`;
 
-/** Three finished shelves, for the rooms they were made for. */
-export const rooms: { id: string; name: string; line: string; placed: Placed[] }[] = [
-  {
-    id: "reading",
-    name: "the reading wall",
-    line: "Books lying down, records standing up, one drawer for the receipts.",
-    placed: [
-      { part: "double", x: 0, y: 3, finish: "birch" },
-      { part: "tall", x: 2, y: 2, finish: "ultramarine" },
-      { part: "cube", x: 3, y: 3, finish: "birch" },
-      { part: "drawer", x: 4, y: 3, finish: "cadmium" },
-      { part: "double", x: 0, y: 2, finish: "vermilion" },
-      { part: "cube", x: 3, y: 2, finish: "birch" },
-      { part: "cube", x: 0, y: 1, finish: "birch" },
-      { part: "tall", x: 3, y: 0, finish: "black" },
-    ],
-  },
-  {
-    id: "kitchen",
-    name: "the kitchen line",
-    line: "Low and long, under a window: jars on top, pans behind doors.",
-    placed: [
-      { part: "door", x: 0, y: 3, finish: "black" },
-      { part: "drawer", x: 1, y: 3, finish: "cadmium" },
-      { part: "drawer", x: 2, y: 3, finish: "cadmium" },
-      { part: "door", x: 3, y: 3, finish: "black" },
-      { part: "double", x: 4, y: 3, finish: "birch" },
-      { part: "cube", x: 0, y: 2, finish: "vermilion" },
-      { part: "cube", x: 5, y: 2, finish: "vermilion" },
-    ],
-  },
-  {
-    id: "hall",
-    name: "the hall bench",
-    line: "Sit down to take your shoes off; the shoes go underneath.",
-    placed: [
-      { part: "cube", x: 1, y: 3, finish: "birch" },
-      { part: "cube", x: 2, y: 3, finish: "birch" },
-      { part: "cube", x: 3, y: 3, finish: "birch" },
-      { part: "bench", x: 1, y: 2, finish: "vermilion" },
-      { part: "tall", x: 4, y: 2, finish: "ultramarine" },
-    ],
-  },
+/* ——— the chair you build ——— */
+
+export const FRAMES = [
+  { id: "chrome", name: "chrome", color: INK.steel, add: 0 },
+  { id: "black", name: "black steel", color: INK.ink, add: 0 },
+] as const;
+export const SEATS = [
+  { id: "cane", name: "cane", color: "#d9c39a", add: 0 },
+  { id: "leather", name: "black leather", color: "#2b2826", add: 60 },
+  { id: "felt", name: "blue felt", color: INK.blue, add: 30 },
+] as const;
+export const ARMS = { add: 70 };
+
+/* ——— one room, furnished ——— */
+
+export const ROOM: { items: ProductId[]; price: number } = {
+  items: ["chair", "night-lamp", "tables", "teapot"],
+  price: 649,
+};
+
+/* ——— the rest of a real furniture site. All of it as made up as the company. ——— */
+
+export const ANNOUNCEMENTS = [
+  "free delivery on orders over €200",
+  "10-year guarantee on every frame",
+  "30 days to change your mind",
+];
+
+export const RATING = { score: "4.8", count: "1,204" };
+
+export const REVIEWS = [
+  { name: "lena k.", product: "chair" as ProductId, stars: 5, text: "I bought one for the desk and then three more for the kitchen. The cane seat is still perfect after a year." },
+  { name: "tom b.", product: "night-lamp" as ProductId, stars: 5, text: "The tilting shade is the whole point. I read in bed and my partner sleeps." },
+  { name: "amira s.", product: "tables" as ProductId, stars: 4, text: "Lovely things. Took four weeks to arrive, which they told me up front." },
+];
+
+export const PRESS = [
+  { paper: "the plain review", quote: "furniture that explains itself." },
+  { paper: "rooms monthly", quote: "the chair everyone will own in ten years." },
+  { paper: "the home page", quote: "honest prices, and you can see why." },
+];
+
+export const SAMPLES = [
+  { id: "cane", name: "cane", color: "#d9c39a" },
+  { id: "leather", name: "black leather", color: "#2b2826" },
+  { id: "felt", name: "blue felt", color: INK.blue },
+  { id: "chrome", name: "chrome", color: INK.steel },
+  { id: "oak", name: "oak", color: "#c7a77a" },
+  { id: "glass", name: "milk glass", color: "#f4f1ea" },
+];
+
+export const SHOWROOMS = [
+  { city: "weimar", street: "werkstattweg 12", hours: "tue–sat, 10–6" },
+  { city: "dessau", street: "lichtstraße 3", hours: "wed–sun, 11–7" },
+  { city: "berlin", street: "rohrgasse 40", hours: "mon–sat, 10–7" },
+];
+
+export const FAQ = [
+  { q: "how long does delivery take?", a: "Each product page says: one to four weeks, because we make most things when you order them. Delivery is free over €200." },
+  { q: "what if it doesn't suit the room?", a: "Send it back within 30 days and we'll collect it for free. We just ask that it's in one piece." },
+  { q: "can I get spare parts?", a: "Yes, for every piece we've ever made: seats, shades, glass, screws. Frames are guaranteed for ten years." },
+  { q: "why are the prices so low?", a: "We draw each thing once, carefully, and then have it made by machine in long runs. That's the whole trick." },
+  { q: "is plainly a real company?", a: "No. It's a design exploration by Ayush Maurya: a made-up company with a made-up shop. Nothing here is for sale and nothing is ever charged." },
 ];

@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
             })),
             // Flow moved in with the other lab pieces.
             { source: "/flow", destination: "/lab/flow", permanent: true },
+            // teilbar became plainly.
+            { source: "/lab/teilbar", destination: "/lab/plainly", permanent: true },
+            { source: "/lab/teilbar/how", destination: "/lab/plainly/how", permanent: true },
           ];
         },
       }),

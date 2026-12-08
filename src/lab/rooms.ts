@@ -29,11 +29,11 @@ export const rooms: Room[] = [
   },
   {
     slug: "bauhaus",
-    href: "/lab/teilbar",
-    brand: "teilbar",
+    href: "/lab/plainly",
+    brand: "plainly",
     movement: "Bauhaus",
-    kind: "A furniture maker",
-    note: "A modular furniture maker's site built the Bauhaus way: a kit of parts on a grid, and a shelf you build yourself.",
+    kind: "A maker of everyday things",
+    note: "A shop for a made-up maker of chairs, lamps, tables and a teapot, drawn in the workshop and made by machine, sold from loose catalogue sheets.",
     year: "2026",
   },
   {

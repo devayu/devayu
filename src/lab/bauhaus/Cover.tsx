@@ -2,7 +2,7 @@
 
 import { bauhausFonts } from "./fonts";
 
-// Into teilbar: the portfolio's water sets into a grid, square by square, each one turning to
+// Into plainly: the portfolio's water sets into a grid, square by square, each one turning to
 // paper in a diagonal sweep. A Triadic Ballet figure (disc, cone, a bar for arms) tumbles across
 // in four 90° steps and the wordmark lands on a red bar. Then the paper parts along a diagonal
 // rail and the shop is there.
@@ -28,7 +28,7 @@ export default function Cover({ phase }: { phase: "cover" | "reveal" }) {
       </svg>
       <div className="tbc-mark">
         <span className="tbc-bar" />
-        <span className="tbc-word">teilbar</span>
+        <span className="tbc-word">plainly</span>
       </div>
     </div>
   );
