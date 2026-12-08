@@ -29,7 +29,7 @@ export interface WorkExperience {
   id: string;
   company: string;
   role: string;
-  /** "Nov 2025" */
+  /** "Oct 2025" */
   from: string;
   /** null while current. */
   to: string | null;

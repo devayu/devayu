@@ -7,7 +7,7 @@ export const workExperience: WorkExperience[] = [
     id: "pilot",
     company: "Pilot",
     role: "Senior Software Engineer, Full Stack",
-    from: "Nov 2025",
+    from: "Oct 2025",
     to: null,
     place: "Remote",
     summary: "Fraud prevention, authorization, a hotel booking engine",
@@ -28,7 +28,7 @@ export const workExperience: WorkExperience[] = [
     id: "agilon",
     company: "agilon Health",
     role: "Senior Software Engineer, Full Stack",
-    from: "Oct 2021",
+    from: "Mar 2023",
     to: "Oct 2025",
     place: "Gurugram, India",
     summary: "A Groovy monolith rebuilt as Spring Boot microservices",
@@ -37,14 +37,30 @@ export const workExperience: WorkExperience[] = [
       "Built the React module for reviewing clinical conditions. It made the review work quicker and contributed to an **estimated $10M** in revenue.",
       "Replaced a Kafka pipeline with scheduled Spring Boot jobs, and processing got **50% faster**.",
       "Received the CTO Recognition Award in 2024 for high-impact backend engineering.",
+      "Joined when agilon Health acquired MphRx in Mar 2023, as a Software Engineer; promoted to Senior Software Engineer in Jul 2024.",
     ],
     mark: { value: "60%", label: "faster" },
+    time: "full-time",
+  },
+  {
+    id: "mphrx",
+    company: "MphRx",
+    role: "Software Engineer, Full Stack",
+    from: "Oct 2021",
+    to: "Mar 2023",
+    place: "Gurugram, India",
+    summary: "Native iOS and Android apps moved to one React Native codebase",
+    description: [
+      "Worked on migrating the separate native iOS and Android apps to one shared React Native codebase. **Build times dropped sharply**, each feature was written once instead of twice, there was far less code to maintain, and the two apps reached **full feature parity**.",
+      "Started my career here as a Software Engineer. agilon Health acquired MphRx in Mar 2023 and I moved across with the team.",
+    ],
+    mark: { value: "2 → 1", label: "codebases, full parity" },
     time: "full-time",
   },
 ];
 
 export const getWorkById = (id: string) => workExperience.find((w) => w.id === id);
 
-/** "Nov 2025 – now", "Oct 2021 – Oct 2025", "2024". */
+/** "Oct 2025 – now", "Oct 2021 – Oct 2025", "2024". */
 export const span = (w: WorkExperience) =>
   w.to === w.from ? w.from : `${w.from} – ${w.to ?? "now"}`;
