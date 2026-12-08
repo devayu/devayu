@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
             // teilbar became plainly.
             { source: "/lab/teilbar", destination: "/lab/plainly", permanent: true },
             { source: "/lab/teilbar/how", destination: "/lab/plainly/how", permanent: true },
+            // Hutnacht became Hat Night.
+            { source: "/lab/hutnacht", destination: "/lab/hat-night", permanent: true },
+            { source: "/lab/hutnacht/how", destination: "/lab/hat-night/how", permanent: true },
           ];
         },
       }),

@@ -1,4 +1,4 @@
-// Printer's cuts for Hutnacht, all drawn here: the pointing hand, Tzara's top hat, a bowler, the
+// Printer's cuts for Hat Night, all drawn here: the pointing hand, Tzara's top hat, a bowler, the
 // Rotorelief disc, and the halftone screens the portraits are printed through.
 
 type P = { className?: string; style?: React.CSSProperties };

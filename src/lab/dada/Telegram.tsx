@@ -46,7 +46,7 @@ export default function Telegram() {
       <div className="hn-head">
         <Cut text="a *tele|gram" seed={9} />
         <p className="hn-intro" id="hn-tel-h">
-          Questions? Type them on the form.
+          Still a question? The box office answers telegrams, usually the same day.
         </p>
       </div>
       <form
@@ -60,7 +60,7 @@ export default function Telegram() {
       >
         <p className="hn-form-head">
           <span>Telegramm</span>
-          <span>to: HUTNACHT, shed 3</span>
+          <span>to: HAT NIGHT, shed 3</span>
         </p>
         <label htmlFor="hn-msg" className="hn-form-label">
           your message
@@ -76,7 +76,7 @@ export default function Telegram() {
           placeholder="ARRIVING LATE STOP SAVE ME A TUBA STOP"
         />
         <p className="hn-form-count">
-          {words} {words === 1 ? "word" : "words"} · {(words * 0.1).toFixed(2)} Kr.
+          {words} {words === 1 ? "word" : "words"} · €{(words * 0.1).toFixed(2)}
         </p>
         <button type="submit" className="hn-btn" disabled={!words}>
           send it
@@ -87,7 +87,7 @@ export default function Telegram() {
           </span>
         ) : null}
         <p className="hn-note" aria-live="polite">
-          {sent ? "Stamped and sent nowhere: Hutnacht isn't real, so no one will read it. Your words stay with you." : ""}
+          {sent ? "Stamped and sent nowhere: Hat Night isn't real, so no one will read it. Your words stay with you." : ""}
         </p>
       </form>
     </section>

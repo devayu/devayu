@@ -38,11 +38,11 @@ export const rooms: Room[] = [
   },
   {
     slug: "dada",
-    href: "/lab/hutnacht",
-    brand: "Hutnacht",
+    href: "/lab/hat-night",
+    brand: "Hat Night",
     movement: "Dada",
-    kind: "A one-night festival",
-    note: "A festival of sound poems printed like a Dada soirée poster, its running order drawn from a hat on every visit.",
+    kind: "A weekly cabaret",
+    note: "A Friday cabaret of sound poems and noise, printed like a Dada soirée bill, its running order drawn from a hat.",
     year: "2026",
   },
   {

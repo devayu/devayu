@@ -4,14 +4,15 @@ import { audio } from "@/lab/audio/manager";
 import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
 
-// The navigation is a strip of tram tickets, each a little off straight; the sound is a luggage
-// tag ("sound poem: on / off").
+// The header, as on any venue's site: the way back to the portfolio, the name, the programme,
+// tickets, your visit and the club, then the sound (a luggage tag: "sound poem: on / off") and a
+// red tickets button. The links are tram tickets, each a little off straight.
 
 const SHOP = [
-  { href: "#order", label: "running order" },
-  { href: "#acts", label: "the acts" },
-  { href: "#tickets", label: "tickets" },
-  { href: "#telegram", label: "telegram" },
+  { href: "#programme", label: "what's on" },
+  { href: "#order", label: "line-up" },
+  { href: "#visit", label: "visit" },
+  { href: "#members", label: "members" },
 ];
 
 export default function Nav({ here = "night" }: { here?: "night" | "how" }) {
@@ -19,12 +20,12 @@ export default function Nav({ here = "night" }: { here?: "night" | "how" }) {
   return (
     <header className="hn-nav">
       <Link href="/" className="hn-ticket hn-ticket-home">
-        <span aria-hidden>←</span> ayush&apos;s portfolio
+        <span aria-hidden>←</span> <span className="hn-nav-long">ayush&apos;s </span>portfolio
       </Link>
-      <Link href={here === "night" ? "#top" : "/lab/hutnacht"} className="hn-nav-mark">
-        Hutnacht
+      <Link href="/lab/hat-night" className="hn-nav-mark" aria-label="Hat Night">
+        Hat Night
       </Link>
-      <nav aria-label="Hutnacht" className="hn-nav-strip">
+      <nav aria-label="Hat Night" className={here === "night" ? "hn-nav-strip hn-nav-strip-many" : "hn-nav-strip"}>
         {here === "night" ? (
           <>
             {SHOP.map((s, i) => (
@@ -32,20 +33,28 @@ export default function Nav({ here = "night" }: { here?: "night" | "how" }) {
                 {s.label}
               </a>
             ))}
-            <Link href="/lab/hutnacht/how" className="hn-ticket hn-ticket-how" style={{ ["--r" as string]: "-1.5deg" }}>
+            <Link href="/lab/hat-night/how" className="hn-ticket hn-ticket-how" style={{ ["--r" as string]: "-1.5deg" }}>
               how it&apos;s made
             </Link>
           </>
         ) : (
-          <Link href="/lab/hutnacht" className="hn-ticket hn-ticket-how">
-            the night →
+          <Link href="/lab/hat-night" className="hn-ticket hn-ticket-how">
+            the cabaret →
           </Link>
         )}
       </nav>
-      <button type="button" className="hn-tag" aria-pressed={enabled} onClick={() => audio.toggle()}>
-        <span className="hn-tag-hole" aria-hidden />
-        <span>sound poem: {enabled ? "on" : "off"}</span>
-      </button>
+      <div className="hn-nav-end">
+        <button type="button" className="hn-tag" aria-pressed={enabled} onClick={() => audio.toggle()} aria-label={enabled ? "Sound poem on: turn it off" : "Sound poem off: turn it on"}>
+          <span className="hn-tag-hole" aria-hidden />
+          <span aria-hidden>
+            <span className="hn-nav-long">sound poem: </span>
+            {enabled ? "on" : "off"}
+          </span>
+        </button>
+        <Link href={here === "night" ? "#tickets" : "/lab/hat-night#tickets"} className="hn-btn hn-btn-red hn-nav-buy">
+          tickets
+        </Link>
+      </div>
     </header>
   );
 }

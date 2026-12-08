@@ -3,7 +3,7 @@
 import { Rotorelief } from "./art";
 import { dadaFonts } from "./fonts";
 
-// Into Hutnacht: the portfolio's water opens into a paper card in stepped frames, a Rotorelief
+// Into Hat Night: the portfolio's water opens into a paper card in stepped frames, a Rotorelief
 // spins up on it at 33 rpm, and the name is stamped across. Then the card is torn in two down one
 // ragged line and the halves are pulled apart, frame by frame, like cut paper.
 
@@ -18,13 +18,13 @@ export default function Cover({ phase }: { phase: "cover" | "reveal" }) {
       <div className="hnc-half hnc-l">
         <div className="hnc-card">
           <Rotorelief className="hnc-disc" />
-          <span className="hnc-name">Hutnacht</span>
+          <span className="hnc-name">Hat Night</span>
         </div>
       </div>
       <div className="hnc-half hnc-r">
         <div className="hnc-card">
           <Rotorelief className="hnc-disc" />
-          <span className="hnc-name">Hutnacht</span>
+          <span className="hnc-name">Hat Night</span>
         </div>
       </div>
     </div>
