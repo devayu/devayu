@@ -45,9 +45,7 @@ html[data-world="blueprint"] ::selection {
 .st-h2,
 .st-sub,
 .st-nav-mark,
-.st-foot-mark,
-.st-notes-h,
-.st-enter {
+.st-foot-mark {
   font-family: var(--font-hand), cursive;
   font-weight: 400;
 }
@@ -130,7 +128,7 @@ html[data-world="blueprint"] ::selection {
   top: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 1rem;
   padding: 0.5rem clamp(0.75rem, 3vw, 2rem);
@@ -669,121 +667,11 @@ html[data-world="blueprint"] ::selection {
   margin: 0 0 0.6rem;
 }
 
-/* ——— how it's made: the revision history ——— */
-.st-making {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem) clamp(4rem, 8vw, 6rem);
-}
-.st-revs {
-  width: 100%;
-  border-collapse: collapse;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-}
-.st-revs th,
-.st-revs td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--ink);
-  text-align: left;
-  vertical-align: middle;
-}
-.st-revs th {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-bottom-width: 2px;
-}
-.st-rev-no {
-  font-weight: 600;
-  font-size: 1.4rem;
-  color: var(--red);
-  width: 3rem;
-}
-.st-rev-what {
-  font: 1.15rem/1.3 var(--font-hand), cursive;
-}
-.st-rev-art {
-  display: block;
-  width: 8rem;
-  height: auto;
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 10px 10px;
-}
-.st-rev-art path,
-.st-rev-art ellipse {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.st-rev-art .st-rev-thin {
-  stroke-width: 0.8;
-}
-.st-rev-art .st-rev-red,
-.st-rev-art .st-rev-cross {
-  stroke: var(--red);
-}
-.st-rev-hand {
-  fill: var(--ink);
-  font: 9px var(--font-hand), cursive;
-}
-.st-notes {
-  margin-top: clamp(2rem, 5vw, 3rem);
-  max-width: 48rem;
-}
-.st-notes-h {
-  margin: 0 0 0.5rem;
-  font-size: 1.6rem;
-}
-.st-notes ol {
-  margin: 0;
-  padding-left: 1.5rem;
-}
-.st-notes li {
-  margin-bottom: 0.4rem;
-}
-.st-notes li::marker {
-  color: var(--red);
-  font-weight: 600;
-}
-.st-enter {
-  display: inline-block;
-  margin-top: 2rem;
-  padding: 0.6rem 1.2rem;
-  border: 2px solid var(--ink);
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  text-decoration: none;
-}
-.st-enter:hover {
-  background: var(--ink);
-  color: var(--paper) !important;
-}
-
-/* ——— sheets drawn in as you reach them ——— */
-[data-reveal="armed"] .st-head,
-[data-reveal="armed"] .st-board {
-  clip-path: inset(0 100% 0 0);
-}
-[data-reveal="in"] .st-head,
-[data-reveal="in"] .st-board {
-  animation: st-wipe 560ms steps(12, end) both;
-}
-[data-reveal="in"] .st-board {
-  animation-delay: 120ms;
-}
-@keyframes st-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+@media (max-width: 1100px) {
+  .st-nav-many {
+    display: none;
   }
 }
-
-/* ——— tablet ——— */
 @media (max-width: 1000px) {
   .st-sheet,
   .st-explode-body,
@@ -808,10 +696,721 @@ html[data-world="blueprint"] ::selection {
   }
 }
 
+/* ————————————————————————————————————————————————————————————————
+   a new building's sales site, on drafting paper: the words switch,
+   the front page and its title block, the numbers, the homes table,
+   living here, around it, progress, the visit, questions, footer.
+   ———————————————————————————————————————————————————————————————— */
+
+.st-nav-end {
+  grid-column: -2 / -1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.st-words {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+}
+.st-words button,
+.st-nav-cta,
+.st-nav-back,
+.st-nav-mark {
+  white-space: nowrap;
+}
+.st-words button {
+  padding: 0.25rem 0.55rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.78rem var(--font-mono), monospace;
+  cursor: pointer;
+}
+.st-words button + button {
+  border-left: 1.5px solid var(--ink);
+}
+.st-words button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.st-nav-cta {
+  padding: 0.3rem 0.75rem;
+  background: var(--red);
+  color: var(--paper) !important;
+  font-size: 0.8125rem;
+}
+.st-nav-cta:hover {
+  background: var(--ink);
+}
+.st-fine {
+  max-width: 72ch;
+  margin: 1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+
+/* the front page */
+.st-front {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.st-front-copy {
+  display: grid;
+  gap: 1rem;
+}
+.st-front-lead {
+  max-width: 40ch;
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.35;
+}
+.st-facts {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+.st-facts div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(35 48 60 / 0.25);
+}
+.st-facts dt {
+  font-size: 0.78rem;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.st-facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.st-front-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0;
+}
+a.st-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.st-front-art {
+  margin: 0;
+  border: 2px solid var(--ink);
+}
+.st-front-art .st-board {
+  border: 0;
+  aspect-ratio: 1000 / 860;
+}
+.st-front-tb {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.8fr 1.4fr;
+  border-top: 2px solid var(--ink);
+  font-size: 0.82rem;
+}
+.st-front-tb span {
+  display: grid;
+  padding: 0.35rem 0.6rem;
+}
+.st-front-tb span + span {
+  border-left: 1px solid var(--ink);
+}
+.st-front-tb small {
+  font-size: 0.66rem;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* the numbers */
+.st-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  list-style: none;
+}
+.st-stats li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 0.75rem 1rem 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.st-stats b {
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--red);
+}
+.st-stats span {
+  font-size: 0.85rem;
+}
+
+/* the homes */
+.st-homes,
+.st-living,
+.st-area,
+.st-faq {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 5rem) clamp(1rem, 3vw, 2.5rem) 0;
+}
+.st-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.st-avail {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+.st-avail th,
+.st-avail td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.95rem;
+}
+.st-avail thead th {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.st-avail tbody th {
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+.st-avail small {
+  display: block;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+.st-price {
+  color: var(--red);
+  font-weight: 600;
+}
+.st-status {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1.5px solid currentColor;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.st-status-few,
+.st-status-one {
+  color: var(--red);
+}
+.st-status-sold {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* living here, around it */
+.st-cells,
+.st-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+.st-times {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.st-cells li,
+.st-times li {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem 1.1rem;
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.st-cell-n,
+.st-times b {
+  font-size: 0.85rem;
+  color: var(--red);
+  font-weight: 600;
+}
+.st-times b {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+.st-cells b {
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
+  font-size: 1.3rem;
+}
+.st-cells li > span:last-child,
+.st-times span {
+  font-size: 0.9rem;
+}
+
+/* progress */
+.st-progress {
+  max-width: 1360px;
+  margin: clamp(3rem, 7vw, 4.5rem) auto 0;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem);
+}
+.st-progress p {
+  margin: 0;
+}
+.st-progress-bar {
+  display: block;
+  height: 14px;
+  margin: 0.6rem 0;
+  border: 1.5px solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(100% / 45 - 1px), rgb(35 48 60 / 0.25) calc(100% / 45 - 1px) calc(100% / 45));
+}
+.st-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+}
+
+/* the visit */
+.st-visit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+.st-interest {
+  padding: 1.25rem;
+  border: 1.5px dashed var(--ink);
+}
+.st-interest h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+.st-interest p {
+  margin: 0 0 0.75rem;
+}
+.st-interest-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.st-interest-form input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font: inherit;
+}
+
+/* questions */
+.st-faq-list {
+  border-top: 2px solid var(--ink);
+}
+.st-q {
+  border-bottom: 1px solid var(--ink);
+}
+.st-q summary {
+  padding: 0.9rem 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.st-q summary::marker {
+  color: var(--red);
+}
+.st-q p {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+}
+
+/* footer columns */
+.st-foot {
+  display: block;
+}
+.st-foot-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2rem;
+  margin-bottom: 1.75rem;
+}
+.st-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  justify-self: end;
+  width: min(100%, 620px);
+}
+.st-foot-cols h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.st-foot-cols ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.st-foot-fine {
+  padding-top: 1.25rem;
+  border-top: 1px solid currentColor;
+}
+
+/* ————————————————————————————————————————————————————————————————
+   how it's made: one drawing sheet you revise, A to E. The sheet
+   redraws, a cloud marks what changed, the revision block explains.
+   ———————————————————————————————————————————————————————————————— */
+
+.sth {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem) clamp(4rem, 8vw, 6rem);
+}
+.sth-q {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 900px;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+.sth-q-h {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+.sth-story {
+  max-width: 66ch;
+  margin: 0;
+}
+.sth-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.sth-draw {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-right: 2px solid var(--ink);
+}
+.sth-art {
+  --bg: var(--paper);
+  --line: var(--ink);
+  --dimc: var(--red);
+  color: var(--line);
+  position: relative;
+  min-height: 420px;
+  padding: 1rem;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.sth-art > svg:not(.sth-cloud) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70svh;
+}
+.sth-lamp {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.sth-dim path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+.sth-dim text,
+.sth-count text {
+  fill: var(--red);
+  font: 11px var(--font-mono), monospace;
+  text-anchor: middle;
+}
+.sth-count circle {
+  fill: var(--paper);
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+.sth-cloud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sth-cloud path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+}
+.sth-delta {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  background: var(--red);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 0.85rem;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  padding-top: 6px;
+}
+.sth-issued {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  padding: 0.3rem 0.9rem;
+  border: 3px solid var(--red);
+  color: var(--red);
+  font-family: var(--font-hand), cursive;
+  font-size: 1.6rem;
+  rotate: -8deg;
+}
+.sth-title {
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 0.8fr 0.9fr;
+  border-top: 2px solid var(--ink);
+  font-size: 0.82rem;
+}
+.sth-title span {
+  display: grid;
+  padding: 0.35rem 0.6rem;
+}
+.sth-title span + span {
+  border-left: 1px solid var(--ink);
+}
+.sth-title small {
+  font-size: 0.66rem;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sth-block {
+  display: grid;
+  align-content: start;
+}
+.sth-block-h {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 0.72rem;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sth-revs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sth-revs li {
+  border-bottom: 1px solid var(--ink);
+}
+.sth-rev {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sth-rev:hover {
+  background: rgb(210 65 44 / 0.06);
+}
+.sth-rev-l {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.sth-revs li[data-open] .sth-rev-l,
+.sth-revs li[data-done] .sth-rev-l {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+.sth-revs li[data-open] .sth-rev {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.25rem;
+}
+.sth-rev-body {
+  padding: 0.25rem 0.75rem 1rem 3.25rem;
+}
+.sth-rev-body p {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+}
+.sth-try {
+  padding: 0.4rem 0.6rem;
+  background: rgb(210 65 44 / 0.08);
+}
+.sth-control {
+  margin: 0.25rem 0 0.75rem;
+}
+.sth-slide {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+.sth-slide input {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--red);
+}
+.sth-slide small {
+  color: var(--soft);
+}
+.sth-next {
+  margin: 0 !important;
+}
+.sth-end {
+  padding: 1rem 0.75rem 1.25rem;
+}
+.sth-end ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+.sth-end ul a {
+  text-decoration: underline;
+}
+
 /* ——— phones ——— */
 @media (max-width: 680px) {
+  .st-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-cells,
+  .st-times {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-front-tb,
+  .sth-title {
+    grid-template-columns: 1fr 1fr;
+  }
+  .st-front-tb span:nth-child(3),
+  .sth-title span:nth-child(3) {
+    border-left: 0;
+  }
+  .st-front-tb span:nth-child(n + 3),
+  .sth-title span:nth-child(n + 3) {
+    border-top: 1px solid var(--ink);
+  }
+  .sth-draw {
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .sth-art {
+    min-height: 0;
+  }
+  .sth-rev-body {
+    padding-left: 0.75rem;
+  }
   .st-nav {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+  .st-nav-mark {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .st-words button {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.75rem;
+  }
+  .st-words-long {
+    display: none;
+  }
+  /* the lesson's drawing stays in view while you read its revision */
+  .sth-draw {
+    position: sticky;
+    top: 3.4rem;
+    z-index: 5;
+    background: var(--paper);
+  }
+  .sth-art {
+    padding: 0.4rem;
+  }
+  .sth-art > svg:not(.sth-cloud) {
+    max-height: 32svh;
+    width: auto;
+    margin: 0 auto;
+  }
+  .sth-title {
+    display: none;
+  }
+  .st-nav-cta {
+    display: none;
+  }
+  .st-facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .st-avail thead {
+    display: none;
+  }
+  .st-avail tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .st-avail th,
+  .st-avail td {
+    padding: 0;
+    border: 0;
+  }
+  .st-avail th {
+    grid-column: 1 / -1;
+  }
+  .st-foot-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .st-foot-cols {
+    justify-self: stretch;
+    gap: 1rem;
   }
   .st-nav-back-t {
     display: none;
@@ -834,12 +1433,15 @@ html[data-world="blueprint"] ::selection {
   .st-flat {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .st-revs th:nth-child(2),
-  .st-revs td:nth-child(2) {
-    display: none;
+}
+
+@media (max-width: 400px) {
+  .st-words button {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.3rem;
   }
-  .st-foot {
-    grid-template-columns: minmax(0, 1fr);
+  .st-foot-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -849,5 +1451,95 @@ html[data-world="blueprint"] ::selection {
   .st-room *::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ——— the sales site and the lesson sheet on smaller screens (after their base rules) ——— */
+@media (max-width: 1000px) {
+  .st-front,
+  .st-visit-body,
+  .sth-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .st-cells,
+  .st-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sth-draw {
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+  }
+}
+@media (max-width: 680px) {
+  .st-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-cells,
+  .st-times {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-front-tb {
+    grid-template-columns: 1fr 1fr;
+  }
+  .st-front-tb span:nth-child(3) {
+    border-left: 0;
+  }
+  .st-front-tb span:nth-child(n + 3) {
+    border-top: 1px solid var(--ink);
+  }
+  .st-facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .st-avail thead {
+    display: none;
+  }
+  .st-avail tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .st-avail th,
+  .st-avail td {
+    padding: 0;
+    border: 0;
+  }
+  .st-avail th {
+    grid-column: 1 / -1;
+  }
+  .st-foot-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .st-foot-cols {
+    justify-self: stretch;
+    gap: 1rem;
+  }
+  /* the lesson's drawing stays in view while you read its revision */
+  .sth-draw {
+    position: sticky;
+    top: 2.75rem;
+    z-index: 5;
+    background: var(--paper);
+  }
+  .sth-art {
+    min-height: 0;
+    padding: 0.4rem;
+  }
+  .sth-art > svg:not(.sth-cloud) {
+    max-height: 30svh;
+    width: auto;
+    margin: 0 auto;
+  }
+  .sth-title {
+    display: none;
+  }
+  .sth-rev-body {
+    padding-left: 0.75rem;
   }
 }

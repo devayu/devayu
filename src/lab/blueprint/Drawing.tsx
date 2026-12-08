@@ -19,6 +19,8 @@ type Props = {
   labels?: boolean;
   hi?: Part | null;
   title: string;
+  /** label parts with their building words instead of small words */
+  big?: boolean;
 };
 
 // where each label sits relative to its part, in sheet units
@@ -31,7 +33,7 @@ const LABEL_AT: Record<Part, [number, number]> = {
   top: [80, 8],
 };
 
-export default function Drawing({ floors, twist, cut = floors, apart = 0, yaw, pitch, w = 1000, h = 860, dims = true, labels = true, hi = null, title }: Props) {
+export default function Drawing({ floors, twist, cut = floors, apart = 0, yaw, pitch, w = 1000, h = 860, dims = true, labels = true, hi = null, title, big = false }: Props) {
   const b = building({ floors, twist, cut, apart });
   const P = projector(yaw, pitch);
   const X = -PODX - 26;
@@ -122,7 +124,7 @@ export default function Drawing({ floors, twist, cut = floors, apart = 0, yaw, p
                 <circle cx={A[0]} cy={A[1]} r="4" className="st-dot" />
                 <path className="st-lead" d={`M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)} h30`} />
                 <text className="st-lab" x={ex + 36} y={ey + 6}>
-                  {p.no} {p.label}
+                  {p.no} {big ? p.name : p.label}
                 </text>
               </g>
             );

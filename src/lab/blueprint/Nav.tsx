@@ -1,31 +1,35 @@
+"use client";
+
 import Link from "next/link";
+import { WordsSwitch, useWords } from "./words";
 
-// The top of every sheet: the way back to the portfolio, the drawing's name, and the sheet list,
-// set like the edge of a drawing set.
-
-const SHEETS = [
-  { href: "#top", no: "A-01", label: "whole" },
-  { href: "#pieces", no: "A-02", label: "pieces" },
-  { href: "#views", no: "A-03", label: "flat views" },
-  { href: "#floors", no: "A-04", label: "floors" },
-  { href: "#visit", no: "A-05", label: "visit" },
-];
+// The header, as on any new building's sales site: the way back to the portfolio, the name, the
+// homes, the building, living there and visiting, then the words switch (small words or building
+// words) and the one button such sites pin: ask about a home.
 
 export default function Nav({ here = "set" }: { here?: "set" | "how" }) {
+  const { w } = useWords();
+  const LINKS = [
+    { href: "#homes", label: w("homes", "residences") },
+    { href: "#building", label: w("the building", "the building") },
+    { href: "#living", label: w("living here", "amenities") },
+    { href: "#area", label: w("around it", "location") },
+  ];
   return (
     <header className="st-nav">
       <Link href="/" className="st-nav-back">
-        <span aria-hidden>←</span> <span className="st-nav-back-t">ayush&apos;s portfolio</span>
+        <span aria-hidden>←</span> <span className="st-nav-back-t">ayush&apos;s </span>
+        <span>portfolio</span>
       </Link>
-      <Link href={here === "set" ? "#top" : "/lab/slow-turn"} className="st-nav-mark">
+      <Link href="/lab/slow-turn" className="st-nav-mark">
         the Slow Turn
       </Link>
-      <nav aria-label="Sheets" className="st-nav-sheets">
+      <nav aria-label="the Slow Turn" className={here === "set" ? "st-nav-sheets st-nav-many" : "st-nav-sheets"}>
         {here === "set" ? (
           <>
-            {SHEETS.map((s) => (
+            {LINKS.map((s) => (
               <a key={s.href} href={s.href}>
-                <span className="st-nav-no">{s.no}</span> {s.label}
+                {s.label}
               </a>
             ))}
             <Link href="/lab/slow-turn/how" className="st-nav-how">
@@ -34,10 +38,16 @@ export default function Nav({ here = "set" }: { here?: "set" | "how" }) {
           </>
         ) : (
           <Link href="/lab/slow-turn" className="st-nav-how">
-            the drawings →
+            the building →
           </Link>
         )}
       </nav>
+      <div className="st-nav-end">
+        <WordsSwitch />
+        <Link href={here === "set" ? "#visit" : "/lab/slow-turn#visit"} className="st-nav-cta">
+          {w("ask about a home", "enquire")}
+        </Link>
+      </div>
     </header>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "./words";
 import { FLOORS, TWIST, parts } from "./content";
 import Drawing from "./Drawing";
 import { MAST, roofOf, type Part } from "./tower";
@@ -28,6 +29,7 @@ const VIEWS = { "3D": [-35, 18], front: [0, 0], side: [-90, 0], "from above": [0
 type View = keyof typeof VIEWS;
 
 export default function Tower3D() {
+  const { w, big } = useWords();
   const [floors, setFloors] = useState(FLOORS);
   const [twist, setTwist] = useState(TWIST);
   const [cut, setCut] = useState(FLOORS);
@@ -59,12 +61,13 @@ export default function Tower3D() {
   const cutAt = Math.min(cut, floors);
 
   return (
-    <section id="top" className="st-hero" aria-labelledby="st-h1">
-      <div className="st-hero-head">
-        <h1 id="st-h1" className="st-h1">
-          the Slow Turn
-        </h1>
-        <p className="st-sub">a very tall house for people to live and work in, that turns a little on every floor</p>
+    <section id="building" className="st-hero" aria-labelledby="st-a01-h">
+      <div className="st-head">
+        <p className="st-sheetno">sheet A-01 · {w("the building", "the building")}</p>
+        <h2 id="st-a01-h" className="st-h2">
+          {w("walk round it, stack it, cut it open", "the tower in 3D")}
+        </h2>
+        <p className="st-intro">{w("Drag the drawing to walk round. Change how many floors and how far it turns, and every measurement redraws.", "Drag to orbit. Adjust storeys and twist; every dimension recalculates.")}</p>
       </div>
       <div className="st-sheet">
         <div
@@ -85,7 +88,7 @@ export default function Tower3D() {
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
         >
-          <Drawing floors={floors} twist={twist} cut={cutAt} yaw={yaw} pitch={pitch} hi={hi} title={`The Slow Turn, ${floors} floors, ${roof.toFixed(1)} metres to the roof, turning ${twist} degrees`} />
+          <Drawing floors={floors} twist={twist} cut={cutAt} yaw={yaw} pitch={pitch} hi={hi} big={big} title={`The Slow Turn, ${floors} floors, ${roof.toFixed(1)} metres to the roof, turning ${twist} degrees`} />
           <p className="st-board-note">drag to walk round · scale 1:1000</p>
           <dl className="st-titleblock">
             <div>
@@ -146,7 +149,7 @@ export default function Tower3D() {
               <li key={p.id}>
                 <button type="button" className="st-part" aria-pressed={hi === p.id} onPointerEnter={() => setHi(p.id)} onPointerLeave={() => setHi(null)} onFocus={() => setHi(p.id)} onBlur={() => setHi(null)} onClick={() => setHi(hi === p.id ? null : p.id)}>
                   <span className="st-part-no">{p.no}</span>
-                  <span>{p.plain}</span>
+                  <span>{w(p.plain, p.name)}</span>
                 </button>
               </li>
             ))}

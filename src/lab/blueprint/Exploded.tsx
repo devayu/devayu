@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "./words";
 import { FLOORS, TWIST, parts } from "./content";
 import Drawing from "./Drawing";
 
@@ -10,6 +11,7 @@ import Drawing from "./Drawing";
 // Reduced motion shows it already apart.
 
 export default function Exploded() {
+  const { w, big } = useWords();
   const sec = useRef<HTMLElement>(null);
   const [apart, setApart] = useState(0);
 
@@ -54,16 +56,16 @@ export default function Exploded() {
         </div>
         <div className="st-explode-body">
           <div className="st-board st-board-plain">
-            <Drawing floors={FLOORS} twist={TWIST} apart={apart} yaw={-35} pitch={16} dims={false} labels title="The Slow Turn pulled apart into its six big pieces" />
+            <Drawing floors={FLOORS} twist={TWIST} apart={apart} yaw={-35} pitch={16} dims={false} labels big={big} title="The Slow Turn pulled apart into its six big pieces" />
           </div>
           <ol className="st-bill">
             {parts.map((p, i) => (
               <li key={p.id} data-on={apart >= (i + 1) / 6 - 0.01 || undefined}>
                 <span className="st-part-no">{p.no}</span>
                 <span>
-                  <b>{p.plain}</b>
+                  <b>{w(p.plain, p.name)}</b>
                   <small>
-                    {p.name} · {p.made} · {p.count}
+                    {w(p.name, p.plain)} · {p.made} · {p.count}
                   </small>
                 </span>
               </li>
