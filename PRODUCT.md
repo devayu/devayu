@@ -46,7 +46,6 @@ A senior full stack engineer (5+ years) who owns delivery end to end, from disco
   - agilon Health, Senior Software Engineer, Full Stack, Oct 2021 to Oct 2025, Gurugram: React clinical condition review module (est. $10M revenue impact); Groovy monolith to Spring Boot microservices (60% faster, horizontal scalability); Kafka processing replaced with Spring Boot scheduling (50% faster).
   - CTO Recognition Award, agilon Health. B.Tech Computer Science, Sharda University, 2018 to 2022.
   - Skills across TypeScript, Java, Python, SQL; React, Next.js, React Native; Node.js, Spring Boot, GraphQL, PostgreSQL, MongoDB, Redis, Kafka; AWS, GCP, Docker, CI/CD, Sentry.
-- Freelance for A1 Associates, 2024 (`src/data/work.ts`): Next.js landing page; SEO to the top 5 Google results for the company name.
 - Projects: Beacon (2025, in progress; accessibility SaaS with Playwright, axe-core, Redis-backed async scanning, AI-assisted violation analysis), Logbase (2025; React event-tracking SDK, analytics dashboard, uptime monitoring), A1 Associates landing site (2024), The Kicks Store (sneaker e-commerce with Stripe and Firebase).
 - Screenshots of the live Logbase, A1 Associates and Kicks Store sites (`.bunshin/harvest/img/`). Beacon's live site did not respond.
 - Absent, never to be fabricated: photos of Ayush, testimonials, client logos, prices, skill levels, metrics beyond those above, Pilot or agilon internals (screens, product names, customers) beyond the résumé lines, case-study narratives he has not written. The phone number on the résumé is never published.

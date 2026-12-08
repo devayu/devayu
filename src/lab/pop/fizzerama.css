@@ -1,0 +1,2163 @@
+/* ————————————————————————————————————————————————————————————————
+   FIZZERAMA! A lab room: a Pop Art website for a made-up soda brand.
+   A print shop and a supermarket.
+   Flat silkscreen inks on paper; the black key lands off-register by
+   (+4px, +3px), always in the same direction; stepped, mechanical motion.
+   Softness only for the Oldenburg button and the Silver Clouds.
+   ———————————————————————————————————————————————————————————————— */
+
+@property --dot-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.3px;
+}
+
+.pp-room {
+  --paper: #f4eedc;
+  --key: #111111;
+  --red: #e2231a;
+  --yellow: #ffd400;
+  --blue: #0070c0;
+  --cyan: #2eb4e6;
+  --pink: #ff5fa2;
+  --turq: #1fc3b5;
+  --orange: #ff6a13;
+  --lime: #a6d608;
+  --kx0: 4px;
+  --ky0: 3px;
+  --nav-h: 52px;
+  background: var(--paper);
+  color: var(--key);
+  font-family: var(--font-familjen), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+html[data-world="pop"] {
+  background: #f4eedc;
+  color: #111;
+  scrollbar-color: #111 #f4eedc;
+  scroll-padding-top: 64px;
+}
+html[data-world="pop"] ::selection {
+  background: #ff5fa2;
+  color: #111;
+}
+html[data-world="pop"] ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+html[data-world="pop"] ::-webkit-scrollbar-track {
+  background: #f4eedc;
+}
+html[data-world="pop"] ::-webkit-scrollbar-thumb {
+  background: #111;
+  border: 3px solid #f4eedc;
+}
+
+.pp-room :focus-visible {
+  outline: 3px solid var(--key);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--yellow);
+}
+.pp-room a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.pp-room p a:hover {
+  background: var(--yellow);
+  color: var(--key);
+}
+
+/* ——— Printed headings: the ink screen, then the black key on top ——— */
+
+.pp-print {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  color: var(--ghost, var(--red));
+}
+.pp-print::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--key);
+  transform: translate(var(--kx0), var(--ky0));
+  pointer-events: none;
+}
+.pp-print-ink {
+  position: relative;
+  display: block;
+}
+.pp-print::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 12px;
+  background: var(--key);
+  opacity: 0;
+  pointer-events: none;
+}
+.pp-h2 {
+  font-size: clamp(3.4rem, 10.5vw, 9.6rem);
+}
+
+/* Armed (JavaScript present, motion allowed): prints wait for their pull. */
+.pp-room[data-armed] .pp-print[data-pull]:not([data-in]) .pp-print-ink,
+.pp-room[data-armed] .pp-print[data-pull]:not([data-in])::before {
+  clip-path: inset(0 100% 0 0);
+}
+.pp-room[data-armed] .pp-print[data-in] .pp-print-ink {
+  animation: pp-pull-x 440ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.pp-room[data-armed] .pp-print[data-in]::before {
+  animation: pp-pull-x 440ms 120ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.pp-room[data-armed] .pp-print[data-in]::after {
+  animation: pp-squeegee-x 560ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+@keyframes pp-pull-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pp-squeegee-x {
+  0% {
+    opacity: 1;
+    left: 0;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    left: 100%;
+  }
+}
+
+/* Plain prints (art, the receipt): one pull, hard edge. The wrapper is
+   observed; its child is clipped (an element clipped to nothing never
+   reports itself as visible). */
+.pp-room[data-armed] .pp-pullbox:not([data-in]) > * {
+  clip-path: inset(0 100% 0 0);
+}
+.pp-room[data-armed] .pp-pullbox[data-in] > * {
+  animation: pp-pull-x 480ms 80ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.pp-room[data-armed] .pp-pullbox-y:not([data-in]) > * {
+  clip-path: inset(0 0 100% 0);
+}
+.pp-room[data-armed] .pp-pullbox-y[data-in] > * {
+  animation: pp-pull-y 640ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+@keyframes pp-pull-y {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Scrubbed by the scroll (Press.tsx, motion allowed): the pull follows the
+   page instead of running once. --ink and --key run 0..1 in twelve frames;
+   the key starts three frames behind the ink. */
+.pp-room[data-armed] .pp-print[data-pull][data-scrub] .pp-print-ink,
+.pp-room[data-armed] .pp-print[data-pull][data-scrub][data-in] .pp-print-ink {
+  animation: none;
+  clip-path: inset(0 calc(100% - var(--ink, 0) * 100%) 0 0);
+}
+.pp-room[data-armed] .pp-print[data-pull][data-scrub]::before,
+.pp-room[data-armed] .pp-print[data-pull][data-scrub][data-in]::before {
+  animation: none;
+  clip-path: inset(0 calc(100% - var(--key, 0) * 100%) 0 0);
+}
+.pp-room[data-armed] .pp-print[data-pull][data-scrub]::after,
+.pp-room[data-armed] .pp-print[data-pull][data-scrub][data-in]::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* ——— Navigation: a channel strip of price tags ——— */
+
+.pp-nav {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--key);
+  color: var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pp-nav-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pp-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 34px;
+  padding: 7px 14px 0 22px;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  color: var(--key);
+  text-decoration: none;
+  isolation: isolate;
+  white-space: nowrap;
+}
+/* the tag's ink, printed as its own screen; it slides off the key on hover */
+.pp-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--t);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  transform: translate(2px, -1px);
+  transition: transform 90ms steps(2, jump-none);
+}
+.pp-tag::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--key);
+}
+.pp-tag:hover::before {
+  transform: translate(5px, -4px);
+}
+.pp-tag:active::before {
+  transform: translate(0, 0);
+}
+.pp-tag-ch {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+@keyframes pp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.pp-jingle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  background: var(--pink);
+  color: var(--key);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  box-shadow: 4px 3px 0 var(--paper);
+  transition: box-shadow 90ms steps(2, jump-none), transform 90ms steps(2, jump-none);
+}
+.pp-jingle:hover {
+  box-shadow: 7px 6px 0 var(--paper);
+}
+.pp-jingle:active {
+  box-shadow: 0 0 0 var(--paper);
+  transform: translate(4px, 3px);
+}
+.pp-jingle[aria-pressed="false"] {
+  background: var(--paper);
+  box-shadow: 4px 3px 0 var(--pink);
+}
+.pp-jingle-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+.pp-jingle-bars i {
+  width: 4px;
+  height: 30%;
+  background: var(--key);
+}
+.pp-jingle[data-on] .pp-jingle-bars i {
+  animation: pp-eq 0.86s steps(3, end) infinite;
+}
+.pp-jingle-bars i:nth-child(2) {
+  animation-delay: -0.3s !important;
+  height: 70%;
+}
+.pp-jingle-bars i:nth-child(3) {
+  animation-delay: -0.55s !important;
+  height: 50%;
+}
+.pp-jingle-bars i:nth-child(4) {
+  animation-delay: -0.12s !important;
+}
+@keyframes pp-eq {
+  0% {
+    height: 25%;
+  }
+  33% {
+    height: 100%;
+  }
+  66% {
+    height: 55%;
+  }
+}
+.pp-jingle-text {
+  display: grid;
+  text-align: left;
+  line-height: 1.05;
+}
+.pp-jingle-state {
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+.pp-jingle-desc {
+  white-space: nowrap;
+  font-family: var(--font-familjen), sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* ——— Hero: a billboard-sized serial print ——— */
+
+.pp-hero {
+  --cols: 8;
+  --kx: 0px;
+  --ky: 0px;
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.pp-hero-print {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+.pp-hero-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-auto-rows: calc(100cqi / var(--cols));
+  align-content: start;
+}
+.pp-hero-cell {
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  min-height: 0;
+}
+.pp-hero-cell svg {
+  width: 100%;
+  height: 100%;
+}
+.pp-hero-ink {
+  clip-path: inset(0 0 100% 0);
+  animation: pp-pull-down 560ms 160ms cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+.pp-hero-key {
+  clip-path: inset(0 0 100% 0);
+  transform: translate(
+    calc(var(--kx0) + var(--kx) + var(--dx, 0px)),
+    calc(var(--ky0) + var(--ky) + var(--dy, 0px))
+  );
+  transition: transform 90ms steps(2, jump-none);
+  animation: pp-pull-down 560ms 280ms cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@keyframes pp-pull-down {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.pp-hero-squeegee {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 0;
+  height: 18px;
+  background: var(--key);
+  opacity: 0;
+  animation: pp-squeegee-y 560ms 160ms cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.pp-hero-squeegee-2 {
+  animation-delay: 280ms;
+}
+@keyframes pp-squeegee-y {
+  0% {
+    opacity: 1;
+    top: 0;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    top: 100%;
+  }
+}
+
+/* the Indiana word block, pasted over the run */
+.pp-word {
+  position: absolute;
+  transform-origin: 100% 100%;
+  right: 5vw;
+  bottom: 9vh;
+  width: min(40vw, 62vh, 540px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  animation: pp-paste 1ms 900ms both;
+}
+.pp-word::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--key);
+  transform: translate(calc(var(--kx0) * 2 + var(--kx)), calc(var(--ky0) * 2 + var(--ky)));
+  transition: transform 90ms steps(2, jump-none);
+}
+.pp-word-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+  background: var(--turq);
+  border: 6px solid var(--key);
+}
+.pp-word-l {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 44cqi;
+  line-height: 1;
+  color: var(--red);
+  padding-bottom: 3cqi;
+  text-shadow: calc(var(--kx0) + var(--kx)) calc(var(--ky0) + var(--ky)) 0 var(--key);
+  transition: text-shadow 90ms steps(2, jump-none);
+}
+.pp-word-tilt {
+  transform: rotate(-24deg) translate(1cqi, 2cqi);
+}
+@keyframes pp-paste {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+.pp-hero-card {
+  position: absolute;
+  left: 4vw;
+  bottom: 9vh;
+  display: grid;
+  margin: 0;
+  padding: 14px 22px 16px;
+  background: var(--paper);
+  border: 5px solid var(--key);
+  box-shadow: 8px 7px 0 var(--key);
+  transform: rotate(-3deg);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  line-height: 0.95;
+  animation: pp-paste 1ms 1040ms both;
+}
+.pp-hero-card-new {
+  font-size: clamp(3rem, 7vw, 6rem);
+  color: var(--red);
+  text-shadow: 4px 3px 0 var(--key);
+}
+.pp-hero-card-line {
+  font-size: clamp(1.1rem, 1.9vw, 1.6rem);
+  margin-top: 6px;
+}
+
+/* ——— Shelf: what I can do ——— */
+
+.pp-shelf {
+  --ghost: var(--red);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 150px 32px 120px;
+}
+.pp-shelf-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 22px;
+  margin-bottom: 56px;
+}
+.pp-shelf-floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.pp-shelf-unit {
+  border-left: 6px solid var(--key);
+  border-right: 6px solid var(--key);
+  background: var(--paper);
+}
+.pp-shelf-cans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  padding: 26px 18px 0;
+  gap: 0 6px;
+}
+.pp-shelf-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  background: var(--key);
+}
+.pp-shelf-price {
+  align-self: center;
+  justify-self: center;
+  padding: 1px 8px 0;
+  background: var(--yellow);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pp-can {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 9% 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.pp-can:focus-visible {
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.pp-shelf-unit:has(.pp-can:hover, .pp-can:focus-visible) .pp-can:not(:hover, :focus-visible) {
+  opacity: 0.3;
+}
+.pp-can[aria-pressed="true"] .pp-can-art {
+  translate: 0 -10px;
+}
+
+.pp-can-art {
+  --rx: var(--kx0);
+  --ry: var(--ky0);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.64;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.pp-can-art::after {
+  /* the black key: the can's outline, printed a little off */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 3px solid var(--key);
+  transform: translate(var(--rx), var(--ry));
+  transition: transform 90ms steps(2, jump-none);
+  pointer-events: none;
+}
+.pp-can:hover .pp-can-art,
+.pp-can:focus-visible .pp-can-art {
+  --rx: 7px;
+  --ry: 6px;
+  --dot-r: 3.2px;
+}
+.pp-can:active .pp-can-art {
+  --rx: 0px;
+  --ry: 0px;
+}
+.pp-can-rim {
+  display: block;
+  height: 6%;
+  margin: 0 4%;
+  background: var(--key);
+}
+.pp-can-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 88%;
+  padding: 7cqi 5cqi 6cqi;
+  background: var(--a);
+}
+.pp-can-brand {
+  padding: 1.4cqi 3.5cqi 1cqi;
+  background: var(--c);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 8.4cqi;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.pp-can-flavour {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 25px;
+}
+.pp-flv-ink {
+  fill: var(--b);
+  transform: translate(-1.6px, -1.3px);
+  transition: transform 90ms steps(2, jump-none);
+}
+.pp-flv-key {
+  fill: var(--key);
+}
+.pp-can:hover .pp-flv-ink,
+.pp-can:focus-visible .pp-flv-ink {
+  transform: translate(-3.4px, -2.8px);
+}
+.pp-can:active .pp-flv-ink {
+  transform: translate(0, 0);
+}
+.pp-can-dots {
+  display: block;
+  width: 100%;
+  height: 20cqi;
+  background-color: var(--c);
+  background-image: radial-gradient(circle, var(--b) var(--dot-r), transparent calc(var(--dot-r) + 0.6px));
+  background-size: 7px 7px;
+  transition: --dot-r 160ms steps(3, jump-none);
+}
+.pp-can-net {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 7cqi;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.pp-sticker {
+  position: absolute;
+  z-index: 5;
+  bottom: 17%;
+  right: -3%;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 5.6vw, 80px);
+  aspect-ratio: 1;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 3px solid var(--key);
+  box-shadow: 3px 3px 0 var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: clamp(0.62rem, 0.8vw, 0.82rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  transform: rotate(var(--tilt));
+  pointer-events: none;
+}
+
+/* serial cascade: cell by cell, hard cuts, a flood of ink first */
+.pp-room[data-armed] .pp-shelf-unit:not([data-in]) .pp-can {
+  visibility: hidden;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-in] .pp-can {
+  animation: pp-paste 1ms calc(var(--i) * 36ms + 100ms) both;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-in] .pp-can-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--b);
+  animation: pp-flood 120ms calc(var(--i) * 36ms + 100ms) step-end both;
+}
+@keyframes pp-flood {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.pp-room[data-armed] .pp-shelf-unit[data-in] .pp-sticker {
+  animation: pp-slap 200ms calc(var(--i) * 36ms + 480ms) both;
+}
+@keyframes pp-slap {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--tilt)) scale(1.3);
+  }
+  1% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(var(--tilt)) scale(1.08, 0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--tilt)) scale(1);
+  }
+}
+
+/* Scrubbed shelf: a row is pasted at once (a flood of ink, then the print),
+   and its stickers slap on as the row finishes. */
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-can,
+.pp-room[data-armed] .pp-shelf-unit[data-scrub][data-in] .pp-can {
+  visibility: hidden;
+  animation: none;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-shelf-row[data-pasted] .pp-can {
+  visibility: visible;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-can-body::before {
+  content: none;
+  animation: none;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-shelf-row[data-pasted] .pp-can-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--b);
+  animation: pp-flood 120ms step-end both;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-sticker,
+.pp-room[data-armed] .pp-shelf-unit[data-scrub][data-in] .pp-sticker {
+  visibility: hidden;
+  animation: none;
+}
+.pp-room[data-armed] .pp-shelf-unit[data-scrub] .pp-shelf-row[data-slap] .pp-sticker {
+  visibility: visible;
+  animation: pp-slap 200ms both;
+}
+
+/* the back of the pack */
+.pp-backpack {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 28px;
+  padding: 26px;
+  background: var(--paper);
+  border: 5px solid var(--key);
+  box-shadow: 10px 8px 0 var(--key);
+}
+.pp-backpack-hero {
+  position: relative;
+  align-self: start;
+  overflow: hidden;
+  padding: 0 8px 10px 0;
+  animation: pp-reprint 320ms steps(4, end) both;
+}
+.pp-backpack-pull {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: var(--key);
+  opacity: 0;
+  animation: pp-squeegee-x 320ms steps(4, end) both;
+}
+@keyframes pp-reprint {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.pp-backpack-panel {
+  min-width: 0;
+}
+.pp-backpack-name {
+  margin: 0;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+.pp-backpack-slogan {
+  margin: 8px 0 18px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+.pp-backpack-label {
+  margin: 0;
+  padding: 6px 0 4px;
+  border-top: 5px solid var(--key);
+  border-bottom: 2px solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.05rem;
+}
+.pp-backpack-uses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-backpack-uses li {
+  padding: 10px 0;
+  border-bottom: 2px solid var(--key);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.pp-backpack-empty {
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--key);
+}
+.pp-backpack-fine {
+  margin: 10px 0 0;
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+}
+
+/* ——— Boxes: things I've made ——— */
+
+.pp-made {
+  --ghost: var(--pink);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 110px 32px 140px;
+}
+.pp-made-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 22px;
+}
+.pp-cartons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 72px 56px;
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-carton {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+}
+.pp-carton:nth-child(even) {
+  translate: 0 64px;
+}
+.pp-box {
+  position: relative;
+  aspect-ratio: 1;
+  perspective: 1100px;
+  container-type: inline-size;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.pp-box-body {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 60cqi;
+  height: 60cqi;
+  margin: -30cqi 0 0 -30cqi;
+  transform-style: preserve-3d;
+  transform: rotateX(-12deg) rotateY(-26deg);
+  transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pp-box[data-turned] .pp-box-body {
+  transform: rotateX(-12deg) rotateY(-116deg);
+}
+.pp-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60cqi;
+  height: 60cqi;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: var(--g);
+  border: 3px solid var(--key);
+  backface-visibility: hidden;
+}
+.pp-face-front {
+  transform: translateZ(28cqi);
+}
+.pp-face-back {
+  transform: rotateY(180deg) translateZ(28cqi);
+}
+.pp-face-right,
+.pp-face-left {
+  width: 56cqi;
+  left: 2cqi;
+}
+.pp-face-right {
+  transform: rotateY(90deg) translateZ(30cqi);
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 3.6cqi 3.6cqi 3cqi;
+  color: var(--key);
+}
+.pp-face-left {
+  transform: rotateY(-90deg) translateZ(30cqi);
+}
+.pp-face-top {
+  height: 56cqi;
+  top: 2cqi;
+  transform: rotateX(90deg) translateZ(30cqi);
+  filter: brightness(1.06);
+}
+.pp-face-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  height: 32%;
+  background: var(--k);
+}
+.pp-face-name {
+  position: relative;
+  max-width: 92%;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: var(--nfs, 8cqi);
+  line-height: 1.02;
+  text-align: center;
+  color: var(--paper);
+  text-shadow: 0.7cqi 0.55cqi 0 var(--key);
+}
+.pp-face-strap {
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  right: 7%;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 4.2cqi;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--key);
+}
+.pp-face-giant {
+  position: absolute;
+  bottom: 6%;
+  right: 7%;
+  padding: 0.6cqi 1.6cqi;
+  border: 0.7cqi solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 3.4cqi;
+  text-transform: uppercase;
+  color: var(--key);
+}
+.pp-back-title {
+  margin: 0 0 1.6cqi;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 5cqi;
+  line-height: 1;
+}
+.pp-back-facts {
+  margin: 0;
+}
+.pp-back-facts div {
+  padding: 1cqi 0;
+  border-top: 0.5cqi solid var(--key);
+}
+.pp-back-facts dt {
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: max(11px, 3cqi);
+  line-height: 1.2;
+}
+.pp-back-facts dd {
+  margin: 0;
+  font-size: max(13px, 3.7cqi);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pp-back-links {
+  display: flex;
+  gap: 2cqi;
+  margin: 1.6cqi 0 0;
+}
+.pp-back-links a {
+  padding: 0.8cqi 2.4cqi;
+  background: var(--key);
+  color: var(--g);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: max(13px, 3.6cqi);
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+.pp-back-links a:hover {
+  background: var(--paper);
+  color: var(--key);
+}
+.pp-barcode {
+  position: absolute;
+  right: 3.6cqi;
+  bottom: 3cqi;
+  width: 16cqi;
+  height: 7cqi;
+  background: repeating-linear-gradient(90deg, var(--key) 0 2px, transparent 2px 4px, var(--key) 4px 5px, transparent 5px 8px);
+}
+.pp-carton-name {
+  margin: 0 0 10px;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  line-height: 1.05;
+}
+.pp-carton-desc {
+  margin: 0 0 18px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.pp-turn {
+  padding: 10px 16px 9px;
+  border: 0;
+  background: var(--key);
+  color: var(--yellow);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: -4px -3px 0 var(--pink);
+  transition: box-shadow 90ms steps(2, jump-none), transform 90ms steps(2, jump-none);
+}
+.pp-turn:hover {
+  box-shadow: -7px -6px 0 var(--pink);
+}
+.pp-turn:active {
+  box-shadow: 0 0 0 var(--pink);
+  transform: translate(-4px, -3px);
+}
+
+/* ——— Checkout: what's next, and how to reach me ——— */
+
+.pp-checkout {
+  --ghost: var(--pink);
+  position: relative;
+  overflow: hidden;
+  padding: 130px 32px 90px;
+  background: var(--key);
+  color: var(--paper);
+}
+.pp-checkout .pp-print::before {
+  color: var(--paper);
+}
+.pp-checkout :focus-visible {
+  outline-color: var(--yellow);
+  box-shadow: none;
+}
+.pp-next,
+.pp-till {
+  position: relative;
+  z-index: 1;
+  max-width: 1336px;
+  margin: 0 auto;
+}
+.pp-checkout p a {
+  text-decoration-color: var(--yellow);
+}
+.pp-checkout p a:hover {
+  background: var(--yellow);
+  color: var(--key);
+}
+
+.pp-till {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  margin-top: 140px;
+}
+.pp-receipt-wrap {
+  justify-self: center;
+  width: min(100%, 480px);
+}
+.pp-receipt {
+  position: relative;
+  width: min(100%, 480px);
+  padding: 30px 30px 54px;
+  background: var(--paper);
+  color: var(--key);
+  transform: rotate(-1.5deg);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+.pp-receipt-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pp-receipt-title {
+  margin: 0 0 18px;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
+  line-height: 1;
+}
+.pp-receipt-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-receipt-rows li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+}
+.pp-receipt-item {
+  flex: none;
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.05rem;
+}
+.pp-receipt-dots {
+  flex: 1 1 12px;
+  min-width: 12px;
+  border-bottom: 3px dotted var(--key);
+  transform: translateY(-4px);
+}
+.pp-receipt-rows a {
+  min-width: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.pp-receipt-rows a:hover {
+  background: var(--yellow);
+}
+.pp-receipt-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 12px;
+  padding-top: 10px;
+  border-top: 5px solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  font-size: 1.4rem;
+}
+.pp-receipt-foot {
+  margin: 0;
+  font-size: 1rem;
+}
+.pp-receipt-bars {
+  display: block;
+  height: 44px;
+  margin-top: 18px;
+  background: repeating-linear-gradient(90deg, var(--key) 0 3px, transparent 3px 5px, var(--key) 5px 6px, transparent 6px 10px, var(--key) 10px 14px, transparent 14px 16px);
+}
+
+.pp-buy {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+.pp-room .pp-squash {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 440px);
+  aspect-ratio: 1.8;
+  color: var(--key);
+  text-decoration: none;
+  transform-origin: 50% 100%;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.pp-squash::before,
+.pp-squash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 46% 54% 44% 56% / 58% 52% 48% 42%;
+}
+.pp-squash::before {
+  z-index: -2;
+  background: var(--paper);
+  transform: translate(10px, 9px);
+  transition: transform 90ms steps(2, jump-none);
+}
+.pp-squash::after {
+  z-index: -1;
+  background: var(--yellow);
+}
+.pp-squash-ink {
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1;
+  text-shadow: -3px -2px 0 var(--red);
+}
+.pp-squash:hover::before {
+  transform: translate(15px, 13px);
+}
+.pp-squash:active {
+  transform: scale(1.1, 0.89);
+}
+.pp-squash:active::before {
+  transform: translate(0, 0);
+}
+.pp-squash.is-squashed {
+  animation: pp-slump 620ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes pp-slump {
+  0% {
+    transform: scale(1, 1);
+  }
+  16% {
+    transform: scale(1.12, 0.88);
+  }
+  36% {
+    transform: scale(0.95, 1.05);
+  }
+  54% {
+    transform: scale(1.04, 0.97);
+  }
+  72% {
+    transform: scale(0.99, 1.01);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.pp-squash:focus-visible {
+  outline: none;
+}
+.pp-squash:focus-visible::after {
+  outline: 4px solid var(--paper);
+  outline-offset: 6px;
+}
+.pp-buy-note {
+  position: relative;
+  z-index: 2;
+  padding: 4px 10px;
+  background: var(--key);
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Silver Clouds: the one gradient in the room */
+.pp-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.pp-cloud {
+  position: absolute;
+  bottom: -220px;
+  width: clamp(110px, 14vw, 210px);
+  translate: var(--nx, 0px) var(--ny, 0px);
+}
+/* the outer pillows ride half off the edges and the small one rises in the
+   gutter between the receipt and the button, so none crosses the till */
+.pp-cloud:nth-child(1) {
+  left: max(-9vw, -110px);
+}
+.pp-cloud:nth-child(2) {
+  left: 47%;
+  width: clamp(80px, 8vw, 130px);
+}
+.pp-cloud:nth-child(3) {
+  right: max(-9vw, -110px);
+}
+.pp-cloud-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: pp-rise 26s linear infinite;
+}
+.pp-cloud:nth-child(1) .pp-cloud-svg {
+  animation-duration: 30s;
+  animation-delay: -9s;
+}
+.pp-cloud:nth-child(2) .pp-cloud-svg {
+  animation-duration: 24s;
+  animation-delay: -17s;
+}
+.pp-cloud:nth-child(3) .pp-cloud-svg {
+  animation-duration: 34s;
+  animation-delay: -2s;
+}
+@keyframes pp-rise {
+  0% {
+    transform: translate(0, 0) rotate(-5deg);
+  }
+  25% {
+    transform: translate(22px, -30cqh) rotate(3deg);
+  }
+  50% {
+    transform: translate(-14px, -60cqh) rotate(-3deg);
+  }
+  75% {
+    transform: translate(18px, -90cqh) rotate(4deg);
+  }
+  100% {
+    transform: translate(0, calc(-100cqh - 260px)) rotate(-4deg);
+  }
+}
+
+/* ——— Reduced motion: every print already dry ——— */
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-hero-ink,
+  .pp-hero-key {
+    clip-path: none;
+    animation: none;
+  }
+  .pp-hero-squeegee {
+    display: none;
+  }
+  .pp-word,
+  .pp-hero-card {
+    animation: none;
+  }
+  .pp-jingle[data-on] .pp-jingle-bars i,
+  .pp-backpack-hero,
+  .pp-backpack-pull {
+    animation: none;
+  }
+  .pp-cloud-svg {
+    animation: none;
+    transform: translateY(-60cqh);
+  }
+  .pp-cloud:nth-child(2) .pp-cloud-svg {
+    transform: translateY(-30cqh);
+  }
+}
+/* ————————————————————————————————————————————————————————————————
+   Fizzerama! additions: the shop around the prints.
+   ———————————————————————————————————————————————————————————————— */
+
+.pp-room {
+  --purple: #7a3fd1;
+  min-height: 100svh;
+}
+.pp-room main {
+  padding-top: var(--nav-h);
+}
+
+/* the way back to the portfolio: the first tag, in paper */
+.pp-tag-home .pp-tag-ch {
+  font-size: 0.95rem;
+}
+
+/* ——— Hero: the run, the word block, the card and the star carton ——— */
+
+.pp-hero {
+  height: calc(100svh - var(--nav-h));
+  min-height: 640px;
+}
+.pp-word {
+  left: 4vw;
+  right: auto;
+  top: 7vh;
+  bottom: auto;
+  width: min(24vw, 36vh, 330px);
+  transform-origin: 0 0;
+}
+.pp-hero-card {
+  gap: 4px;
+  max-width: min(48vw, 640px);
+  padding: 18px 24px 22px;
+}
+.pp-hero-logo {
+  margin: 0;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.4vw, 4.4rem);
+  line-height: 1;
+  text-transform: none;
+  color: var(--red);
+  text-shadow: 4px 3px 0 var(--key);
+}
+.pp-hero-card-line {
+  margin: 6px 0 14px;
+}
+.pp-hero-cta {
+  justify-self: start;
+  padding: 9px 16px 8px;
+  background: var(--key);
+  color: var(--yellow) !important;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  box-shadow: -4px -3px 0 var(--pink);
+  transition: box-shadow 90ms steps(2, jump-none), transform 90ms steps(2, jump-none);
+}
+.pp-hero-cta:hover {
+  box-shadow: -7px -6px 0 var(--pink);
+}
+.pp-hero-cta:active {
+  box-shadow: none;
+  transform: translate(-4px, -3px);
+}
+.pp-hero-carton {
+  position: absolute;
+  right: 3vw;
+  top: 50%;
+  width: min(50vw, 84vh, 760px);
+  translate: 0 -50%;
+  animation: pp-paste 1ms 1180ms both;
+}
+
+/* ——— The cartons ——— */
+
+.pp-box-body {
+  transform: rotateX(calc(var(--rx0, -14deg) + var(--lx, 0deg))) rotateY(calc(-26deg + var(--ly, 0deg)));
+  transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pp-box[data-turned] .pp-box-body {
+  transform: rotateX(calc(var(--rx0, -14deg) + var(--lx, 0deg))) rotateY(calc(-116deg + var(--ly, 0deg)));
+}
+.pp-box-hero {
+  --rx0: -18deg;
+}
+.pp-box-build {
+  --rx0: -32deg;
+  cursor: default;
+}
+.pp-face-strap {
+  top: 5%;
+}
+.pp-face-brand {
+  position: absolute;
+  top: 70%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 5.4cqi;
+  line-height: 1.1;
+  color: var(--key);
+}
+.pp-face-giant {
+  right: auto;
+  left: 50%;
+  bottom: 5%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-size: 3cqi;
+}
+.pp-face-back .pp-face-brand,
+.pp-face-left .pp-face-brand {
+  top: 72%;
+}
+
+/* the lid: six cans seen from above, or the holes where they'll go */
+.pp-face-top {
+  padding: 4cqi;
+}
+.pp-lid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2.4cqi;
+  width: 100%;
+  height: 100%;
+}
+.pp-lid-can {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--key) 0 9%, var(--b) 10% 52%, var(--a) 53% 86%, var(--key) 87%);
+  transition: transform 160ms steps(3, jump-none);
+}
+.pp-lid-can[data-empty] {
+  background: rgb(17 17 17 / 0.82);
+  box-shadow: inset 0 0 0 0.6cqi var(--key);
+  transform: scale(0.94);
+}
+
+/* the back of the pack */
+.pp-back-facts dd {
+  font-size: max(12px, 3.1cqi);
+}
+.pp-back-ing {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 500 !important;
+  font-size: max(11px, 2.7cqi) !important;
+}
+.pp-back-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2cqi;
+}
+.pp-back-links button {
+  padding: 0.8cqi 2.4cqi;
+  border: 0;
+  background: var(--key);
+  color: var(--g);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: max(12px, 3.2cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.pp-back-links button:hover {
+  background: var(--paper);
+  color: var(--key);
+}
+
+/* "Turn me!": a round sticker slapped on the display */
+.pp-turn-dot {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  bottom: 8%;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 15cqi, 118px);
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 3px solid var(--key);
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 4px 4px 0 var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: clamp(0.85rem, 3cqi, 1.3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--key);
+  cursor: pointer;
+  rotate: -12deg;
+  transition: box-shadow 90ms steps(2, jump-none), translate 90ms steps(2, jump-none);
+}
+.pp-turn-dot:hover {
+  box-shadow: 7px 7px 0 var(--key);
+  translate: -2px -2px;
+}
+.pp-turn-dot:active {
+  box-shadow: 0 0 0 var(--key);
+  translate: 4px 4px;
+}
+.pp-turn-dot[aria-pressed="true"] {
+  background: var(--pink);
+}
+
+/* the range: big, two by two, staggered like a store display */
+.pp-cartons {
+  gap: 96px 72px;
+}
+.pp-carton {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.pp-carton:nth-child(even) {
+  translate: 0 120px;
+}
+.pp-carton-tag {
+  max-width: 46ch;
+  padding-left: 6%;
+}
+.pp-carton-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 3px solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+}
+.pp-carton-meta strong {
+  font-weight: 400;
+  padding: 0 8px;
+  background: var(--yellow);
+}
+.pp-made {
+  padding-bottom: 260px;
+}
+.pp-room[data-armed] .pp-cartons .pp-box {
+  visibility: hidden;
+}
+.pp-room[data-armed] .pp-made:has([data-in]) .pp-cartons .pp-box {
+  animation: pp-paste 1ms calc(var(--i) * 140ms + 200ms) both;
+}
+
+/* ——— Cans ——— */
+
+.pp-can-brand {
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 9cqi;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.pp-can-art-mini {
+  width: 100%;
+}
+.pp-backpack-text {
+  margin: 0;
+  padding: 10px 0 14px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* ——— Ads: the comic strip ——— */
+
+.pp-ads {
+  --ghost: var(--cyan);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 32px 140px;
+}
+.pp-ads-head {
+  margin-bottom: 48px;
+}
+.pp-strip {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 14px;
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+  background: var(--key);
+}
+.pp-panel {
+  --dot-r: 2.2px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 460px;
+  overflow: hidden;
+  container-type: inline-size;
+  background-color: var(--g);
+  background-image: radial-gradient(circle, var(--d) var(--dot-r), transparent calc(var(--dot-r) + 0.6px));
+  background-size: 11px 11px;
+  transition: --dot-r 160ms steps(3, jump-none);
+}
+.pp-panel:hover {
+  --dot-r: 4.4px;
+}
+.pp-panel-caption {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  max-width: 80%;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--yellow);
+  border-right: 4px solid var(--key);
+  border-bottom: 4px solid var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+.pp-panel-glug .pp-panel-caption {
+  background: var(--paper);
+}
+.pp-panel-can {
+  position: relative;
+  z-index: 1;
+  width: 34cqi;
+  max-width: 150px;
+  rotate: var(--r, -8deg);
+  filter: drop-shadow(8px 7px 0 var(--key));
+}
+.pp-panel-taste .pp-panel-can {
+  --r: 6deg;
+  translate: 18cqi 16cqi;
+}
+.pp-panel-glug .pp-panel-can {
+  --r: 38deg;
+  translate: 0 -2cqi;
+}
+.pp-panel-sound {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 78cqi;
+  aspect-ratio: 1.3;
+}
+.pp-panel-open .pp-panel-sound {
+  left: 2%;
+  bottom: 4%;
+}
+.pp-panel-glug .pp-panel-sound {
+  right: -4%;
+  bottom: 2%;
+  width: 92cqi;
+}
+.pp-burst {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  clip-path: polygon(50% 0, 58% 22%, 78% 6%, 74% 30%, 100% 26%, 82% 46%, 100% 64%, 74% 64%, 82% 92%, 60% 74%, 50% 100%, 42% 76%, 18% 94%, 24% 66%, 0 70%, 18% 50%, 0 30%, 26% 32%, 20% 6%, 42% 24%);
+  filter: drop-shadow(5px 5px 0 var(--key));
+}
+.pp-panel-sound-word {
+  position: relative;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 11cqi;
+  line-height: 0.95;
+  text-align: center;
+  color: var(--red);
+  text-shadow: 3px 3px 0 var(--key);
+  rotate: -8deg;
+  padding: 0 14%;
+}
+.pp-balloon {
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  left: 6%;
+  max-width: 64%;
+  margin: 0;
+  padding: 18px 22px;
+  border: 4px solid var(--key);
+  border-radius: 50%;
+  background: var(--paper);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: clamp(1.2rem, 5.6cqi, 2rem);
+  line-height: 1.05;
+}
+.pp-balloon::after {
+  content: "";
+  position: absolute;
+  right: 18%;
+  bottom: -30px;
+  width: 34px;
+  height: 36px;
+  background: var(--paper);
+  border-right: 4px solid var(--key);
+  border-bottom: 4px solid var(--key);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  rotate: 14deg;
+}
+.pp-room[data-armed] .pp-pullbox[data-in] .pp-panel {
+  animation: pp-paste 1ms calc(var(--i) * 160ms + 520ms) both;
+}
+.pp-room[data-armed] .pp-pullbox:not([data-in]) .pp-panel {
+  visibility: hidden;
+}
+
+/* ——— Build your six ——— */
+
+.pp-build-intro {
+  margin: 22px 0 0;
+  color: var(--paper);
+}
+.pp-build {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: center;
+  max-width: 1336px;
+  margin: 64px auto 0;
+}
+.pp-picker {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-pick {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 10px 8px 12px;
+  background: var(--paper);
+  color: var(--key);
+  box-shadow: 6px 5px 0 var(--pink);
+}
+.pp-pick:nth-child(2n) {
+  box-shadow: 6px 5px 0 var(--cyan);
+}
+.pp-pick:nth-child(3n) {
+  box-shadow: 6px 5px 0 var(--lime);
+}
+.pp-pick-name {
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.pp-pick-price {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1rem;
+}
+.pp-pick-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pp-pick-ctl button {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--key);
+  background: var(--yellow);
+  color: var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pp-pick-ctl button:hover:not(:disabled) {
+  background: var(--pink);
+}
+.pp-pick-ctl button:active:not(:disabled) {
+  translate: 2px 2px;
+}
+.pp-pick-ctl button:disabled {
+  background: transparent;
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pp-pick-ctl output {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 1.4rem;
+}
+.pp-build-carton {
+  display: grid;
+  justify-items: center;
+}
+.pp-build-carton .pp-box {
+  width: min(100%, 620px);
+}
+.pp-build-state {
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--yellow);
+  color: var(--key);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 1.1rem;
+}
+.pp-receipt-val {
+  font-weight: 600;
+}
+.pp-receipt-empty {
+  margin: 0;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.pp-room .pp-squash {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.pp-room .pp-squash:disabled {
+  cursor: not-allowed;
+}
+.pp-room .pp-squash:disabled::after {
+  background: var(--paper);
+}
+.pp-room .pp-squash:disabled .pp-squash-ink {
+  opacity: 0.5;
+}
+.pp-buy-note {
+  color: var(--paper);
+}
+.pp-reset {
+  padding: 6px 12px;
+  border: 2px solid var(--paper);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.pp-reset:hover {
+  background: var(--paper);
+  color: var(--key);
+}
+.pp-till {
+  margin-top: 110px;
+}
+
+/* ——— The small print ——— */
+
+.pp-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 56px 32px 64px;
+  background: var(--yellow);
+  border-top: 6px solid var(--key);
+}
+.pp-foot-logo {
+  margin: 0;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 1;
+  color: var(--red);
+  text-shadow: 4px 3px 0 var(--key);
+  rotate: -3deg;
+}
+.pp-foot-fine p {
+  max-width: 70ch;
+  margin: 0 0 10px;
+}
+
+/* ——— Tablet ——— */
+
+@media (max-width: 1100px) {
+  .pp-shelf-floor,
+  .pp-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-backpack {
+    position: static;
+  }
+  .pp-carton:nth-child(even) {
+    translate: 0 60px;
+  }
+  .pp-made {
+    padding-bottom: 180px;
+  }
+  .pp-till {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pp-panel-taste {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .pp-hero-carton {
+    width: min(58vw, 70vh);
+  }
+}
+
+/* ——— Phones ——— */
+
+@media (max-width: 680px) {
+  .pp-room {
+    --nav-h: 56px;
+  }
+  .pp-nav {
+    padding: 0 8px;
+  }
+  .pp-tag:not(.pp-tag-home) {
+    display: none;
+  }
+  .pp-jingle-desc {
+    display: none;
+  }
+  .pp-h2 {
+    font-size: clamp(2.8rem, 15vw, 4.4rem);
+  }
+  .pp-shelf,
+  .pp-made,
+  .pp-ads,
+  .pp-checkout {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .pp-hero {
+    height: auto;
+    min-height: 0;
+    padding: 20px 16px 28px;
+    display: grid;
+    gap: 16px;
+  }
+  .pp-hero-print {
+    position: absolute;
+  }
+  .pp-word {
+    position: absolute;
+    left: auto;
+    right: 4vw;
+    top: 16px;
+    width: 30vw;
+  }
+  .pp-hero-card {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    max-width: 78%;
+  }
+  .pp-hero-carton {
+    position: relative;
+    right: auto;
+    top: auto;
+    translate: none;
+    width: 100%;
+  }
+  .pp-cartons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+  .pp-carton:nth-child(even) {
+    translate: none;
+  }
+  .pp-made {
+    padding-bottom: 110px;
+  }
+  .pp-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-panel {
+    min-height: 380px;
+  }
+  .pp-pick {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .pp-pick-price {
+    display: none;
+  }
+  .pp-foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 40px 18px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-hero-carton,
+  .pp-room .pp-cartons .pp-box,
+  .pp-room .pp-panel {
+    animation: none !important;
+    visibility: visible !important;
+  }
+  .pp-box-body,
+  .pp-box[data-turned] .pp-box-body {
+    transition: none;
+  }
+}
+
+/* intros: hang under the heading, from its left edge */
+.pp-shelf-intro,
+.pp-made-intro,
+.pp-build-intro {
+  margin: 0;
+  padding-left: 4px;
+  max-width: 52ch;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.pp-build-intro {
+  margin-top: 22px;
+}
+.pp-pick-can {
+  display: block;
+  width: 100%;
+}
+
+/* the sticker sits on the carton's top corner, clear of the back panel when it turns */
+.pp-turn-dot {
+  left: auto;
+  bottom: auto;
+  right: 3%;
+  top: 4%;
+  rotate: 12deg;
+}
+.pp-room .pp-squash {
+  padding: 0 8%;
+}
+.pp-squash-ink {
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  text-align: center;
+}
+
+/* phones: fewer, bigger cells, so the run reaches the bottom of the taller hero */
+@media (max-width: 680px) {
+  .pp-hero {
+    --cols: 5;
+  }
+}
+
+/* receipt values sit flush right */
+.pp-room .pp-receipt-val {
+  text-align: right;
+}
+
+/* the way out, in the header: back to where you came from, and my portfolio */
+.pp-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.pp-trail .pp-trail-back {
+  --t: #ffd400;
+}
+.pp-trail .pp-trail-home {
+  --t: #f4eedc;
+}

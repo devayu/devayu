@@ -326,3 +326,106 @@
     font-size: clamp(2rem, 10vw, 2.75rem);
   }
 }
+
+/* a lab piece's outcome: the room or prototype it became, as big rows you step into */
+.project-outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1rem clamp(2.5rem, 5vw, 5rem);
+  align-items: baseline;
+  padding-bottom: 0;
+}
+.project-outcome-lead {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-muted);
+}
+.project-outcome-list {
+  grid-column: 1 / -1;
+  margin: clamp(0.5rem, 2vw, 1.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(14 26 36 / 0.09);
+}
+.project-outcome-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  gap: 1rem clamp(2.5rem, 5vw, 5rem);
+  align-items: baseline;
+  padding: clamp(1rem, 2.5vw, 1.75rem) 0;
+  border-bottom: 1px solid rgb(14 26 36 / 0.09);
+  color: inherit;
+  text-decoration: none;
+}
+.project-outcome-label {
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.project-outcome-note {
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+.project-outcome-arrow {
+  font-size: 1.5rem;
+  transition: translate var(--duration-mid) var(--ease-swell);
+}
+.project-outcome-link:hover .project-outcome-arrow,
+.project-outcome-link:focus-visible .project-outcome-arrow {
+  translate: 0.4rem 0;
+}
+@media (max-width: 760px) {
+  .project-outcome,
+  .project-outcome-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-outcome-lead {
+    grid-column: 1;
+  }
+  .project-outcome-arrow {
+    display: none;
+  }
+}
+
+/* a category page's way to the other two */
+.work-others-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(14 26 36 / 0.09);
+}
+.work-others-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 1rem clamp(2rem, 4vw, 4rem);
+  align-items: baseline;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid rgb(14 26 36 / 0.09);
+  color: inherit;
+  text-decoration: none;
+}
+.work-others-name {
+  font-size: clamp(1.4rem, 0.9rem + 1.4vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.work-others-line {
+  color: var(--color-muted);
+}
+.work-others-link > span:last-child {
+  transition: translate var(--duration-mid) var(--ease-swell);
+}
+.work-others-link:hover > span:last-child,
+.work-others-link:focus-visible > span:last-child {
+  translate: 0.35rem 0;
+}
+@media (max-width: 760px) {
+  .work-others-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .work-others-line {
+    grid-column: 1;
+  }
+}

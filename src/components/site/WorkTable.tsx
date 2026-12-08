@@ -1,7 +1,7 @@
 "use client";
 
 import { home } from "@/content/home";
-import { statusLabel } from "@/data/projects";
+import { projectHref, statusLabel } from "@/data/projects";
 import type { Project } from "@/types";
 import gsap from "gsap";
 import Link from "next/link";
@@ -15,7 +15,7 @@ import { useWaterSurface } from "../water/Water";
 // the screenshot grows, and a glass "View project" bubble follows the pointer.
 // Everything moves by transform or opacity; nothing changes the layout.
 
-function Thumb({ p, lit }: { p: Project; lit: boolean }) {
+export function Thumb({ p, lit }: { p: Project; lit: boolean }) {
   const slot = useRef<HTMLDivElement>(null);
   const handle = useWaterSurface(slot, p.images ? "image" : "sea", p.images?.desktop);
   const state = useRef({ progress: 0 });
@@ -70,7 +70,7 @@ function Thumb({ p, lit }: { p: Project; lit: boolean }) {
 }
 
 // The glass bubble that follows the pointer over a lit row (fine pointers only).
-function Bubble({ show, table }: { show: boolean; table: React.RefObject<HTMLDivElement | null> }) {
+export function Bubble({ show, table, label = home.viewProject }: { show: boolean; table: React.RefObject<HTMLDivElement | null>; label?: string }) {
   const el = useRef<HTMLSpanElement>(null);
   useGlass(el, { radius: 999, bleed: 10, optics: { refraction: 22, bezel: 0.7, curvature: 3, chroma: 0.12, blur: 0.5, specular: 0.6, specularWidth: 1.5 } });
 
@@ -116,11 +116,41 @@ function Bubble({ show, table }: { show: boolean; table: React.RefObject<HTMLDiv
       <svg viewBox="0 0 24 24" className="work-bubble-arrow">
         <path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>
-      <span className="work-bubble-label">{home.viewProject}</span>
+      <span className="work-bubble-label">{label}</span>
     </span>
   );
 }
 
+function Row({ p, n, lit, setLit }: { p: Project; n: number; lit: string | null; setLit: (id: string | null) => void }) {
+  return (
+    <li>
+      <Link
+        href={projectHref(p)}
+        className="work-row"
+        data-lit={lit === p.id || undefined}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setLit(p.id)}
+        onFocus={() => setLit(p.id)}
+        onBlur={() => setLit(null)}
+      >
+        <span className="work-no">{String(n).padStart(2, "0")}</span>
+        <span className="work-tick" aria-hidden />
+        <span className="work-text">
+          <span className="work-name">{p.title}</span>
+          <span className="work-desc">{p.description}</span>
+        </span>
+        <span className="work-meta">
+          <span className="work-kind">{p.status === "in-progress" ? `${p.kind}, in progress` : p.kind}</span>
+          <span className="work-stack">
+            {p.year}, {p.techStack.slice(0, 3).join(", ")}
+          </span>
+        </span>
+        <Thumb p={p} lit={lit === p.id} />
+      </Link>
+    </li>
+  );
+}
+
+// A category's projects as numbered rows, each with its screenshot floating on the water.
 export default function WorkTable({ projects, start = 1 }: { projects: Project[]; start?: number }) {
   const [lit, setLit] = useState<string | null>(null);
   const table = useRef<HTMLDivElement>(null);
@@ -129,30 +159,7 @@ export default function WorkTable({ projects, start = 1 }: { projects: Project[]
     <div ref={table} className="work-table" data-lit={lit ?? undefined} onPointerLeave={() => setLit(null)}>
       <ol className="work-rows">
         {projects.map((p, i) => (
-          <li key={p.id}>
-            <Link
-              href={`/work/${p.id}`}
-              className="work-row"
-              data-lit={lit === p.id || undefined}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setLit(p.id)}
-              onFocus={() => setLit(p.id)}
-              onBlur={() => setLit(null)}
-            >
-              <span className="work-no">{String(start + i).padStart(2, "0")}</span>
-              <span className="work-tick" aria-hidden />
-              <span className="work-text">
-                <span className="work-name">{p.title}</span>
-                <span className="work-desc">{p.description}</span>
-              </span>
-              <span className="work-meta">
-                <span className="work-kind">{p.status === "in-progress" ? `${p.kind}, in progress` : p.kind}</span>
-                <span className="work-stack">
-                  {p.year}, {p.techStack.slice(0, 3).join(", ")}
-                </span>
-              </span>
-              <Thumb p={p} lit={lit === p.id} />
-            </Link>
-          </li>
+          <Row key={p.id} p={p} n={start + i} lit={lit} setLit={setLit} />
         ))}
       </ol>
       <Bubble show={lit !== null} table={table} />

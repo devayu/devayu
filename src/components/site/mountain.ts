@@ -167,12 +167,42 @@ const streamPts: P[] = [
 ];
 const fallTop: P = [794, 334];
 const fallBottom: P = [790, 372];
-const lowerPts: P[] = [
-  [790, 374],
-  [770, 396],
-  [778, 418],
-  [752, H + 2],
+
+/* ——— more water: every stream on the mountain comes down to the one pool at the foot of the fall ——— */
+const pool = fallBottom;
+// from the snow on the shaded side: across the spine and round the front of the mountain
+const shadedPts: P[] = [
+  [904, 104],
+  [924, 150],
+  [912, 196],
+  [880, 236],
+  [868, 280],
+  [836, 318],
+  [814, 352],
+  [pool[0] + 6, pool[1] - 2],
 ];
+// off the left shoulder, running in under the lit face
+const shoulderPts: P[] = [
+  [706, 176],
+  [690, 222],
+  [712, 262],
+  [738, 300],
+  [756, 340],
+  [pool[0] - 8, pool[1] - 2],
+];
+// the river from the pool to the sea, widening as it goes: two banks either side of its line
+const riverLine: P[] = [
+  [pool[0], pool[1] + 2],
+  [774, 392],
+  [784, 410],
+  [762, 426],
+  [752, H + 6],
+];
+const riverWidth = (i: number, n: number) => 2 + 13 * (i / n);
+const riverBank = (s: number) => riverLine.map(([x, y], i) => [x + s * riverWidth(i, riverLine.length - 1), y] as P);
+
+/** The highest ink: the peak's tip, less half a pen line. */
+export const TOP = Math.floor(peak[1] - 2);
 
 export const mountain = {
   far: pen(farPts, r, 0.8),
@@ -194,12 +224,16 @@ export const mountain = {
     smooth(streamPts.slice(3).map(([x, y]) => [x - 3, y + 3] as P).concat([[791, 336]])),
   ],
   falls: [-2.5, 0.5, 3].map((o) => `M${f(fallTop[0] + o)} ${f(fallTop[1])}L${f(fallBottom[0] + o * 1.3)} ${f(fallBottom[1])}`),
-  lower: [smooth(lowerPts), smooth(lowerPts.map(([x, y], i) => [x + 4 + i, y] as P)), smooth(lowerPts.map(([x, y], i) => [x - 4 - i * 1.5, y] as P))],
   /** the fall as one line, for the leading droplet */
   fall: `M${f(fallTop[0])} ${f(fallTop[1])}L${f(fallBottom[0])} ${f(fallBottom[1])}`,
   /** the spring, and the pool at the foot of the fall where the spray rises */
   spring: streamPts[0],
   pool: fallBottom,
+  tribs: [smooth(shadedPts), smooth(shoulderPts)],
+  poolRing: `M${f(pool[0] - 14)} ${f(pool[1] + 1)}a14 4 0 1 0 28 0a14 4 0 1 0 -28 0`,
+  riverFill: `M${riverBank(-1).map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}L${riverBank(1).reverse().map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}Z`,
+  riverBanks: [smooth(riverBank(-1)), smooth(riverBank(1))],
+  river: smooth(riverLine),
   /** where the stream meets the sea, in box units */
   mouth: [752, H] as P,
   birds: "M300 150q6 -5 11 0q5 -5 11 0M346 128q4 -3.5 8 0q4 -3.5 8 0",

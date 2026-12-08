@@ -1,14 +1,13 @@
 import PageHeader from "@/components/site/PageHeader";
-import WorkTable from "@/components/site/WorkTable";
+import CategoryPools from "@/components/site/CategoryPools";
 import { workPage } from "@/content/work";
-import { projects } from "@/data/projects";
+import { categories } from "@/data/projects";
 import Link from "next/link";
 import JobsTable from "./JobsTable";
 import "./work.css";
 
-// /work: the full table. The projects first, as the home page's rows with every
-// entry; under them, quieter, the employment record, numbered on from the
-// projects so every exit on the sheet has its own number.
+// /work: the three kinds of work, as the home page's rows, each opening its own page; under
+// them, quieter, the employment record, numbered on so every exit on the sheet has its own number.
 export default function WorkIndex() {
   return (
     <>
@@ -18,7 +17,7 @@ export default function WorkIndex() {
         <h2 id="projects-h" className="sr-only">
           {workPage.projectsHeading}
         </h2>
-        <WorkTable projects={projects} />
+        <CategoryPools />
       </section>
 
       <section className="band work-band work-jobs-band" aria-labelledby="jobs-h" data-rise-scope>
@@ -32,7 +31,7 @@ export default function WorkIndex() {
             {workPage.jobsLink}
           </Link>
         </div>
-        <JobsTable start={projects.length + 1} />
+        <JobsTable start={categories.length + 1} />
       </section>
     </>
   );

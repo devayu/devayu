@@ -24,11 +24,24 @@ const nextConfig: NextConfig = {
     ? {}
     : {
         async redirects() {
-          return ["noir", "frontier", "night-city", "yotei", "bauhaus", "pop", "dada", "cubism"].map((slug) => ({
-            source: `/${slug}`,
-            destination: "/",
-            permanent: false,
-          }));
+          return [
+            ...["noir", "frontier", "night-city", "yotei", "bauhaus", "pop", "dada", "cubism"].map((slug) => ({
+              source: `/${slug}`,
+              destination: "/",
+              permanent: false,
+            })),
+            // Flow moved in with the other lab pieces.
+            { source: "/flow", destination: "/lab/flow", permanent: true },
+            // teilbar became plainly.
+            { source: "/lab/teilbar", destination: "/lab/plainly", permanent: true },
+            { source: "/lab/teilbar/how", destination: "/lab/plainly/how", permanent: true },
+            // Hutnacht became Hat Night.
+            { source: "/lab/hutnacht", destination: "/lab/hat-night", permanent: true },
+            { source: "/lab/hutnacht/how", destination: "/lab/hat-night/how", permanent: true },
+            // Tous Côtés became Side by Side.
+            { source: "/lab/tous-cotes", destination: "/lab/side-by-side", permanent: true },
+            { source: "/lab/tous-cotes/how", destination: "/lab/side-by-side/how", permanent: true },
+          ];
         },
       }),
 };

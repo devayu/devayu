@@ -7,7 +7,7 @@ export const workPage = {
   n: "01",
   title: "Work",
   intro:
-    "Things I've built, on my own time and for clients, and under them the jobs where most of my work happens.",
+    "Products I've built end to end, sites for clients, and the lab, where I try out ideas in full. Under them, the jobs where most of my work happens.",
   projectsHeading: "Projects",
   jobsHeading: "Where I've worked",
   jobsLink: "Full history",
@@ -31,6 +31,7 @@ export const projectPage = {
   context: {
     "side project": "Side project",
     "client work": "Client work",
+    exploration: "Design exploration",
   } satisfies Record<Project["context"], string>,
   live: "Live site",
   code: "Code",
@@ -175,6 +176,27 @@ export const projectStories: Record<string, ProjectStory> = {
       {
         piece: "Recharts",
         why: "Draws the event and response-time charts.",
+      },
+    ],
+  },
+
+  // www.asthamaurya.com, read 2026-12-08 (title, meta description, home page); the layouts
+  // per project type and the admin portal are as Ayush describes them.
+  inkdabble: {
+    overview:
+      "INKDABBLE is the portfolio of Astha Maurya, a graphic and fashion designer. It opens on a choice between her two worlds, fashion and graphic, and holds her brand identities, printables, digital artwork and client work. I designed and built it, along with the admin portal she uses to run it.",
+    how: [
+      {
+        title: "Two doors",
+        body: "The home page splits down the middle: Fashion, editorial and couture, on one side; Graphic, visual and digital, on the other. You choose a path before you see any work.",
+      },
+      {
+        title: "Layouts by the kind of work",
+        body: "A brand identity, a printable and a piece of digital artwork don't want the same page. Each kind of project gets its own layout, and a project can have sub-pages of its own.",
+      },
+      {
+        title: "An admin portal",
+        body: "She adds and edits her projects herself in an admin portal, so the site grows with her work without me in the loop.",
       },
     ],
   },

@@ -7,6 +7,8 @@ import { personalInfo, skills } from "@/data/personal";
 import { span, workExperience } from "@/data/work";
 import { useEffect, useState } from "react";
 import "./about.css";
+import WorkDrawings from "./WorkDrawings";
+import type { WorkExperience } from "@/types";
 
 // /about, the long-form log. Experience as a tide table whose rows open to the
 // full résumé record (native <details>, so it works without JS; each entry
@@ -22,6 +24,43 @@ function Toggle() {
       <path className="about-toggle-h" d="M2 8h12" />
       <path className="about-toggle-v" d="M8 2v12" />
     </svg>
+  );
+}
+
+function Lines({ lines }: { lines: WorkExperience["description"] }) {
+  return (
+    <ul className="about-lines">
+      {lines.map((line, j) => (
+        <li key={j}>
+          <Highlight text={typeof line === "string" ? line : line.text} className="about-hl" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The full record, opened under the drawings: each line beside its topic, in the entry's columns. */
+function Record({ lines }: { lines: WorkExperience["description"] }) {
+  return (
+    <dl className="about-record-list">
+      {lines.map((line, j) =>
+        typeof line === "string" ? (
+          <div key={j}>
+            <dt />
+            <dd>
+              <Highlight text={line} className="about-hl" />
+            </dd>
+          </div>
+        ) : (
+          <div key={j}>
+            <dt>{line.topic}</dt>
+            <dd>
+              <Highlight text={line.text} className="about-hl" />
+            </dd>
+          </div>
+        )
+      )}
+    </dl>
   );
 }
 
@@ -97,13 +136,35 @@ function Experience() {
                   </span>
                 </summary>
                 <div className="about-record">
-                  <ul className="about-lines">
-                    {w.description.map((line, j) => (
-                      <li key={j}>
-                        <Highlight text={line} className="about-hl" />
-                      </li>
-                    ))}
-                  </ul>
+                  {w.shows ? (
+                    <div className="about-shows">
+                      <WorkDrawings shows={w.shows} />
+                      {/* the entry's closing row, in the drawings' three columns: the smaller work, and the full record */}
+                      <div className="about-tail">
+                        {w.also ? (
+                          <>
+                            <p className="about-tail-h">{w.alsoTitle ?? c.also}</p>
+                            <ul className="about-also">
+                              {w.also.map((a) => (
+                                <li key={a}>{a}</li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : null}
+                        <details className="about-more">
+                          <summary>
+                            {c.detail}
+                            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+                              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </summary>
+                          <Record lines={w.description} />
+                        </details>
+                      </div>
+                    </div>
+                  ) : (
+                    <Lines lines={w.description} />
+                  )}
                 </div>
               </details>
             </li>

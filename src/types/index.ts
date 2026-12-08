@@ -15,26 +15,45 @@ export interface Project {
   year: string;
   status: "completed" | "in-progress" | "planned";
   /** Who it was for. */
-  context: "side project" | "client work";
+  context: "side project" | "client work" | "exploration";
+  /** Where it sits in the work table: end-to-end products, sites for clients, or the lab. */
+  category: "product" | "client" | "lab";
+  /** A design exploration explains itself in its own language, so its row opens it there
+   *  (the room's making-of, or the prototype) instead of a /work/<id> page. */
+  href?: string;
   /** Screenshots of the live project, served from /public/work. Absent when none exist. */
   images?: { desktop: string; mobile?: string; alt: string };
+}
+
+/** A drawing of one thing I built: which drawing, a short name, one line (its numbers in **double
+ *  asterisks**, so they're highlighted where they're explained). */
+export interface WorkShow {
+  drawing: "fraud" | "permissions" | "booking" | "services" | "review" | "jobs" | "merge";
+  title: string;
+  line: string;
 }
 
 export interface WorkExperience {
   id: string;
   company: string;
   role: string;
-  /** "Nov 2025" */
+  /** "Oct 2025" */
   from: string;
   /** null while current. */
   to: string | null;
   place?: string;
   /** One line for tables. */
   summary: string;
-  /** Wrap a phrase in **double asterisks** to highlight it. */
-  description: string[];
+  /** Wrap a phrase in **double asterisks** to highlight it. A line can carry a short topic name,
+   *  shown beside it when the full record is opened. */
+  description: (string | { topic: string; text: string })[];
   /** The one real number for the table's Mark column. */
   mark?: { value: string; label: string };
+  /** The main things built here, each shown as a small drawing of how it works. */
+  shows?: WorkShow[];
+  /** Smaller work, or other things worth knowing, one per line, under `alsoTitle` ("Also built"). */
+  also?: string[];
+  alsoTitle?: string;
   time: "full-time" | "part-time";
 }
 

@@ -52,6 +52,9 @@ html.flow-route {
   gap: 1rem;
   padding: 0 var(--G);
 }
+.flow-stage[data-view="project"] .flow-head {
+  background: linear-gradient(var(--color-ground) 82%, rgb(243 246 246 / 0));
+}
 .flow-head button,
 .flow-head a {
   font: inherit;
@@ -62,8 +65,53 @@ html.flow-route {
   cursor: pointer;
   text-decoration: none;
 }
+.flow-head-start {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+.flow-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  color: var(--color-muted) !important;
+  transition: color var(--duration-short) var(--ease-swell);
+}
+.flow-home:hover {
+  color: var(--color-ink) !important;
+}
+.flow-home span[aria-hidden] {
+  transition: translate var(--duration-mid) var(--ease-swell);
+}
+.flow-home:hover span[aria-hidden] {
+  translate: -3px 0;
+}
+/* the way out: back to where you came from, and home */
+.flow-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+}
+.flow-trail > a + a::before {
+  content: "·";
+  margin-right: 0.55rem;
+  opacity: 0.55;
+}
 .flow-name {
   font-weight: 600;
+}
+@media (max-width: 700px) {
+  .flow-home-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .flow-head nav {
   display: flex;
@@ -107,8 +155,8 @@ html.flow-route {
   right: var(--G);
   top: calc(var(--head) + clamp(1rem, 5vh, 3.5rem));
   margin: 0;
-  max-width: 14ch;
-  font-size: clamp(2.6rem, 1rem + 5.6vw, 6.5rem);
+  max-width: 13em;
+  font-size: clamp(2.4rem, 1rem + 4.6vw, 5.75rem);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.04em;
@@ -277,17 +325,17 @@ html.flow-route {
   color: var(--color-muted);
 }
 
-/* ——— project: the pool's contents, where the pool settles ——— */
+/* ——— step: each one pours into its own vessel (FlowSteps). The words are laid out here; the
+   water is measured off every [data-vessel] box, so these rules shape the water too. ——— */
 .flow-detail {
   position: absolute;
   z-index: 3;
-  top: calc(var(--head) + 8px);
-  left: calc(var(--G) * 0.5);
-  right: calc(var(--G) * 0.5);
-  bottom: calc(var(--G) * 0.5);
+  top: var(--head);
+  left: 0;
+  right: 0;
+  bottom: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 36px;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -302,7 +350,15 @@ html.flow-route {
     visibility 0s;
 }
 .flow-detail-inner {
-  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--G) var(--G);
+}
+.flow-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .flow-detail-top {
   display: flex;
@@ -318,6 +374,7 @@ html.flow-route {
   background: none;
   border: 0;
   padding: 0.5rem 0;
+  min-height: 44px;
   cursor: pointer;
 }
 .flow-detail-meta {
@@ -328,70 +385,287 @@ html.flow-route {
   color: var(--color-muted);
 }
 .flow-detail-title {
-  margin: clamp(1rem, 3vh, 2rem) 0 0;
-  font-size: clamp(2.6rem, 1rem + 5vw, 6rem);
+  margin: clamp(0.75rem, 2.5vh, 1.75rem) 0 0;
+  max-width: 16ch;
+  font-size: clamp(2.3rem, 1rem + 4vw, 4.75rem);
   font-weight: 700;
-  line-height: 0.95;
+  line-height: 0.98;
   letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .flow-detail-title:focus {
   outline: none;
 }
 .flow-detail-lead {
   margin: 1rem 0 0;
-  max-width: 40ch;
+  max-width: 44ch;
   font-size: var(--text-lead);
   line-height: 1.4;
+  text-wrap: pretty;
 }
-.flow-detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
-  margin-top: clamp(1.5rem, 4vh, 3rem);
+
+/* a part: what water does, what it became on screen */
+.flow-part h3 {
+  margin: 0 0 0.5rem;
 }
-.flow-detail-record {
+.flow-part p {
+  margin: 0;
+  max-width: 58ch;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.flow-part ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.flow-detail-record li {
-  padding: 0.75rem 0;
-  border-top: 1px solid rgb(14 26 36 / 0.12);
+.flow-try h3,
+.flow-try p {
+  color: var(--color-water-deep);
 }
-.flow-detail-stack {
-  margin: 0.5rem 0 0;
+.flow-try h3 + p,
+.flow-try-pointer,
+.flow-try-touch {
+  font-weight: 600;
+}
+/* a touch screen has no pointer to hover with and no Escape key: it gets its own instructions */
+.flow-try-touch {
+  display: none;
+}
+@media (hover: none) {
+  .flow-try-pointer {
+    display: none;
+  }
+  .flow-try-touch {
+    display: block;
+  }
 }
 .flow-detail-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
-  margin: 1.25rem 0 0;
+  margin-top: 0.5rem !important;
 }
 .flow-detail-links a {
-  min-height: 34px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 0.35em;
   font-weight: 600;
   color: var(--color-water-deep);
 }
-.flow-detail-shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: clamp(1.5rem, 4vh, 3rem);
-  border-radius: 18px;
-  box-shadow: 0 1px 0 rgb(14 26 36 / 0.08);
+
+/* 01 vessels: the same water in a tall glass, a wide bowl and a drop */
+.fv-set {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.5fr) minmax(0, 1.6fr);
+  gap: 1.25rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+.fv-glass {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: flex-end;
+  min-height: 26rem;
+  padding: 2rem 1.75rem 2.25rem;
+}
+.fv-bowl {
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
+}
+.fv-drop {
+  justify-self: end;
+  width: min(100%, 36rem);
+  padding: 1.25rem 2.75rem;
+}
+
+/* 02 shore: the words on dry land, the sea coming in under them */
+.fs {
+  min-height: calc(100dvh - var(--head) - var(--G));
+}
+.fs-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  max-width: 64rem;
+}
+.fs-sea {
+  margin: auto calc(-1 * var(--G)) calc(-1 * var(--G));
+  padding: clamp(2rem, 6vh, 3.5rem) var(--G) clamp(2.5rem, 8vh, 4.5rem);
+  min-height: 26vh;
+}
+.fs-land {
+  padding-bottom: clamp(2rem, 6vh, 4rem);
+}
+
+/* 03 deep: one big pool, the words to one side, open water to look into */
+.fd-pool {
+  flex: 1;
+  margin-top: 0.5rem;
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  min-height: calc(100dvh - var(--head) - var(--G) - 0.5rem);
+}
+.fd-col {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 30rem;
+}
+.fd .flow-detail-title {
+  font-size: clamp(2.2rem, 1rem + 3vw, 3.75rem);
+}
+
+/* 04 swell: this step's channel holds the water, the others are slivers */
+.fw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+.fw-thin {
+  height: 10px;
+}
+.fw-big {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+}
+.fw-big .flow-detail-lead {
+  margin: 0;
+}
+.fw-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+}
+
+/* 05 cascade: three basins stepping down, filled one after another */
+.fc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+.fc-1,
+.fc-2 {
+  width: min(100%, 38rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+.fc-2 {
+  margin-left: clamp(1rem, 22vw, 26rem);
+}
+.fc-3 {
+  align-self: flex-end;
+  width: min(100%, 32rem);
+  padding: 1.25rem 2.75rem;
+}
+
+/* 06 column: one calm reading column, dry margins */
+.fr {
+  align-items: center;
+}
+.fr-page {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  width: min(100%, 40rem);
+  min-height: calc(100dvh - var(--head) - var(--G) - 0.5rem);
+  margin-top: 0.5rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+.fr .flow-detail-title {
+  font-size: clamp(2.2rem, 1rem + 3vw, 3.75rem);
+}
+
+/* 07 pieces: the water broken into small jobs, one pool for each */
+.fp-sketch {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+.fp-site {
+  margin-top: clamp(1.75rem, 4vh, 2.75rem);
+}
+.fp-site > h3 {
+  margin: 0 0 0.75rem;
+}
+.fp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fp-grid li {
+  min-height: 7.5rem;
+  padding: 1.25rem 1.5rem;
+  line-height: 1.45;
+}
+.fp-try {
+  align-self: flex-start;
+  margin-top: 1rem;
+  padding: 1.25rem 2.75rem;
 }
 
 @media (max-width: 700px) {
+  /* the question fills the dry ground above the sea */
+  .flow-claim {
+    font-size: clamp(2.6rem, 11.5vw, 3.4rem);
+  }
+  .flow-sea-text {
+    top: calc(44vh + clamp(1.75rem, 5vh, 3.5rem));
+  }
+  .fp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .fp-grid li {
+    min-height: 0;
+    padding: 1rem 1.25rem;
+  }
+  /* the last step says what it became; the header keeps to one line */
+  .flow-exit {
+    display: none;
+  }
+  .flow-head nav > * {
+    white-space: nowrap;
+  }
   .flow-row {
     grid-template-columns: 2.5ch minmax(0, 1fr);
   }
   .flow-row-meta {
     display: none;
   }
-  .flow-detail-grid {
+  .flow-row-title {
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+  .fv-set,
+  .fs-cols,
+  .fw-cols {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .fv-glass {
+    grid-row: auto;
+    min-height: 16rem;
+    margin-right: 38%;
+  }
+  .fv-glass,
+  .fv-bowl {
+    padding: 1.5rem;
+  }
+  .fv-drop,
+  .fc-3,
+  .fp-try {
+    padding: 1.1rem 1.75rem;
+  }
+  .fc-1 {
+    width: calc(100% - 2rem);
+  }
+  .fc-2 {
+    width: calc(100% - 2rem);
+    margin-left: 1rem;
+  }
+  .fc-3 {
+    width: calc(100% - 2rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -399,4 +673,16 @@ html.flow-route {
     transition-duration: 0ms !important;
     transition-delay: 0ms !important;
   }
+}
+/* narrow phones: the name steps out of the bar (its button does what "The question" does) */
+@media (max-width: 440px) {
+  .flow-name {
+    display: none;
+  }
+}
+.flow-trail > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
 }

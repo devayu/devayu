@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useWaterSurface } from "../water/Water";
-import { H, mountain as m, W } from "./mountain";
+import { H, mountain as m, TOP, W } from "./mountain";
+
+// the drawing's box: the mountain and its far range, from the peak's tip down to the sea
+const X0 = 300;
 
 // The end of the site is the source: a pen-and-ink mountain, a spring under the peak, and the
 // stream running down into the sea (a real band of the water engine, with its tide line).
@@ -27,6 +30,7 @@ const SPAN = {
   cross: [0.5, 0.78],
   birds: [0.58, 0.68],
   stream: [0.55, 0.82],
+  tribs: [0.5, 0.8],
   fall: [0.82, 0.86],
   lower: [0.86, 0.95],
 } as const;
@@ -34,7 +38,7 @@ type Span = keyof typeof SPAN;
 
 const local = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 
-export default function FooterScene({ children }: { children: React.ReactNode }) {
+export default function FooterScene({ who, children }: { who: React.ReactNode; children: React.ReactNode }) {
   const scene = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const drop = useRef<SVGCircleElement>(null);
@@ -152,7 +156,10 @@ export default function FooterScene({ children }: { children: React.ReactNode })
 
   return (
     <div ref={scene} className="foot-scene">
-      <svg ref={svg} className="foot-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
+      {/* who made this on the left; the mountain on the right, its peak level with the name's top */}
+      <div className="foot-land">
+      <div className="foot-who">{who}</div>
+      <svg ref={svg} className="foot-art" viewBox={`${X0} ${TOP} ${W - X0} ${H - TOP}`} aria-hidden>
         <defs>
           <clipPath id="foot-shadow">
             <path d={m.shadowClip} />
@@ -182,16 +189,29 @@ export default function FooterScene({ children }: { children: React.ReactNode })
           {sk("birds", m.birds, "sk sk-loose")}
         </g>
         <g className="foot-water">
+          {/* a paper gap under every stream, so the water cuts a clean channel through the hatching */}
+          <g className="foot-gap">
+            {sk("stream", m.stream)}
+            {m.tribs.map((d, i) => (
+              <path key={`g${i}`} className="sk" pathLength={1} d={d} data-span="tribs" />
+            ))}
+          </g>
           {/* the bed: filled in behind the droplet */}
           {sk("stream", m.stream, "sk foot-bed")}
           {sk("fall", m.fall, "sk foot-bed")}
-          {m.lower.map((d, i) => (
-            <path key={`b${i}`} className="sk foot-bed" pathLength={1} d={d} data-span="lower" />
+          {/* the other streams, each coming down to the same pool */}
+          {m.tribs.map((d, i) => (
+            <path key={`t${i}`} className="sk foot-bed foot-trib" pathLength={1} d={d} data-span="tribs" />
+          ))}
+          {/* the river from the pool to the sea: a pale band between two banks */}
+          <path className="foot-river" d={m.riverFill} />
+          {m.riverBanks.map((d, i) => (
+            <path key={`b${i}`} className="sk foot-bank" pathLength={1} d={d} data-span="lower" />
           ))}
           {/* the droplet's route (invisible) */}
           <path d={m.stream} data-route="stream" className="foot-route" />
           <path d={m.fall} data-route="fall" className="foot-route" />
-          <path d={m.lower[0]} data-route="lower" className="foot-route" />
+          <path d={m.river} data-route="lower" className="foot-route" />
           {/* the current, once the water has reached the sea */}
           <g className="foot-current">
             <path className="flow" d={m.stream} />
@@ -201,12 +221,14 @@ export default function FooterScene({ children }: { children: React.ReactNode })
             {m.falls.map((d, i) => (
               <path key={`f${i}`} className="flow flow-fall" d={d} style={{ animationDelay: `${-i * 0.17}s` }} />
             ))}
-            {m.lower.map((d, i) => (
-              <path key={`l${i}`} className={i ? "flow flow-thin" : "flow"} d={d} style={{ animationDelay: `${-i * 0.3}s` }} />
+            {m.tribs.map((d, i) => (
+              <path key={`tf${i}`} className="flow flow-thin" d={d} style={{ animationDelay: `${-i * 0.35}s` }} />
             ))}
+            <path className="foot-pool" d={m.poolRing} />
+            <path className="flow" d={m.river} />
             {/* light running over the water */}
             <path className="glint" d={m.stream} />
-            <path className="glint" d={m.lower[0]} style={{ animationDelay: "-0.35s" }} />
+            <path className="glint" d={m.river} style={{ animationDelay: "-0.35s" }} />
             {/* spray where the fall hits the pool */}
             {[-6, -2, 2, 6, 0].map((dx, i) => (
               <circle
@@ -222,6 +244,7 @@ export default function FooterScene({ children }: { children: React.ReactNode })
           <circle ref={drop} className="foot-drop" cx={m.spring[0]} cy={m.spring[1]} r={3.2} />
         </g>
       </svg>
+      </div>
       <div ref={sea} className="foot-sea" data-water-surface data-shore="top">
         {children}
       </div>

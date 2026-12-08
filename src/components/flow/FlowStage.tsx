@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import FlowStep, { type FlowForm } from "./FlowSteps";
 import { Liquid, type VesselShape } from "./liquid";
+import BackTrail from "@/lab/BackTrail";
 
-// The flowing UI prototype. Content is water; components are only vessels. There is one body
+// The flowing UI sketch, explaining itself: every container holds one thing water does, so
+// opening one is the demonstration of what it says. Content is water; components are only vessels. There is one body
 // of water and every interaction pours it into a different vessel:
 //   surface  the four projects' water lies merged as one sea under the claim
 //   work     the sea splits into four channels; hovering one swells it and takes the water
@@ -14,32 +17,55 @@ import { Liquid, type VesselShape } from "./liquid";
 // vessels and only move; they never deform. Under it all is plain HTML: links to the real
 // project pages, headings, a list. Back, Escape, the keyboard and the browser's history work.
 
+/** One part of a step: what water does, what that became on screen. */
+export type FlowPart = { label: string; text?: string; list?: string[] };
+
+/** One container's content: on the sketch, one thing water does and what it taught. */
 export type FlowProject = {
   id: string;
   title: string;
-  kind: string;
-  year: string;
+  /** the small line on the right of a channel, and in the pool's header */
+  meta: string;
+  /** the rule in one line: under the channel's name on hover, and the pool's lead */
   description: string;
-  record: string[];
-  techStack: string[];
-  status: string;
-  liveLink?: string;
-  githubLink?: string;
-  image?: { src: string; alt: string };
+  /** the vessel this step pours into, shaped like what it explains (FlowSteps) */
+  form: FlowForm;
+  parts: FlowPart[];
+  /** how to see it happen, right here */
+  try?: string;
+  /** the same, for a touch screen (no pointer, no Escape key), when it differs */
+  tryTouch?: string;
+  links?: { href: string; label: string }[];
+};
+
+export type FlowLabels = {
+  surface: string;
+  work: string;
+  /** the way back to the portfolio, top left, as in every lab room */
+  home: { href: string; label: string };
+  exit: { href: string; label: string };
+  pour: string;
+  back: string;
+  try: string;
+  list: string;
 };
 
 type View = { name: "surface" } | { name: "work" } | { name: "project"; id: string };
 
+const BASE = "/lab/flow";
 const HEAD = 72;
 const gutter = (vw: number) => Math.max(16, Math.min(80, vw * 0.05));
 
 function layout(view: View, hover: string | null, ids: string[], vw: number, vh: number): VesselShape[] {
   const G = gutter(vw);
   if (view.name === "surface") {
-    const pool = { x: -60, y: Math.round(vh * 0.56), w: vw + 120, h: vh * 0.44 + 80, r: 48 };
+    // on a phone the question is short, so the sea comes up closer under it (flow.css matches)
+    const sea = vw < 700 ? 0.44 : 0.56;
+    const pool = { x: -60, y: Math.round(vh * sea), w: vw + 120, h: vh * (1 - sea) + 80, r: 48 };
     return ids.map(() => ({ ...pool }));
   }
   if (view.name === "project") {
+    // normally measured from the step's own vessels (measure); this is the fallback
     const pool = { x: G * 0.5, y: HEAD + 8, w: vw - G, h: vh - HEAD - 8 - G * 0.5, r: 36 };
     return ids.map(() => ({ ...pool }));
   }
@@ -47,7 +73,7 @@ function layout(view: View, hover: string | null, ids: string[], vw: number, vh:
   const top = HEAD + (narrow ? 76 : 116);
   const gap = narrow ? 10 : 14;
   const avail = vh - top - Math.max(16, G * 0.6);
-  const base = Math.max(76, (avail - gap * (ids.length - 1)) / ids.length);
+  const base = Math.max(narrow ? 60 : 76, (avail - gap * (ids.length - 1)) / ids.length);
   const swell = base * 0.55;
   let y = top;
   return ids.map((id) => {
@@ -58,13 +84,47 @@ function layout(view: View, hover: string | null, ids: string[], vw: number, vh:
   });
 }
 
+/** The open step's vessels, measured off the page: one target (and pour delay) per body of water. */
+function measure(root: HTMLElement | null, n: number, vw: number, vh: number): { shapes: VesselShape[]; delays: (number | null)[] } | null {
+  const els = root ? Array.from(root.querySelectorAll<HTMLElement>("[data-vessel]")) : [];
+  if (!els.length) return null;
+  const found = els.map((el) => {
+    const b = el.getBoundingClientRect();
+    let { left: x, width: w, height: h } = b;
+    const y = b.top;
+    const bleed = el.dataset.bleed ?? "";
+    if (bleed.includes("x")) {
+      x = -80;
+      w = vw + 160;
+    }
+    if (bleed.includes("down")) h = Math.max(h, vh - y) + vh * 0.5;
+    // on a phone the big round ends would cut into the words
+    const r = Math.min(Number(el.dataset.r ?? 28), w / 2, h / 2, vw < 700 ? 36 : Infinity);
+    return {
+      shape: { x, y, w, h, r },
+      slot: el.dataset.slot != null ? Number(el.dataset.slot) : null,
+      delay: el.dataset.delay != null ? Number(el.dataset.delay) : null,
+    };
+  });
+  const slotted = found.every((f) => f.slot != null);
+  const shapes: VesselShape[] = [];
+  const delays: (number | null)[] = [];
+  for (let i = 0; i < n; i++) {
+    // more bodies of water than vessels: they share, and melt into one
+    const f = slotted ? (found.find((v) => v.slot === i) ?? found[0]) : found[Math.floor((i * found.length) / n)];
+    shapes.push({ ...f.shape });
+    delays.push(f.delay);
+  }
+  return { shapes, delays };
+}
+
 function parse(search: string, ids: string[]): View {
   const v = new URLSearchParams(search).get("view");
   if (v === "work") return { name: "work" };
   if (v && ids.includes(v)) return { name: "project", id: v };
   return { name: "surface" };
 }
-const href = (v: View) => (v.name === "surface" ? "/flow" : v.name === "work" ? "/flow?view=work" : `/flow?view=${v.id}`);
+const href = (v: View) => (v.name === "surface" ? BASE : v.name === "work" ? `${BASE}?view=work` : `${BASE}?view=${v.id}`);
 
 type Spring = { cur: VesselShape; vel: VesselShape; target: VesselShape; next: VesselShape | null; at: number };
 const KEYS = ["x", "y", "w", "h", "r"] as const;
@@ -75,12 +135,14 @@ export default function FlowStage({
   intro,
   projects,
   initial,
+  labels: L,
 }: {
   name: string;
   claim: string;
   intro: string;
   projects: FlowProject[];
   initial: string;
+  labels: FlowLabels;
 }) {
   const ids = projects.map((p) => p.id);
   const [view, setView] = useState<View>(() => parse(initial, ids));
@@ -92,6 +154,10 @@ export default function FlowStage({
   const springs = useRef<Spring[] | null>(null);
   const prev = useRef<View>(view);
   const detailHead = useRef<HTMLHeadingElement>(null);
+  const detail = useRef<HTMLElement>(null);
+  const scrolled = useRef(0);
+  // how much the water's edge trembles: the shore step turns it up
+  const wobble = useRef(1);
   const pointer = useRef<{ x: number; y: number } | null>(null);
 
   const go = useCallback((v: View, push = true) => {
@@ -104,7 +170,15 @@ export default function FlowStage({
   useLayoutEffect(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const targets = layout(view, hover, ids, vw, vh);
+    let measured: ReturnType<typeof measure> = null;
+    if (view.name === "project") {
+      if (detail.current) detail.current.scrollTop = 0;
+      scrolled.current = 0;
+      measured = measure(detail.current, ids.length, vw, vh);
+    }
+    const step = view.name === "project" ? projects.find((p) => p.id === view.id) : null;
+    wobble.current = step?.form === "shore" ? 2.6 : 1;
+    const targets = measured?.shapes ?? layout(view, hover, ids, vw, vh);
     const now = performance.now();
     if (!springs.current) {
       springs.current = targets.map((t) => ({ cur: { ...t }, vel: { x: 0, y: 0, w: 0, h: 0, r: 0 }, target: { ...t }, next: null, at: 0 }));
@@ -118,6 +192,8 @@ export default function FlowStage({
         if (from.name === "surface" && view.name === "work") delay = i * 90;
         else if (view.name === "surface") delay = (ids.length - 1 - i) * 60;
         else if (ci >= 0) delay = i === ci ? 0 : 60 + Math.abs(i - ci) * 75;
+        // a step can choose the order its vessels fill in (the cascade pours down its stairs)
+        if (measured?.delays[i] != null) delay = measured.delays[i]!;
       }
       s.next = targets[i];
       s.at = now + delay;
@@ -156,6 +232,37 @@ export default function FlowStage({
     };
   }, [view, go]);
 
+  // the open step scrolls: its water goes with its words, exactly; when the words reflow (fonts,
+  // a resize), the water pours into the new shapes
+  useEffect(() => {
+    const d = detail.current;
+    if (view.name !== "project" || !d) return;
+    const onScroll = () => {
+      const dy = d.scrollTop - scrolled.current;
+      scrolled.current = d.scrollTop;
+      springs.current?.forEach((s) => {
+        s.cur.y -= dy;
+        s.target.y -= dy;
+        if (s.next) s.next.y -= dy;
+      });
+    };
+    const ro = new ResizeObserver(() => {
+      const m = measure(d, ids.length, window.innerWidth, window.innerHeight);
+      if (!m) return;
+      springs.current?.forEach((s, i) => {
+        if (s.next) s.next = m.shapes[i];
+        else s.target = m.shapes[i];
+      });
+    });
+    const inner = d.firstElementChild;
+    if (inner) ro.observe(inner);
+    d.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      ro.disconnect();
+      d.removeEventListener("scroll", onScroll);
+    };
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // focus follows the water: into the pool when it opens, back to the channel when it closes
   useEffect(() => {
     if (view.name === "project") {
@@ -185,7 +292,9 @@ export default function FlowStage({
     document.documentElement.classList.add("flow-route");
     const onResize = () => {
       liquid?.resize();
-      const targets = layout(prev.current, null, ids, window.innerWidth, window.innerHeight);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const targets = (prev.current.name === "project" ? measure(detail.current, ids.length, vw, vh)?.shapes : null) ?? layout(prev.current, null, ids, vw, vh);
       springs.current?.forEach((s, i) => {
         s.next = targets[i];
         s.at = 0;
@@ -239,7 +348,9 @@ export default function FlowStage({
         calm ? 0 : now / 1000,
         8 + e * 70,
         e,
-        calm ? null : pointer.current
+        calm ? null : pointer.current,
+        { mix: 0, amp: 1 },
+        { wobble: wobble.current }
       );
     };
     raf = requestAnimationFrame(frame);
@@ -261,17 +372,22 @@ export default function FlowStage({
       <canvas ref={canvas} className="flow-canvas" aria-hidden />
 
       <header className="flow-head">
-        <button type="button" className="flow-name" onClick={() => go({ name: "surface" })}>
-          {name}
-        </button>
+        <div className="flow-head-start">
+          <BackTrail className="flow-trail" backClass="flow-home" homeClass="flow-home flow-trail-home" longClass="flow-home-t" />
+          <button type="button" className="flow-name" onClick={() => go({ name: "surface" })}>
+            {name}
+          </button>
+        </div>
         <nav aria-label="Flow">
           <button type="button" aria-current={view.name === "surface" || undefined} onClick={() => go({ name: "surface" })}>
-            Surface
+            {L.surface}
           </button>
           <button type="button" aria-current={view.name !== "surface" || undefined} onClick={() => go({ name: "work" })}>
-            Work
+            {L.work}
           </button>
-          <a href="/contact">Contact</a>
+          <a href={L.exit.href} className="flow-exit">
+            {L.exit.label}
+          </a>
         </nav>
       </header>
 
@@ -282,20 +398,20 @@ export default function FlowStage({
           <div className="flow-sea-text">
             <p>{intro}</p>
             <button type="button" className="flow-pour" onClick={() => go({ name: "work" })}>
-              See the work <span aria-hidden>↓</span>
+              {L.pour} <span aria-hidden>↓</span>
             </button>
           </div>
         </section>
 
         {/* work: the heading on dry ground; each channel carries its project */}
         <h2 className="flow-work-title" aria-hidden={view.name !== "work"}>
-          Work
+          {L.work}
         </h2>
-        <ol className="flow-vessels" aria-label="Projects" inert={view.name !== "work"}>
+        <ol className="flow-vessels" aria-label={L.list} inert={view.name !== "work"}>
           {projects.map((p, i) => (
             <li key={p.id} ref={(n) => void (boxes.current[i] = n)} className="flow-vessel" data-hover={hover === p.id || undefined}>
               <a
-                href={`/work/${p.id}`}
+                href={`${BASE}?view=${p.id}`}
                 className="flow-row"
                 data-flow-row={p.id}
                 onClick={(e) => {
@@ -313,60 +429,25 @@ export default function FlowStage({
                   <span className="flow-row-title">{p.title}</span>
                   <span className="flow-row-desc">{p.description}</span>
                 </span>
-                <span className="flow-row-meta">
-                  {p.kind}
-                  <br />
-                  {p.year}, {p.techStack.slice(0, 3).join(", ")}
-                </span>
+                <span className="flow-row-meta">{p.meta}</span>
               </a>
             </li>
           ))}
         </ol>
 
         {/* project: the pool's contents, laid out where the pool settles */}
-        <section className="flow-detail" data-open={open ? "" : undefined} aria-hidden={!open} inert={!open} aria-labelledby="flow-detail-title">
+        <section
+          ref={detail}
+          className="flow-detail"
+          data-open={open ? "" : undefined}
+          data-form={open?.form}
+          aria-hidden={!open}
+          inert={!open}
+          aria-labelledby="flow-detail-title"
+        >
           {open ? (
             <div className="flow-detail-inner">
-              <div className="flow-detail-top">
-                <button type="button" className="flow-back" onClick={() => go({ name: "work" })}>
-                  <span aria-hidden>←</span> All work
-                </button>
-                <p className="flow-detail-meta">
-                  {String(openIdx + 1).padStart(2, "0")} · {open.kind} · {open.year}
-                </p>
-              </div>
-              <h2 id="flow-detail-title" ref={detailHead} tabIndex={-1} className="flow-detail-title">
-                {open.title}
-              </h2>
-              <p className="flow-detail-lead">{open.description}</p>
-              <div className="flow-detail-grid">
-                <ul className="flow-detail-record">
-                  {open.record.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-                <div>
-                  <p className="label">Built with</p>
-                  <p className="flow-detail-stack">{open.techStack.join(", ")}</p>
-                  <p className="flow-detail-links">
-                    <a href={`/work/${open.id}`}>The full story</a>
-                    {open.liveLink ? (
-                      <a href={open.liveLink} target="_blank" rel="noreferrer">
-                        Live site ↗
-                      </a>
-                    ) : null}
-                    {open.githubLink ? (
-                      <a href={open.githubLink} target="_blank" rel="noreferrer">
-                        Code ↗
-                      </a>
-                    ) : null}
-                  </p>
-                </div>
-              </div>
-              {open.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="flow-detail-shot" src={open.image.src} alt={open.image.alt} width={1440} height={900} />
-              ) : null}
+              <FlowStep step={open} index={openIdx} count={projects.length} labels={L} onBack={() => go({ name: "work" })} headRef={detailHead} />
             </div>
           ) : null}
         </section>

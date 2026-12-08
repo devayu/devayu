@@ -26,5 +26,5 @@ export const meta = {
   url: "https://devayu.vercel.app",
   title: "Ayush Maurya (devayu) · Senior full stack engineer",
   description:
-    "Senior full stack engineer in India who also designs, 5+ years. Fraud prevention, permissions and a hotel booking engine at Pilot; four years of healthcare software at agilon Health. React, Next.js, Node.js, Spring Boot.",
+    "Senior full stack engineer in India who also designs, 5+ years. Fraud prevention, permissions and a hotel booking engine at Pilot; four years of healthcare software at MphRx and agilon Health. React, Next.js, Node.js, Spring Boot.",
 };
