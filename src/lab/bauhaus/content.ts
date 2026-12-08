@@ -207,5 +207,5 @@ export const FAQ = [
   { q: "what if it doesn't suit the room?", a: "Send it back within 30 days and we'll collect it for free. We just ask that it's in one piece." },
   { q: "can I get spare parts?", a: "Yes, for every piece we've ever made: seats, shades, glass, screws. Frames are guaranteed for ten years." },
   { q: "why are the prices so low?", a: "We draw each thing once, carefully, and then have it made by machine in long runs. That's the whole trick." },
-  { q: "is plainly a real company?", a: "No. It's a design exploration by Ayush Maurya: a made-up company with a made-up shop. Nothing here is for sale and nothing is ever charged." },
+  { q: "is plainly a real company?", a: "No. It's one of my design explorations: a made-up company with a made-up shop. Nothing here is for sale and nothing is ever charged." },
 ];

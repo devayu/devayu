@@ -160,7 +160,7 @@ export const projects: Project[] = [
     title: "Fizzerama!",
     kind: "Pop Art exploration",
     description:
-      "Can Pop Art's loud look make a page that's easy to look at? A whole shop for a soda that doesn't exist, printed like a silkscreen.",
+      "Can Pop Art's loud look be easy to look at? A shop for a made-up soda, printed like a silkscreen.",
     record: [
       "A full shop for an invented soda, laid out like a real drinks brand's site: variety packs, six flavours, reviews, a cart, a store finder and a mix-your-own six.",
       "3D cartons in CSS: the brand on every face, the cans visible in the lid, the back of the pack worked out from what's in the box.",
@@ -183,7 +183,7 @@ export const projects: Project[] = [
     category: "lab",
     title: "plainly",
     kind: "Bauhaus exploration",
-    description: "Can everyday things be simple, useful and cheap, and still be art? A shop for a made-up maker of chairs, lamps and tableware, in the language of the Bauhaus.",
+    description: "Can everyday things be cheap, useful and still art? A Bauhaus shop for chairs, lamps and a teapot.",
     record: [
       "A full shop for an invented company, laid out like a real furniture brand's site: a catalogue, a chair you build, a set for one room, samples, showrooms and a cart.",
       "Every product is a loose catalogue sheet, as the Bauhaus sold its own: a plain drawing, the sizes, what it's good for, the price.",
@@ -205,7 +205,7 @@ export const projects: Project[] = [
     category: "lab",
     title: "Hat Night",
     kind: "Dada exploration",
-    description: "Can a page run on chance and nonsense and still tell you when to turn up? A weekly cabaret that doesn't exist, its running order drawn from a hat.",
+    description: "Can nonsense still tell you when to turn up? A Dada cabaret whose running order comes from a hat.",
     record: [
       "A venue site for an invented Friday cabaret of sound poems and noise: this week's running order, the coming Fridays, a box office, members, your visit, questions.",
       "The running order is drawn from Tzara's hat once per visit, then kept: chance with rules you can see. Dates, prices and doors never move.",
@@ -227,7 +227,7 @@ export const projects: Project[] = [
     category: "lab",
     title: "Side by Side",
     kind: "Cubism exploration",
-    description: "Can you show every side of a café at once and still tell people when it's open? A Paris café and dance hall that doesn't exist, painted the Cubist way.",
+    description: "Can you show every side of a café and still say when it's open? A Cubist café and dance hall.",
     record: [
       "A café site laid out like a real Paris café's: hours, tonight's music in two sets, a papier-collé menu, booking, your visit and the room's history.",
       "The still life on the table is built of flat planes that each change view as you walk round it; nothing turns in 3D.",
@@ -249,7 +249,7 @@ export const projects: Project[] = [
     category: "lab",
     title: "the Slow Turn",
     kind: "Technical drawing exploration",
-    description: "A drawing set for a made-up twisting tower, explained in small words: a 3D wireframe you walk round, stack and cut open, with every measurement marked.",
+    description: "Can a whole tower be explained in everyday words? A twisting tower's sales site, after Thing Explainer.",
     record: [
       "A full drawing set for an invented 45-floor tower: the whole building, its pieces pulled apart, flat views, floor plans and a visit form.",
       "A 3D wireframe projected in the browser: walk round it, change its floors and its twist, cut it open, and every dimension redraws.",
@@ -272,7 +272,7 @@ export const projects: Project[] = [
     title: "Flow",
     kind: "Flowing UI concept",
     description:
-      "Where this portfolio's design came from: I asked what water actually does, and turned each answer into a rule for the interface.",
+      "Where this portfolio's design came from: what water does, turned into rules for the interface.",
     record: [
       "Water takes the shape of what holds it, so content is poured from one container into the next instead of swapping screens.",
       "Water has no straight edges, so the site has tide lines where it would usually have rules.",

@@ -3,9 +3,10 @@
 import { audio } from "@/lab/audio/manager";
 import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
+import BackTrail from "../BackTrail";
 import Disc from "./Disc";
 
-// The header, as on any café's site: the way back to the portfolio, the name, the menu, tonight's
+// The header, as on any café's site: the way back (to where you came from, or home), the name, the menu, tonight's
 // music, your visit, then the sound (a small Delaunay disc whose rings turn while the music plays)
 // and the one button every café pins: book a table. The links are cut planes, hatched on one side.
 
@@ -21,9 +22,7 @@ export default function Nav({ here = "cafe" }: { here?: "cafe" | "how" }) {
   const on = enabled && playing === "cubism";
   return (
     <header className="tc-nav">
-      <Link href="/" className="tc-plane tc-plane-back">
-        <span aria-hidden>←</span> <span className="tc-nav-long">ayush&apos;s </span>portfolio
-      </Link>
+      <BackTrail className="tc-trail" backClass="tc-plane tc-plane-back" homeClass="tc-plane tc-plane-back" longClass="tc-nav-long" />
       <Link href="/lab/side-by-side" className="tc-nav-mark">
         side by side
       </Link>

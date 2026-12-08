@@ -43,7 +43,7 @@ export default function Footer({ here = "night" }: { here?: "night" | "how" }) {
                 <a href={`${home}#faq`}>questions</a>
               </li>
               <li>
-                <Link href="/">ayush&apos;s portfolio</Link>
+                <Link href="/">my portfolio</Link>
               </li>
             </ul>
           </div>
@@ -52,11 +52,11 @@ export default function Footer({ here = "night" }: { here?: "night" | "how" }) {
       <div className="hn-foot-fine">
         <p>
           <strong>Hat Night is not a real cabaret.</strong> It&apos;s a design exploration: a Dada website for a made-up weekly night
-          of sound poems and noise, designed and built by Ayush Maurya. The acts, the fridays, the depot, the press and the
+          of sound poems and noise, which I designed and built. The acts, the fridays, the depot, the press and the
           tickets are invented, and nothing here is for sale.
         </p>
         <p>
-          <Link href="/">Back to Ayush&apos;s portfolio</Link> (or press Esc).
+          <Link href="/">Back to my portfolio</Link> (or press Esc).
         </p>
       </div>
     </footer>

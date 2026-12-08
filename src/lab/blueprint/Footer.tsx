@@ -42,7 +42,7 @@ export default function Footer({ here = "set" }: { here?: "set" | "how" }) {
                 <Link href="/lab/slow-turn/how">how it&apos;s made</Link>
               </li>
               <li>
-                <Link href="/">ayush&apos;s portfolio</Link>
+                <Link href="/">my portfolio</Link>
               </li>
             </ul>
           </div>
@@ -51,12 +51,12 @@ export default function Footer({ here = "set" }: { here?: "set" | "how" }) {
       <div className="st-foot-fine">
         <p>
           <strong>The Slow Turn is not a real building.</strong> It&apos;s a design exploration: a sales site and drawing set for a
-          made-up tower, explained in small words the way Thing Explainer explains things, designed and built by Ayush Maurya. Every
+          made-up tower, explained in small words the way Thing Explainer explains things, which I designed and built. Every
           floor, home, price and measurement is invented, and nothing here can be bought or visited.
         </p>
         <p>
           Drawings are drawings, not photos. Sizes are approximate (±5%). Prices as at time of writing. Nothing here is an offer.{" "}
-          <Link href="/">Back to Ayush&apos;s portfolio</Link> (or press Esc).
+          <Link href="/">Back to my portfolio</Link> (or press Esc).
         </p>
       </div>
     </footer>

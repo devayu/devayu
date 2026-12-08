@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import FlowStep, { type FlowForm } from "./FlowSteps";
 import { Liquid, type VesselShape } from "./liquid";
+import BackTrail from "@/lab/BackTrail";
 
 // The flowing UI sketch, explaining itself: every container holds one thing water does, so
 // opening one is the demonstration of what it says. Content is water; components are only vessels. There is one body
@@ -372,9 +373,7 @@ export default function FlowStage({
 
       <header className="flow-head">
         <div className="flow-head-start">
-          <a href={L.home.href} className="flow-home" aria-label={L.home.label}>
-            <span aria-hidden>←</span> <span className="flow-home-t">{L.home.label}</span>
-          </a>
+          <BackTrail className="flow-trail" backClass="flow-home" homeClass="flow-home flow-trail-home" longClass="flow-home-t" />
           <button type="button" className="flow-name" onClick={() => go({ name: "surface" })}>
             {name}
           </button>

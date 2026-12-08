@@ -3,9 +3,10 @@
 import { audio } from "@/lab/audio/manager";
 import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
+import BackTrail from "../BackTrail";
 import { useCart } from "./cart";
 
-// The header, as on any furniture shop: the way back to the portfolio, the brand, the catalogue
+// The header, as on any furniture shop: the way back (to where you came from, or home), the brand, the catalogue
 // by family (each family marked in its own colour), samples and showrooms, the sound and the cart.
 // The sound button is a Light Prop disc that turns while the theme plays.
 
@@ -41,9 +42,7 @@ export default function Nav({ here = "shop" }: { here?: "shop" | "how" }) {
   const cart = useCart();
   return (
     <header className="pl-nav">
-      <Link href="/" className="pl-nav-back">
-        <span aria-hidden>←</span> <span className="pl-nav-long">ayush&apos;s </span>portfolio
-      </Link>
+      <BackTrail className="pl-trail" backClass="pl-nav-back" homeClass="pl-nav-back" longClass="pl-nav-long" />
       <Link href="/lab/plainly" className="pl-nav-mark" aria-label="plainly shop">
         plainly
       </Link>

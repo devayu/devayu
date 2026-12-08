@@ -88,6 +88,18 @@ html.flow-route {
 .flow-home:hover span[aria-hidden] {
   translate: -3px 0;
 }
+/* the way out: back to where you came from, and home */
+.flow-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+}
+.flow-trail > a + a::before {
+  content: "·";
+  margin-right: 0.55rem;
+  opacity: 0.55;
+}
 .flow-name {
   font-weight: 600;
 }
@@ -661,4 +673,16 @@ html.flow-route {
     transition-duration: 0ms !important;
     transition-delay: 0ms !important;
   }
+}
+/* narrow phones: the name steps out of the bar (its button does what "The question" does) */
+@media (max-width: 440px) {
+  .flow-name {
+    display: none;
+  }
+}
+.flow-trail > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
 }

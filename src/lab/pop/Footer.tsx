@@ -49,7 +49,7 @@ export default function Footer({ here = "shop" }: { here?: "shop" | "how" }) {
                 <a href={`${shop}#faq`}>Questions</a>
               </li>
               <li>
-                <Link href="/">Ayush&apos;s portfolio</Link>
+                <Link href="/">my portfolio</Link>
               </li>
             </ul>
           </div>
@@ -58,12 +58,12 @@ export default function Footer({ here = "shop" }: { here?: "shop" | "how" }) {
       <div className="pp-foot-fine">
         <p>
           <strong>Fizzerama! is not a real drink.</strong> It&apos;s a design exploration: a Pop Art website for a made-up soda
-          brand, designed and built by Ayush Maurya. The flavours, packs, prices, reviews, papers and shops are all invented,
+          brand, which I designed and built. The flavours, packs, prices, reviews, papers and shops are all invented,
           and nothing here is for sale.
         </p>
         <p>*Free shipping on orders over $30, in a country that doesn&apos;t exist either.</p>
         <p>
-          © 2026 Fizzerama! Soda Co., a made-up company. <Link href="/">Back to Ayush&apos;s portfolio</Link> (or press Esc).
+          © 2026 Fizzerama! Soda Co., a made-up company. <Link href="/">Back to my portfolio</Link> (or press Esc).
         </p>
       </div>
     </footer>

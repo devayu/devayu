@@ -229,5 +229,5 @@ export const FAQ = [
   { q: "What's it sweetened with?", a: "Cane sugar. No corn syrup and no sweeteners. Each can lists its calories and sugar on the back." },
   { q: "Where do the colours come from?", a: "From fruit and veg: black carrot in Cherry Wham, grape skin in Grape Bonanza and paprika in Orange Kaboom. The rest are the colour of their juice." },
   { q: "Can I change or skip a subscription?", a: "Any time. Swap flavours, skip a delivery or cancel, with no fees." },
-  { q: "Is Fizzerama! a real drink?", a: "No. It's a design exploration by Ayush Maurya: a made-up soda with a made-up shop. Nothing here is for sale and nothing is ever charged." },
+  { q: "Is Fizzerama! a real drink?", a: "No. It's one of my design explorations: a made-up soda with a made-up shop. Nothing here is for sale and nothing is ever charged." },
 ];

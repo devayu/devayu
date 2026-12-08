@@ -1644,3 +1644,25 @@ a.tc-btn {
     transition: none !important;
   }
 }
+
+/* the way out, in the header: back to where you came from, and my portfolio */
+.tc-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.tc-plane-how {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .tc-book-long {
+    display: none;
+  }
+}
+.tc-trail > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}

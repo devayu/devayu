@@ -3,9 +3,10 @@
 import { audio } from "@/lab/audio/manager";
 import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
+import BackTrail from "../BackTrail";
 import { useCart } from "./cart";
 
-// The shop's header, printed as price tags: the way back to the portfolio first (RoomGate floods
+// The shop's header, printed as price tags: the way back (to where you came from, or home) first (RoomGate floods
 // it with the site's water), then the brand, the shop's sections, the jingle and the cart, as on
 // any drinks brand's site.
 
@@ -23,14 +24,7 @@ export default function Nav({ here = "shop" }: { here?: "shop" | "how" }) {
   return (
     <header className="pp-nav">
       <nav aria-label="Fizzerama!" className="pp-nav-strip">
-        <Link href="/" className="pp-tag pp-tag-home" style={{ ["--t" as string]: "#FFD400" }}>
-          <span className="pp-tag-ch" aria-hidden>
-            ←
-          </span>
-          <span className="pp-tag-name">
-            <span className="pp-tag-long">Ayush&apos;s </span>portfolio
-          </span>
-        </Link>
+        <BackTrail className="pp-trail" backClass="pp-tag pp-tag-home pp-trail-back" homeClass="pp-tag pp-tag-home pp-trail-home" longClass="pp-tag-long" />
         <Link href="/lab/fizzerama" className="pp-nav-logo" aria-label="Fizzerama! shop">
           Fizzerama!
         </Link>

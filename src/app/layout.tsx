@@ -1,4 +1,6 @@
 import RoomGate from "@/components/lab/RoomGate";
+import Trail from "@/components/lab/Trail";
+import ScrollKeeper from "@/components/site/ScrollKeeper";
 import { StructuredData } from "@/components/StructuredData";
 import { allFonts } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/seo";
@@ -31,6 +33,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         {/* entering or leaving a lab room: the site turns into the room, and back */}
         <RoomGate />
+        {/* where the visitor has been, so a room's "back" goes where they came from */}
+        <Trail />
+        {/* back and forward land where you were */}
+        <ScrollKeeper />
       </body>
     </html>
   );

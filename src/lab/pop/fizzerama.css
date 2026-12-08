@@ -2147,3 +2147,17 @@ html[data-world="pop"] ::-webkit-scrollbar-thumb {
 .pp-room .pp-receipt-val {
   text-align: right;
 }
+
+/* the way out, in the header: back to where you came from, and my portfolio */
+.pp-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.pp-trail .pp-trail-back {
+  --t: #ffd400;
+}
+.pp-trail .pp-trail-home {
+  --t: #f4eedc;
+}

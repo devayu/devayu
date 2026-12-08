@@ -1358,6 +1358,17 @@ main[data-surfacing] {
     display: none;
   }
 }
+/* small laptops: the text column is narrow, so the description sets smaller and the name lifts
+   further, keeping two lines inside the row */
+@media (max-width: 1279px) {
+  .work-desc {
+    font-size: var(--text-small);
+    line-height: 1.35;
+  }
+  .work-row[data-lit] .work-text {
+    translate: 0 -2.1rem;
+  }
+}
 @media (max-width: 1000px) {
   .work-table {
     --thumb-col: clamp(10rem, 32vw, 18rem);

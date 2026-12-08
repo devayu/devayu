@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import BackTrail from "../BackTrail";
 import { WordsSwitch, useWords } from "./words";
 
-// The header, as on any new building's sales site: the way back to the portfolio, the name, the
+// The header, as on any new building's sales site: the way back (to where you came from, or home), the name, the
 // homes, the building, living there and visiting, then the words switch (small words or building
 // words) and the one button such sites pin: ask about a home.
 
@@ -17,10 +18,7 @@ export default function Nav({ here = "set" }: { here?: "set" | "how" }) {
   ];
   return (
     <header className="st-nav">
-      <Link href="/" className="st-nav-back">
-        <span aria-hidden>←</span> <span className="st-nav-back-t">ayush&apos;s </span>
-        <span>portfolio</span>
-      </Link>
+      <BackTrail className="st-trail" backClass="st-nav-back" homeClass="st-nav-back" longClass="st-nav-back-t" />
       <Link href="/lab/slow-turn" className="st-nav-mark">
         the Slow Turn
       </Link>

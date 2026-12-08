@@ -98,8 +98,8 @@ export const FAQ: { q: Two; a: Two }[] = [
   {
     q: { s: "is the Slow Turn real?", b: "is the Slow Turn real?" },
     a: {
-      s: "No. It's a design exploration by Ayush Maurya: a made-up building with made-up homes. Nothing here is for sale.",
-      b: "No. It's a design exploration by Ayush Maurya: a made-up building with made-up homes. Nothing here is for sale.",
+      s: "No. It's one of my design explorations: a made-up building with made-up homes. Nothing here is for sale.",
+      b: "No. It's one of my design explorations: a made-up building with made-up homes. Nothing here is for sale.",
     },
   },
 ];

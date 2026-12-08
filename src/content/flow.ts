@@ -14,7 +14,7 @@ export const flow = {
 export const flowLabels: FlowLabels = {
   surface: "The question",
   work: "What water does",
-  home: { href: "/", label: "ayush's portfolio" },
+  home: { href: "/", label: "my portfolio" },
   exit: { href: "/", label: "What it became →" },
   pour: "Open the steps",
   back: "All steps",

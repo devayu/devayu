@@ -49,7 +49,7 @@ export default function Footer({ here = "shop" }: { here?: "shop" | "how" }) {
                 <a href={`${shop}#reviews`}>reviews</a>
               </li>
               <li>
-                <Link href="/">ayush&apos;s portfolio</Link>
+                <Link href="/">my portfolio</Link>
               </li>
             </ul>
           </div>
@@ -58,11 +58,11 @@ export default function Footer({ here = "shop" }: { here?: "shop" | "how" }) {
       <div className="pl-foot-fine">
         <p>
           <strong>plainly is not a real company.</strong> It&apos;s a design exploration: a website for a made-up maker of
-          everyday things, in the language of the Bauhaus, designed and built by Ayush Maurya. The products, prices, reviews,
+          everyday things, in the language of the Bauhaus, which I designed and built. The products, prices, reviews,
           papers and showrooms are all invented, and nothing here is for sale.
         </p>
         <p>
-          © 2026 plainly werkstätten, a made-up company. <Link href="/">back to Ayush&apos;s portfolio</Link> (or press Esc).
+          © 2026 plainly werkstätten, a made-up company. <Link href="/">back to my portfolio</Link> (or press Esc).
         </p>
       </div>
     </footer>

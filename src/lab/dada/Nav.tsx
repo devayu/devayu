@@ -3,8 +3,9 @@
 import { audio } from "@/lab/audio/manager";
 import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
+import BackTrail from "../BackTrail";
 
-// The header, as on any venue's site: the way back to the portfolio, the name, the programme,
+// The header, as on any venue's site: the way back (to where you came from, or home), the name, the programme,
 // tickets, your visit and the club, then the sound (a luggage tag: "sound poem: on / off") and a
 // red tickets button. The links are tram tickets, each a little off straight.
 
@@ -19,9 +20,7 @@ export default function Nav({ here = "night" }: { here?: "night" | "how" }) {
   const { enabled } = useAudio();
   return (
     <header className="hn-nav">
-      <Link href="/" className="hn-ticket hn-ticket-home">
-        <span aria-hidden>←</span> <span className="hn-nav-long">ayush&apos;s </span>portfolio
-      </Link>
+      <BackTrail className="hn-trail" backClass="hn-ticket hn-ticket-home" homeClass="hn-ticket hn-ticket-home" longClass="hn-nav-long" />
       <Link href="/lab/hat-night" className="hn-nav-mark" aria-label="Hat Night">
         Hat Night
       </Link>

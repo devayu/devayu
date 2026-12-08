@@ -667,6 +667,11 @@ html[data-world="blueprint"] ::selection {
   margin: 0 0 0.6rem;
 }
 
+@media (max-width: 1340px) {
+  .st-nav-many a:not(.st-nav-how) {
+    display: none;
+  }
+}
 @media (max-width: 1100px) {
   .st-nav-many {
     display: none;
@@ -1542,4 +1547,35 @@ a.st-btn {
   .sth-rev-body {
     padding-left: 0.75rem;
   }
+}
+
+/* the way out, in the header: back to where you came from, and my portfolio */
+.st-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.st-nav-how {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .st-nav-cta {
+    display: none;
+  }
+}
+/* plain-text links: a dot keeps "back" and "my portfolio" apart */
+.st-trail {
+  gap: 0.55rem;
+}
+.st-trail > a + a::before {
+  content: "·";
+  margin-right: 0.55rem;
+  opacity: 0.55;
+}
+.st-trail > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
 }

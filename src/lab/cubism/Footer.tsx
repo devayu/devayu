@@ -42,7 +42,7 @@ export default function Footer({ here = "cafe" }: { here?: "cafe" | "how" }) {
                 <Link href="/lab/side-by-side/how">how it&apos;s made</Link>
               </li>
               <li>
-                <Link href="/">ayush&apos;s portfolio</Link>
+                <Link href="/">my portfolio</Link>
               </li>
             </ul>
           </div>
@@ -51,11 +51,11 @@ export default function Footer({ here = "cafe" }: { here?: "cafe" | "how" }) {
       <div className="tc-foot-fine">
         <p>
           <strong>Side by Side is not a real café.</strong> It&apos;s a design exploration: a Cubist website for a made-up Paris café
-          and dance hall, designed and built by Ayush Maurya. The menu, the musicians, the history and the prices are invented, and
+          and dance hall, which I designed and built. The menu, the musicians, the history and the prices are invented, and
           nothing here can be booked.
         </p>
         <p>
-          <Link href="/">Back to Ayush&apos;s portfolio</Link> (or press Esc).
+          <Link href="/">Back to my portfolio</Link> (or press Esc).
         </p>
       </div>
     </footer>

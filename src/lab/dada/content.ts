@@ -91,7 +91,7 @@ export const FAQ = [
   { q: "is it loud?", a: "Sometimes very. Earplugs are free at the bar. The silent choir is the quietest loud thing you'll hear." },
   { q: "can I bring a poem?", a: "On open nights, yes: put it in the hat at the door. If it comes out, it gets read." },
   { q: "is there food?", a: "Crisps, pretzels and soup from the kettle, when the kettle isn't performing." },
-  { q: "is Hat Night real?", a: "No. It's a design exploration by Ayush Maurya: a made-up cabaret with a made-up venue. Nothing here is for sale and nothing is ever charged." },
+  { q: "is Hat Night real?", a: "No. It's one of my design explorations: a made-up cabaret with a made-up venue. Nothing here is for sale and nothing is ever charged." },
 ];
 export const time = (i: number) => {
   const total = NIGHT.first.h * 60 + NIGHT.first.m + i * NIGHT.slot;
