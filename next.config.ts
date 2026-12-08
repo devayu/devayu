@@ -24,11 +24,15 @@ const nextConfig: NextConfig = {
     ? {}
     : {
         async redirects() {
-          return ["noir", "frontier", "night-city", "yotei", "bauhaus", "pop", "dada", "cubism"].map((slug) => ({
-            source: `/${slug}`,
-            destination: "/",
-            permanent: false,
-          }));
+          return [
+            ...["noir", "frontier", "night-city", "yotei", "bauhaus", "pop", "dada", "cubism"].map((slug) => ({
+              source: `/${slug}`,
+              destination: "/",
+              permanent: false,
+            })),
+            // Flow moved in with the other lab pieces.
+            { source: "/flow", destination: "/lab/flow", permanent: true },
+          ];
         },
       }),
 };

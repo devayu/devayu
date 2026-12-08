@@ -272,17 +272,17 @@ export const projects: Project[] = [
     title: "Flow",
     kind: "Flowing UI concept",
     description:
-      "The idea this portfolio grew from: content as water, and every component a vessel it's poured into.",
+      "Where this portfolio's design came from: I asked what water actually does, and turned each answer into a rule for the interface.",
     record: [
-      "A prototype where one body of water is poured between vessels: a sea under the claim, channels for the work, a pool for a project.",
-      "Every vessel is a spring, so the water lags, overshoots and settles; moving vessels melt together and pull necks between them.",
-      "Its pour became this site's page change: the link you click swells into water and pours into the next page's own water.",
+      "Water takes the shape of what holds it, so content is poured from one container into the next instead of swapping screens.",
+      "Water has no straight edges, so the site has tide lines where it would usually have rules.",
+      "A sketch where you can try each idea: the same amount of water shared out on hover, containers that move with weight, words that never bend.",
     ],
     techStack: ["WebGL2", "SDF shaders", "Next.js"],
     year: "2026",
     status: "completed",
     context: "exploration",
-    href: "/flow",
+    href: "/lab/flow",
     images: {
       desktop: "/work/flow-1440.webp",
       mobile: "/work/flow-390.webp",

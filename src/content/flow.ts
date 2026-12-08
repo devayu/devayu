@@ -1,87 +1,163 @@
-// /flow: the flowing-UI prototype, explaining itself. The surface states the idea; each channel
-// is one step of the thinking, and opening a channel pours the rest of the water into it, which
-// is the demonstration of what the step says. Voice: first person, Ayush to the visitor.
+// /lab/flow: the flowing-UI sketch, explaining itself. The surface asks the question the idea
+// started from; each channel is one thing water does, and opening it is the demonstration: every
+// pool says what water does, what that became on screen, and how to try it right here.
+// Voice: first person, Ayush to the visitor. Plain words; no jargon without the thing it means.
 import type { FlowLabels, FlowProject } from "@/components/flow/FlowStage";
 
 export const flow = {
   name: "Flow",
-  claim: "Content is water. Components are containers.",
+  claim: "What if a website moved like water?",
   intro:
-    "The idea this portfolio grew from: one body of water, poured from one container into the next. This is the prototype. Open the steps below and watch the water do what each one says.",
+    "I wanted my site to feel liquid, so I started with a plain question: what does water actually do? It takes the shape of whatever holds it. Each step below is one thing I took from water, and you can try every one right here.",
 };
 
 export const flowLabels: FlowLabels = {
-  surface: "The idea",
-  work: "How it works",
+  surface: "The question",
+  work: "What water does",
+  home: { href: "/", label: "ayush's portfolio" },
   exit: { href: "/", label: "What it became →" },
-  pour: "See how it works",
+  pour: "Open the steps",
   back: "All steps",
-  made: "Made with",
+  try: "Try it",
   list: "Steps",
 };
 
 export const flowSteps: FlowProject[] = [
   {
-    id: "one-body",
-    title: "One body of water",
+    id: "shape",
+    form: "vessels",
+    title: "It takes the shape of what holds it",
     meta: "The idea",
-    description: "There is only ever one body of water. Components don't appear and disappear; the water moves between them.",
-    record: [
-      "On the surface it lies as a sea under the headline.",
-      "Open the steps and it splits into a container per step.",
-      "Open one and the others drain into it, as they just did.",
+    description: "Content is the water. Components are only the containers it's poured into.",
+    parts: [
+      {
+        label: "In water",
+        text: "Pour water from a glass into a bowl. Nothing new appears and nothing disappears: it's the same water in a new shape.",
+      },
+      {
+        label: "On screen",
+        text: "Most sites swap one screen for the next. Here, changing view pours the same content into a new container. On the first screen it lay as one sea. The steps split it into channels. Opening this one drained the others into it.",
+      },
     ],
-    made: "One WebGL pass drawing every container",
+    try: "Press Escape twice to go back to the sea, then come back to this step. Watch where the water goes each time.",
+    tryTouch: "Tap All steps, then The question, then come back to this step. Watch where the water goes each time.",
   },
   {
-    id: "attention",
-    title: "Attention is conserved",
+    id: "edges",
+    form: "shore",
+    title: "It has no straight edges",
+    meta: "The tide line",
+    description: "Where water stops there's a tide line, never a ruled line.",
+    parts: [
+      {
+        label: "In water",
+        text: "The edge of the sea is never straight and never quite still. It curves and shifts, even on a calm day.",
+      },
+      {
+        label: "On screen",
+        text: "So the water never gets a hard, straight edge. Its edges tremble a little all the time, and more while they move. This is where the tides on my portfolio came from: a tide line where a site would usually draw a straight rule.",
+      },
+    ],
+    try: "Look at the edge of this pool. With a mouse, bring your pointer close to it: the water leans toward you.",
+    tryTouch: "Watch the edge of the sea down here for a few seconds. It never stops moving, even when you do.",
+  },
+  {
+    id: "light",
+    form: "deep",
+    title: "Light moves through it",
+    meta: "The sheen",
+    description: "The water is never one flat colour: light drifts through it.",
+    parts: [
+      {
+        label: "In water",
+        text: "When sunlight hits a pool, it throws a moving net of bright lines across the floor, and every ripple catches a glint. Deep water looks darker, and the edge goes white with foam.",
+      },
+      {
+        label: "On screen",
+        text: "So the water isn't a flat blue shape. A slow net of light drifts through it, it darkens toward the middle, and it pales just under its edge. On my portfolio the ripples catch the light too, and screenshots rising through the water pick up the same sheen.",
+      },
+    ],
+    try: "Look into the middle of this pool and wait a few seconds. The light keeps drifting, even when nothing else moves.",
+  },
+  {
+    id: "amount",
+    form: "swell",
+    title: "There's always the same amount",
     meta: "Hover",
-    description: "Point at a container and it swells by taking water from its neighbours. The total never changes.",
-    record: ["Go back and hover the steps: one grows, the rest give way.", "Nothing new arrives on the page. Focus just moves."],
-    made: "Heights shared out from a fixed total",
+    description: "When one container grows, its neighbours give up the space.",
+    parts: [
+      {
+        label: "In water",
+        text: "Press down on one side of a full bath and the water rises somewhere else. None is added and none is lost.",
+      },
+      {
+        label: "On screen",
+        text: "Point at a step and its channel swells, while the others shrink to make room. The page never gets longer and nothing new arrives. Only your attention moves.",
+      },
+    ],
+    try: "Go back to the steps and run your pointer down them, or move through them with the Tab key.",
+    tryTouch: "This one needs a pointer: a phone can't hover, so here the steps stay even. Open this page on a computer and run the pointer down the steps.",
   },
   {
-    id: "springs",
-    title: "Springs, not tweens",
+    id: "weight",
+    form: "cascade",
+    title: "It moves with weight",
     meta: "Motion",
-    description: "Every container's position, size and corners are springs, so the water lags, overshoots and settles.",
-    record: [
-      "While containers move, neighbours melt together and pull necks of water between them.",
-      "The faster they move, the more they melt.",
+    description: "Things arrive a little late, go a little too far, then settle.",
+    parts: [
+      {
+        label: "In water",
+        text: "Carry a full glass and stop suddenly: the water keeps going, sloshes back and settles. And when two drops get close, they pull together into one.",
+      },
+      {
+        label: "On screen",
+        text: "Each container moves like a weight on a spring, not along a fixed animation, so it lags, overshoots and settles. While containers move, neighbours melt into each other and stretch a neck of water between them. The faster they go, the more they melt. At rest they separate again.",
+      },
     ],
-    made: "Signed distance fields, a smooth union",
+    try: "Go back and open a few steps quickly, one after another. Watch the gaps between the channels.",
   },
   {
-    id: "words",
-    title: "Words never melt",
+    id: "reading",
+    form: "column",
+    title: "You can't read through it",
     meta: "Reading",
-    description: "The text sits in the page above the water and only moves. The water never draws a word.",
-    record: ["Underneath it's plain links, headings and lists.", "The keyboard, Back and Escape all work."],
-    made: "HTML above a canvas",
+    description: "The words float above the water and never bend.",
+    parts: [
+      {
+        label: "In water",
+        text: "Words seen through moving water warp and blur until you can't read them.",
+      },
+      {
+        label: "On screen",
+        text: "So the text never goes into the water. It sits above it as ordinary text and only slides along with its container. Underneath, it's plain links, headings and lists, so the keyboard, Back and Escape work as on any page.",
+      },
+    ],
+    try: "Press Escape and watch this text as it goes: it moves with the water but never bends.",
+    tryTouch: "Tap All steps and watch this text as it goes: it moves with the water but never bends.",
   },
   {
-    id: "stage-to-site",
-    title: "From a stage to a site",
-    meta: "The turn",
-    description: "A whole portfolio can't be one shape-shifting stage: people need real pages and something still to read.",
-    record: [
-      "So I kept the water and gave it jobs: a still sea under the home page, a tide line under every title.",
-      "Project screenshots surface through it.",
+    id: "became",
+    form: "pieces",
+    title: "What it became",
+    meta: "The result",
+    description: "A whole site can't be one shape-shifting stage, so I gave the water smaller jobs.",
+    parts: [
+      {
+        label: "This sketch",
+        text: "This page was the first design: the whole interface is water, poured from one shape into the next. It's good to play with, but a portfolio needs real pages and words that stay still.",
+      },
+      {
+        label: "My portfolio",
+        list: [
+          "A calm sea under the headline on the home page.",
+          "Tide lines instead of straight rules, under page titles and between sections.",
+          "Project screenshots that surface through the water.",
+          "Links that ripple when you point at them.",
+          "Page changes that pour: the link you click fills with water and pours into the next page's own water.",
+        ],
+      },
     ],
-    made: "A small fluid simulation, by hand",
-    links: [{ href: "/", label: "See the portfolio" }],
-  },
-  {
-    id: "the-pour",
-    title: "The pour became the page change",
-    meta: "What it became",
-    description: "On the portfolio, the link you click is the container: it floods the page, then pours into the next page's own water.",
-    record: [
-      "The pour lands exactly on the next page's tide line and hands over in a single frame.",
-      "Try it: open the portfolio and click any link.",
-    ],
-    made: "The same liquid renderer as this page",
+    try: "Open the portfolio and click any link.",
     links: [{ href: "/", label: "Open the portfolio" }],
   },
 ];
