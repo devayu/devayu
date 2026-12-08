@@ -1,3 +1,4 @@
+import AiBand from "@/components/home/AiBand";
 import Hero from "@/components/home/Hero";
 import ContactCard from "@/components/site/ContactCard";
 import CategoryPools from "@/components/site/CategoryPools";
@@ -22,6 +23,8 @@ export default function Home() {
         </div>
         <CategoryPools />
       </section>
+
+      <AiBand />
 
       <ContactCard />
     </main>

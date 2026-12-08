@@ -4,7 +4,7 @@
 // .bunshin/harvest/facts.md.
 
 export const aboutPage = {
-  n: "02",
+  n: "03",
   title: "About",
   intro:
     "I'm a senior full stack engineer with 5+ years of work behind me. I like owning a piece of work the whole way, from figuring out the problem to seeing how it holds up once it's live. I care how things look and feel too, which is why I end up building design systems and designing the sites I make for clients. Right now I'm at Pilot, working remotely on a travel booking product. Before that I spent four years in healthcare software, starting at MphRx and staying on when agilon Health acquired it. I live and work in India.",

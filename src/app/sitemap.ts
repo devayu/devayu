@@ -5,7 +5,7 @@ import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/work", ...categories.map((c) => `/work/${c.slug}`), ...projects.map(projectHref), "/about", "/contact", "/%E2%88%85", "/lab/fizzerama"];
+  const routes = ["", "/work", ...categories.map((c) => `/work/${c.slug}`), ...projects.map(projectHref), "/ai", "/about", "/contact", "/%E2%88%85", "/lab/fizzerama"];
   return routes.map((route) => ({
     url: `${meta.url}${route}`,
     changeFrequency: route === "" ? "monthly" : "yearly",
