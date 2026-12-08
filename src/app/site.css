@@ -545,37 +545,34 @@ body {
    down into a band of real sea. Ink lines are --color-ink at low strength, water is sounding
    blue, and the sea is a water-engine surface (CSS gradient until it takes over). */
 .site-foot {
-  margin-top: clamp(3rem, 8vh, 6rem);
+  margin-top: clamp(4.5rem, 12vh, 9rem);
 }
-.foot-top {
+/* who made this on the left; the mountain fills the right, its peak level with the name's top */
+.foot-land {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: 2rem clamp(1.5rem, 4vw, 4rem);
-  padding: 0 var(--spacing-gutter);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(1rem, 3vw, 2.5rem) 0 0 var(--spacing-gutter);
+}
+.foot-who {
+  pointer-events: auto;
+  padding-bottom: 2rem;
 }
 .foot-name {
   margin: 0;
   font-size: var(--text-title);
   font-weight: 600;
-  line-height: 1;
+  /* tight leading: the capitals start at the box's top, where the peak is */
+  line-height: 0.82;
   letter-spacing: -0.03em;
 }
 .foot-colophon {
-  margin: 1rem 0 0;
-  max-width: 38ch;
+  margin: 1.5rem 0 0;
+  max-width: 32ch;
   font-size: var(--text-small);
   color: var(--color-muted);
 }
-.foot-col .label {
-  margin: 0 0 0.75rem;
-}
-.foot-col ol,
-.foot-col ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.foot-col a,
 .foot-top-link {
   display: inline-flex;
   gap: 0.4em;
@@ -587,8 +584,6 @@ body {
   background: linear-gradient(currentColor, currentColor) no-repeat left calc(100% - 6px) / 0 1px;
   transition: background-size var(--duration-mid) var(--ease-swell);
 }
-.foot-col a:hover,
-.foot-col a:focus-visible,
 .foot-top-link:hover,
 .foot-top-link:focus-visible {
   background-size: 100% 1px;
@@ -596,20 +591,15 @@ body {
 
 /* the scene: the drawing above, the sea below it; the drawing's bottom edge is the shore */
 .foot-scene {
-  --sea-h: clamp(4.5rem, 7vw, 6.5rem);
+  --sea-h: clamp(6rem, 9vw, 8.5rem);
   position: relative;
-  height: calc(clamp(13rem, 24vw, 23rem) + var(--sea-h));
-  margin-top: clamp(0.5rem, 1.5vw, 1.5rem);
   pointer-events: none;
 }
 .foot-art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: calc(var(--sea-h) - 2px);
+  display: block;
   width: 100%;
-  height: calc(100% - var(--sea-h) + 2px);
+  height: auto;
+  margin-bottom: -2px;
   overflow: visible;
   fill: none;
   stroke-linecap: round;
@@ -646,8 +636,29 @@ body {
   stroke: var(--color-water);
 }
 .foot-bed {
-  stroke-width: 2.4;
-  stroke-opacity: 0.3;
+  stroke-width: 2.2;
+  stroke-opacity: 0.55;
+}
+.foot-trib {
+  stroke-width: 1.7;
+}
+.foot-gap {
+  stroke: var(--color-ground);
+  stroke-width: 7;
+}
+/* the river from the pool to the sea: a pale band of water between two banks */
+.foot-river {
+  fill: var(--color-sea);
+  stroke: none;
+}
+.foot-bank {
+  stroke-width: 1.2;
+  stroke-opacity: 0.7;
+}
+.foot-pool {
+  stroke-width: 1.2;
+  stroke-opacity: 0.75;
+  fill: var(--color-sea);
 }
 /* the current: dashes running downhill along each line of water */
 .flow {
@@ -690,11 +701,13 @@ body {
   opacity: 0;
   transition: opacity 160ms linear;
 }
-/* the current appears once the water reaches the sea */
+/* the river fills, and the current appears, once the water reaches the sea */
+.foot-scene[data-scrub] .foot-river,
 .foot-scene[data-scrub] .foot-current {
   opacity: 0;
   transition: opacity 500ms var(--ease-swell);
 }
+.foot-scene[data-scrub][data-flowing] .foot-river,
 .foot-scene[data-scrub][data-flowing] .foot-current {
   opacity: 1;
   transition-duration: 1400ms;
@@ -749,10 +762,7 @@ body {
 }
 .foot-sea {
   pointer-events: auto;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   height: var(--sea-h);
   display: flex;
   align-items: flex-end;
@@ -775,26 +785,33 @@ body {
 .foot-shore .foot-top-link {
   margin-left: auto;
 }
-@media (max-width: 760px) {
-  .foot-top {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* beside the name, the far range fades in from the left instead of starting mid-air */
+@media (min-width: 901px) {
+  .foot-art {
+    mask-image: linear-gradient(to right, transparent, #000 6%);
+  }
+}
+@media (max-width: 900px) {
+  /* tablets and phones: my name above, the mountain across the full width below it */
+  .foot-land {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    gap: 1.5rem;
   }
   .foot-who {
-    grid-column: 1 / -1;
+    padding: 0 var(--spacing-gutter);
   }
+}
+@media (max-width: 760px) {
   .foot-scene {
     /* the shore's lines wrap on a phone: the sea needs the room to hold them under its tide line */
     --sea-h: 8.5rem;
-    height: calc(15rem + var(--sea-h));
   }
   .foot-shore {
     gap: 0.35rem 1.25rem;
   }
 }
 @media (max-width: 420px) {
-  .foot-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .foot-shore .foot-top-link {
     margin-left: 0;
   }
