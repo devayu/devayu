@@ -32,6 +32,33 @@
         ],
         "createdAt": "2026-12-08T11:33:08.334Z",
         "reason": "Bauhaus room: thick red bars are the movement's signature (Bayer's Kandinsky poster); 'thick black and red bars' is in the thesis the user approved on the teilbar proposal"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/lab/pop/shop.css"
+        ],
+        "createdAt": "2026-12-08T13:19:48.319Z",
+        "reason": "Claude: L746 is the cart drawer's full-height black edge rule (the room's 'key' ink), not an accent on a card"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/lab/pop/how.css"
+        ],
+        "createdAt": "2026-12-08T13:19:48.336Z",
+        "reason": "Claude: L59 is a comic speech-balloon tail drawn with two borders and clipped to a triangle, same as .pp-balloon::after"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/lab/pop/how.css"
+        ],
+        "createdAt": "2026-12-08T13:19:48.352Z",
+        "reason": "Claude: L60 is the speech-balloon tail triangle; the rounded element is the balloon, the borders outline its tail"
       }
     ]
   }

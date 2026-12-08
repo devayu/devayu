@@ -123,6 +123,8 @@ export interface Carton {
   /** ground and band inks */
   inks: [string, string];
   blurb: string;
+  /** the sticker on the pack's card in the shop */
+  badge?: string;
   /** six cans, in the order they sit in the box */
   cans: FlavourId[];
 }
@@ -134,6 +136,7 @@ export const cartons: Carton[] = [
     strap: "Every flavour in one box!",
     inks: [INK.yellow, INK.red],
     blurb: "One of everything, for people who can't choose. Nobody can choose.",
+    badge: "Best seller",
     cans: ["cherry", "lemon", "grape", "orange", "lime", "cream"],
   },
   {
@@ -142,6 +145,7 @@ export const cartons: Carton[] = [
     strap: "Lemon! Orange! Lime!",
     inks: [INK.cyan, INK.orange],
     blurb: "Two of each of the sharp ones. Opens like a siren.",
+    badge: "New",
     cans: ["lemon", "orange", "lime", "lemon", "orange", "lime"],
   },
   {
@@ -158,6 +162,7 @@ export const cartons: Carton[] = [
     strap: "Sweet shop classics",
     inks: [INK.lime, INK.blue],
     blurb: "Four cream sodas and two cherries: a float without the ice cream.",
+    badge: "Limited run",
     cans: ["cream", "cherry", "cream", "cream", "cherry", "cream"],
   },
 ];
@@ -182,3 +187,47 @@ export function packFacts(cans: FlavourId[]) {
 }
 
 export const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/* ——— The rest of a real soda site. All of it as made up as the soda. ——— */
+
+export const ANNOUNCEMENTS = [
+  "Free shipping on orders over $30*",
+  "New! Citrus Riot: lemon, orange and lime in one loud box",
+  "Join the Fizz Club: 10% off your first six",
+];
+
+/** the drink, in the numbers a can's label leads with, worked out from the flavours above */
+export function canFacts() {
+  const kcal = flavours.map((f) => f.kcal);
+  return { kcalLow: Math.min(...kcal), kcalHigh: Math.max(...kcal) };
+}
+
+export const STOCKISTS = ["Dot's Corner Store", "Big Dan's Market", "Starlite Drive-In", "Mo's Deli", "Rocket Grocery"];
+
+export const RATING = { score: "4.8", count: "2,316" };
+
+export const REVIEWS = [
+  { name: "Dana R.", flavour: "cherry" as FlavourId, stars: 5, text: "Tastes like the cherry sweets I'm not allowed any more. Bought two Variety Sixes and hid one." },
+  { name: "Marcus T.", flavour: "lime" as FlavourId, stars: 5, text: "The pinch of salt in Lime Swizzle is the whole thing. Cold from the fridge, it's perfect." },
+  { name: "Priya K.", flavour: "cream" as FlavourId, stars: 4, text: "Sweeter than I'd usually go, but Cream Soda Dream over ice cream is dessert sorted." },
+];
+
+export const PRESS = [
+  { paper: "The Daily Fizz", quote: "The loudest can in the cooler, and the best." },
+  { paper: "Snack Times Weekly", quote: "Six flavours, zero dull ones." },
+  { paper: "Corner Shop Gazette", quote: "Flying off our shelves." },
+];
+
+export const STORES = [
+  { name: "Dot's Corner Store", street: "14 Maple Avenue", miles: "0.4", has: "All six flavours" },
+  { name: "Starlite Drive-In", street: "Route 9, by the big screen", miles: "1.8", has: "Variety Six, Berry Bonanza" },
+  { name: "Rocket Grocery", street: "220 Orbit Road", miles: "3.1", has: "All six flavours, cold" },
+];
+
+export const FAQ = [
+  { q: "Is there caffeine in Fizzerama!?", a: "No. Every flavour is caffeine-free, so a late-night Cherry Wham won't keep you up." },
+  { q: "What's it sweetened with?", a: "Cane sugar. No corn syrup and no sweeteners. Each can lists its calories and sugar on the back." },
+  { q: "Where do the colours come from?", a: "From fruit and veg: black carrot in Cherry Wham, grape skin in Grape Bonanza and paprika in Orange Kaboom. The rest are the colour of their juice." },
+  { q: "Can I change or skip a subscription?", a: "Any time. Swap flavours, skip a delivery or cancel, with no fees." },
+  { q: "Is Fizzerama! a real drink?", a: "No. It's a design exploration by Ayush Maurya: a made-up soda with a made-up shop. Nothing here is for sale and nothing is ever charged." },
+];

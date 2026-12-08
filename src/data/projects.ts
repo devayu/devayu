@@ -160,9 +160,9 @@ export const projects: Project[] = [
     title: "Fizzerama!",
     kind: "Pop Art exploration",
     description:
-      "A whole website for a soda brand that doesn't exist, printed like a silkscreen, with 3D cartons you turn to read the back.",
+      "Can Pop Art's loud look make a page that's easy to look at? A whole shop for a soda that doesn't exist, printed like a silkscreen.",
     record: [
-      "A full brand site for an invented soda: four six-pack cartons, six flavours, a comic-strip ad campaign and a six-pack builder.",
+      "A full shop for an invented soda, laid out like a real drinks brand's site: variety packs, six flavours, reviews, a cart, a store finder and a mix-your-own six.",
       "3D cartons in CSS: the brand on every face, the cans visible in the lid, the back of the pack worked out from what's in the box.",
       "Every surface printed in flat inks with a black key screen pulled off-register; motion steps like a press, never glides.",
       "Lives inside this portfolio and loads only when you step in; the portfolio's water turns into the print on the way.",

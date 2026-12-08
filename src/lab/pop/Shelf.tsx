@@ -3,6 +3,7 @@
 import { audio } from "@/lab/audio/manager";
 import { useEffect, useRef, useState } from "react";
 import CanArt from "./Can";
+import { sixPrice, useCart } from "./cart";
 import { flavours, money } from "./content";
 
 // The flavours, as a supermarket shelf: two rows of three. Pick a can up (hover, focus or tap) and
@@ -17,6 +18,8 @@ export default function Shelf() {
   const unit = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const can = flavours[sel];
+  const cart = useCart();
+  const six = Array.from({ length: 6 }, () => can.id);
 
   // one pop when the stickers slap on, not one per sticker
   useEffect(() => {
@@ -42,7 +45,7 @@ export default function Shelf() {
         <h2 id="pp-shelf-h" className="pp-print pp-h2" data-pull data-text="Six flavours.">
           <span className="pp-print-ink">Six flavours.</span>
         </h2>
-        <p className="pp-shelf-intro">One recipe, six inks. Pick any can off the shelf and read the back.</p>
+        <p className="pp-shelf-intro">One recipe, six loud inks. Pick a can off the shelf to read the back, then take home a six of it.</p>
       </div>
 
       <div className="pp-shelf-floor">
@@ -97,6 +100,15 @@ export default function Shelf() {
             <p className="pp-backpack-fine">
               {can.kcal} kcal · {can.sugar} g sugar · {money(can.price)} a can
             </p>
+            {cart && (
+              <button
+                type="button"
+                className="pp-add pp-add-wide"
+                onClick={() => cart.add({ key: `six-${can.id}`, name: `Six ${can.name}`, cans: six, each: sixPrice(six) })}
+              >
+                Add a six of {can.name} · {money(sixPrice(six))}
+              </button>
+            )}
           </div>
         </div>
       </div>

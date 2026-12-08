@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import CartonBox from "./CartonBox";
-import { cartons, INK } from "./content";
+import { cartons, INK, RATING } from "./content";
 
 // The billboard: one can, run off forty-eight times as a serial print. Two screens make it, the
 // way a silkscreen does: every flat ink first, then the black key, pulled 120ms later and landing
@@ -111,13 +111,25 @@ export default function Hero() {
       </div>
 
       <div className="pp-hero-card">
+        <p className="pp-hero-eyebrow">The loud little soda</p>
         <h1 id="pp-hero-h" className="pp-hero-logo">
           Fizzerama!
         </h1>
-        <p className="pp-hero-card-line">Six flavours. One loud little can.</p>
-        <a href="#cartons" className="pp-hero-cta">
-          Pick up a carton
-        </a>
+        <p className="pp-hero-card-line">Real fruit soda in six loud flavours.</p>
+        <p className="pp-hero-ctas">
+          <a href="#packs" className="pp-hero-cta">
+            Shop variety packs
+          </a>
+          <a href="#find" className="pp-hero-cta pp-hero-cta-2">
+            Find a store
+          </a>
+        </p>
+        <p className="pp-hero-rating">
+          <span className="pp-stars" aria-hidden>
+            ★★★★★
+          </span>{" "}
+          {RATING.score} from {RATING.count} reviews
+        </p>
       </div>
 
       <div className="pp-hero-carton">

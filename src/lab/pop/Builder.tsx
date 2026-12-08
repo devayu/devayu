@@ -3,13 +3,14 @@
 import { audio } from "@/lab/audio/manager";
 import { useEffect, useRef, useState } from "react";
 import CanArt from "./Can";
+import { useCart } from "./cart";
 import CartonBox from "./CartonBox";
 import { PUT_IN_BUILDER } from "./Cartons";
 import { flavourById, flavours, INK, money, packFacts, type FlavourId } from "./content";
 
-// The checkout: build your own six. Every can you add drops into the carton's lid, the back of the
-// pack rewrites itself, and the receipt itemises it. Printing the carton turns it round to show
-// you the back. Nothing ships: the brand is made up, and the receipt says so.
+// Mix your own six. Every can you add drops into the carton's lid, the back of the pack rewrites
+// itself, and the receipt itemises it. Choose one delivery or every four weeks (10% off, as drinks
+// subscriptions do), then add it to the cart: the carton turns round to show you its back.
 
 const EMPTY: (FlavourId | null)[] = [null, null, null, null, null, null];
 
@@ -93,6 +94,8 @@ function SilverClouds() {
 export default function Builder() {
   const [slots, setSlots] = useState<(FlavourId | null)[]>(EMPTY);
   const [printed, setPrinted] = useState(false);
+  const [sub, setSub] = useState(false);
+  const cart = useCart();
   const btn = useRef<HTMLButtonElement>(null);
   const cans = slots.filter(Boolean) as FlavourId[];
   const free = 6 - cans.length;
@@ -129,6 +132,7 @@ export default function Builder() {
     setPrinted(false);
   };
 
+  const saving = sub ? Math.round(facts.price * 0.1) : 0;
   const print = () => {
     const el = btn.current;
     if (el) {
@@ -136,8 +140,10 @@ export default function Builder() {
       void el.offsetWidth; // restart the slump
       el.classList.add("is-squashed");
     }
-    audio.sfx("pop");
     setPrinted(true);
+    const key = `mix-${[...cans].sort().join("-")}${sub ? "-sub" : ""}`;
+    if (cart) cart.add({ key, name: "Your Six", cans, each: facts.price - saving, plan: sub ? "Every 4 weeks · 10% off" : undefined });
+    else audio.sfx("pop");
   };
 
   const rows = flavours.filter((f) => count(f.id) > 0);
@@ -147,10 +153,10 @@ export default function Builder() {
       <SilverClouds />
 
       <div className="pp-next">
-        <h2 id="pp-build-h" className="pp-print pp-h2" data-pull data-text="Build your six.">
-          <span className="pp-print-ink">Build your six.</span>
+        <h2 id="pp-build-h" className="pp-print pp-h2" data-pull data-text="Mix your own six.">
+          <span className="pp-print-ink">Mix your own six.</span>
         </h2>
-        <p className="pp-build-intro">Drop six cans in the box. Watch the lid fill up, then turn it round: the back of the pack is all yours.</p>
+        <p className="pp-build-intro">Pick any six cans. Watch the lid fill up as you go: the back of the pack is written for whatever you choose.</p>
       </div>
 
       <div className="pp-build">
@@ -199,9 +205,9 @@ export default function Builder() {
           <div className="pp-receipt">
             <p className="pp-receipt-head">
               <span>Fizzerama! soda shop</span>
-              <span>Thank you for shopping</span>
+              <span>Mix your own</span>
             </p>
-            <h3 className="pp-receipt-title">{printed ? "Printed!" : "Your six."}</h3>
+            <h3 className="pp-receipt-title">{printed ? "In your cart!" : "Your six."}</h3>
             {rows.length ? (
               <ul className="pp-receipt-rows">
                 {rows.map((f) => (
@@ -218,24 +224,44 @@ export default function Builder() {
                   <span className="pp-receipt-dots" aria-hidden />
                   <span className="pp-receipt-val">Free!</span>
                 </li>
+                {sub && (
+                  <li>
+                    <span className="pp-receipt-item">Subscribe &amp; save</span>
+                    <span className="pp-receipt-dots" aria-hidden />
+                    <span className="pp-receipt-val">−{money(saving)}</span>
+                  </li>
+                )}
               </ul>
             ) : (
               <p className="pp-receipt-empty">Nothing rung up yet.</p>
             )}
             <p className="pp-receipt-total">
               <span>Total</span>
-              <span>{money(facts.price)}</span>
+              <span>{money(facts.price - saving)}</span>
             </p>
             <p className="pp-receipt-foot">
-              {printed
-                ? "Fizzerama! isn't a real drink, so nothing ships and nothing is charged. Thanks for playing shop."
-                : "Made-up brand, made-up money. Nothing is charged."}
+              Made-up brand, made-up money. Nothing is charged.
             </p>
             <span className="pp-receipt-bars" aria-hidden />
           </div>
         </div>
 
         <div className="pp-buy">
+          <fieldset className="pp-plan">
+            <legend className="sr-only">How often</legend>
+            <label className="pp-plan-opt">
+              <input type="radio" name="pp-plan" checked={!sub} onChange={() => setSub(false)} />
+              <span>
+                <strong>One time</strong> {cans.length ? money(facts.price) : ""}
+              </span>
+            </label>
+            <label className="pp-plan-opt">
+              <input type="radio" name="pp-plan" checked={sub} onChange={() => setSub(true)} />
+              <span>
+                <strong>Every 4 weeks, save 10%</strong> {cans.length ? money(facts.price - Math.round(facts.price * 0.1)) : ""}
+              </span>
+            </label>
+          </fieldset>
           <button
             ref={btn}
             type="button"
@@ -244,9 +270,11 @@ export default function Builder() {
             onClick={print}
             onAnimationEnd={(e) => e.currentTarget.classList.remove("is-squashed")}
           >
-            <span className="pp-squash-ink">{printed ? "Print again" : "Print my carton"}</span>
+            <span className="pp-squash-ink">{printed ? "Add another" : "Add to cart"}</span>
           </button>
-          <p className="pp-buy-note">{free ? `Add ${free} more can${free === 1 ? "" : "s"} first.` : "Press firmly."}</p>
+          <p className="pp-buy-note">
+            {free ? `Add ${free} more can${free === 1 ? "" : "s"} first.` : sub ? "Pause, skip or cancel any time." : "Press firmly."}
+          </p>
           {cans.length > 0 && (
             <button
               type="button"
