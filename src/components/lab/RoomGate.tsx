@@ -23,6 +23,7 @@ const covers: Record<RoomSlug, () => Promise<CoverModule>> = {
   pop: () => import("@/lab/pop/Cover"),
   bauhaus: () => import("@/lab/bauhaus/Cover"),
   dada: () => import("@/lab/dada/Cover"),
+  cubism: () => import("@/lab/cubism/Cover"),
 };
 
 type State =

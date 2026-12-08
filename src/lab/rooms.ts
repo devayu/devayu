@@ -2,7 +2,7 @@
 // a made-up brand, built in the language of one art movement. Entering one, the portfolio turns
 // into it (RoomGate); leaving, it melts back into the site's water.
 
-export type RoomSlug = "pop" | "bauhaus" | "dada";
+export type RoomSlug = "pop" | "bauhaus" | "dada" | "cubism";
 
 export interface Room {
   slug: RoomSlug;
@@ -43,6 +43,15 @@ export const rooms: Room[] = [
     movement: "Dada",
     kind: "A one-night festival",
     note: "A festival of sound poems printed like a Dada soirée poster, its running order drawn from a hat on every visit.",
+    year: "2026",
+  },
+  {
+    slug: "cubism",
+    href: "/lab/tous-cotes",
+    brand: "Tous Côtés",
+    movement: "Cubism",
+    kind: "A café and jazz bar",
+    note: "A café painted the Cubist way: a still life you walk round, every object seen from several sides at once.",
     year: "2026",
   },
 ];

@@ -220,8 +220,105 @@ export class DadaTheme extends Theme {
   }
 }
 
+/* ——— Cubism: Paris café jazz, seen from several sides at once. A walking
+   bass in four, swung ride, rootless chords, and a vibraphone figure five
+   eighths long that lands somewhere new in every bar. ——— */
+
+const CUBISM_CHORDS = [
+  { root: 38, voicing: [53, 57, 60, 64] }, // Dm9
+  { root: 43, voicing: [53, 57, 59, 64] }, // G13
+  { root: 36, voicing: [52, 55, 59, 62] }, // Cmaj9
+  { root: 45, voicing: [55, 58, 61, 65] }, // A7(b9)
+];
+const VIBES = [69, 72, 76, 74, 71];
+
+export class CubismTheme extends Theme {
+  constructor(ctx: AudioContext, dest: AudioNode, reverb: AudioNode) {
+    super(ctx, dest, reverb, 0);
+  }
+
+  protected play(step: number, t: number) {
+    const loop = step % 64;
+    const bar = Math.floor(loop / 16);
+    const s = loop % 16;
+    const chord = CUBISM_CHORDS[bar];
+    const next = CUBISM_CHORDS[(bar + 1) % 4];
+    const swing = s % 4 === 2 ? this.stepDur * 0.66 : 0; // swung eighths
+    // walking bass: root, a chord tone, a passing tone, a step into the next root
+    if (s % 4 === 0) {
+      const walk = [chord.root, chord.root + 7, chord.root + 4, next.root + 1][s / 4];
+      this.bass(midi(walk), t);
+    }
+    // ride: ding, ding-a, ding, ding-a
+    if (s % 4 === 0 || s === 6 || s === 14) this.ride(t + swing, s % 8 === 0 ? 0.05 : 0.035);
+    if (s === 4 || s === 12) this.noiseHit(t, "bandpass", 5000, 0.7, 0.02, 0.07); // hat foot
+    // comping, pushed ahead of the beat
+    if (s === 14 || (s === 6 && chance(step, 1) < 0.5)) chord.voicing.forEach((n) => this.rhodes(midi(n), t + swing));
+    // the five-note figure against the four-beat bar: a second viewpoint
+    if (s % 2 === 0) {
+      const eighth = Math.floor(step / 2);
+      if (eighth % 5 < 3 && chance(eighth, 2) < 0.75) this.vibe(midi(VIBES[eighth % 5]), t + swing);
+    }
+  }
+
+  private bass(freq: number, t: number) {
+    const g = this.env(t, 0.008, 0.2, 0.5);
+    const f = this.ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = 420;
+    this.osc("triangle", freq, t, 0.6, g);
+    this.osc("sine", freq * 2, t, 0.15, g);
+    g.connect(f).connect(this.out);
+  }
+
+  private ride(t: number, level: number) {
+    const src = this.noise();
+    const f = this.ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = 7600;
+    f.Q.value = 1.2;
+    const g = this.env(t, 0.001, level, 0.45);
+    src.connect(f).connect(g).connect(this.out);
+    src.start(t, Math.random());
+    src.stop(t + 0.5);
+  }
+
+  private rhodes(freq: number, t: number) {
+    const g = this.env(t, 0.004, 0.035, 1.3);
+    // a little FM bell on top of a sine body
+    const mod = this.ctx.createOscillator();
+    mod.frequency.value = freq * 14;
+    const depth = this.ctx.createGain();
+    depth.gain.setValueAtTime(freq * 0.9, t);
+    depth.gain.exponentialRampToValueAtTime(1, t + 0.3);
+    mod.connect(depth);
+    const o = this.osc("sine", freq, t, 1.4, g);
+    depth.connect(o.frequency);
+    mod.start(t);
+    mod.stop(t + 0.4);
+    g.connect(this.out);
+    this.send(g, 0.3);
+  }
+
+  private vibe(freq: number, t: number) {
+    const g = this.env(t, 0.002, 0.05, 1.1);
+    const trem = this.ctx.createOscillator();
+    trem.frequency.value = 5.5;
+    const depth = this.ctx.createGain();
+    depth.gain.value = 0.015;
+    trem.connect(depth).connect(g.gain);
+    trem.start(t);
+    trem.stop(t + 1.2);
+    this.osc("sine", freq, t, 1.2, g);
+    this.osc("sine", freq * 4, t, 0.1, g);
+    g.connect(this.out);
+    this.send(g, 0.45);
+  }
+}
+
 export const themes = {
   bauhaus: BauhausTheme,
   pop: PopTheme,
   dada: DadaTheme,
+  cubism: CubismTheme,
 };

@@ -223,6 +223,28 @@ export const projects: Project[] = [
     },
   },
   {
+    id: "tous-cotes",
+    category: "lab",
+    title: "Tous Côtés",
+    kind: "Cubism exploration",
+    description: "A whole website for a café and jazz bar that doesn't exist, painted the Cubist way: a still life you walk round, every object seen from several sides.",
+    record: [
+      "A café site: a still life on the table, a papier-collé menu, this week's music as a folded book, the room from three sides and a booking poster.",
+      "Each object is built of flat planes that change view on their own as you walk round the table; nothing turns in 3D.",
+      "The page starts in ochre and umber and earns its colour as you scroll; café jazz made live in the browser.",
+    ],
+    techStack: ["Next.js", "CSS", "Web Audio"],
+    year: "2026",
+    status: "completed",
+    context: "exploration",
+    href: "/lab/tous-cotes/how",
+    images: {
+      desktop: "/work/tous-cotes-1440.webp",
+      mobile: "/work/tous-cotes-390.webp",
+      alt: "Tous Côtés: a Cubist still life of a cup, a glass, a bottle and a trumpet on a café table, under the name in stencil.",
+    },
+  },
+  {
     id: "flow",
     category: "lab",
     title: "Flow",
