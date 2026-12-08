@@ -1,0 +1,281 @@
+/* Small looping visuals of how Fizzerama! is made, for the making-of page's comic panels. */
+
+
+
+.pop-vis {
+  --paper: #f4eedc;
+  --key: #111;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+
+/* ink, then the key, off-register */
+.pop-vis-ink,
+.pop-vis-key {
+  position: absolute;
+  left: 30%;
+  top: 22%;
+  width: 40%;
+  height: 56%;
+}
+.pop-vis-ink {
+  background: #ff5fa2;
+  animation: pop-vis-pull 3.2s steps(6, end) infinite;
+}
+.pop-vis-key {
+  border: 5px solid var(--key);
+  animation:
+    pop-vis-pull 3.2s 0.45s steps(6, end) infinite,
+    pop-vis-off 3.2s steps(1, end) infinite;
+}
+.pop-vis-bar {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  width: 10px;
+  background: var(--key);
+  animation: pop-vis-squeegee 3.2s steps(6, end) infinite;
+}
+@keyframes pop-vis-pull {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  30%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pop-vis-off {
+  0%,
+  40% {
+    translate: 0 0;
+  }
+  55%,
+  100% {
+    translate: 10px 8px;
+  }
+}
+@keyframes pop-vis-squeegee {
+  0% {
+    left: 26%;
+    opacity: 1;
+  }
+  30% {
+    left: 72%;
+    opacity: 1;
+  }
+  31%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* the serial image: one can, run off nine times */
+.pop-vis-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.pop-vis-cell {
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  animation: pop-vis-paste 3.6s steps(1, end) infinite;
+  animation-delay: calc(var(--i) * 90ms);
+}
+.pop-vis-can {
+  width: 26%;
+  height: 62%;
+  border: 3px solid var(--key);
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 50%, transparent 0 22%, var(--key) 23% 30%, transparent 31%);
+  translate: 3px 2px;
+}
+@keyframes pop-vis-paste {
+  0% {
+    visibility: hidden;
+  }
+  8%,
+  100% {
+    visibility: visible;
+  }
+}
+
+/* the carton, turning to show its back panel */
+.pop-vis-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 700px;
+  container-type: inline-size;
+}
+.pop-vis-cube {
+  position: relative;
+  width: 36cqi;
+  height: 36cqi;
+  transform-style: preserve-3d;
+  animation: pop-vis-turn 5s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+}
+.pop-vis-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #ffd400;
+  border: 2px solid var(--key);
+  backface-visibility: hidden;
+}
+.pop-vis-front {
+  transform: translateZ(18cqi);
+}
+.pop-vis-rear {
+  transform: rotateY(180deg) translateZ(18cqi);
+}
+.pop-vis-side {
+  transform: rotateY(90deg) translateZ(18cqi);
+  place-items: stretch;
+  padding: 2.4cqi;
+}
+.pop-vis-left {
+  transform: rotateY(-90deg) translateZ(18cqi);
+}
+.pop-vis-top {
+  transform: rotateX(90deg) translateZ(18cqi);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqi;
+  padding: 2.4cqi;
+}
+.pop-vis-band {
+  width: 100%;
+  padding: 2cqi 0;
+  background: #e2231a;
+  color: var(--paper);
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: 4.6cqi;
+  text-align: center;
+  text-shadow: 0.5cqi 0.4cqi 0 var(--key);
+}
+.pop-vis-back {
+  display: grid;
+  gap: 1.4cqi;
+  align-content: start;
+}
+.pop-vis-back b {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-size: 3cqi;
+  text-transform: uppercase;
+  border-top: 0.5cqi solid var(--key);
+  padding-top: 0.6cqi;
+}
+.pop-vis-back i {
+  display: block;
+  height: 1.4cqi;
+  background: rgb(17 17 17 / 0.55);
+}
+.pop-vis-back i:nth-of-type(2n) {
+  width: 70%;
+}
+.pop-vis-lid {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--key) 0 10%, var(--c) 11% 70%, var(--key) 71%);
+}
+@keyframes pop-vis-turn {
+  0%,
+  38% {
+    transform: rotateX(-24deg) rotateY(-28deg);
+  }
+  50%,
+  88% {
+    transform: rotateX(-24deg) rotateY(-118deg);
+  }
+  100% {
+    transform: rotateX(-24deg) rotateY(-28deg);
+  }
+}
+
+/* the portfolio's water breaking into dots, which swell into a flat yellow */
+@property --pop-vis-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.pop-vis-sea {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#d5e2e8, #b3c9d5);
+}
+.pop-vis-halftone {
+  position: absolute;
+  inset: -10px;
+  background-image: radial-gradient(circle, #ffd400 var(--pop-vis-r), transparent calc(var(--pop-vis-r) + 0.5px));
+  background-size: 14px 14px;
+  animation: pop-vis-dots 4s cubic-bezier(0.5, 0, 0.6, 1) infinite;
+}
+.pop-vis-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ultra), Georgia, serif;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  color: var(--paper);
+  text-shadow: 4px 3px 0 var(--key);
+  rotate: -4deg;
+  animation: pop-vis-word 4s steps(1, end) infinite;
+}
+@keyframes pop-vis-dots {
+  0%,
+  15% {
+    --pop-vis-r: 0px;
+  }
+  45%,
+  90% {
+    --pop-vis-r: 11px;
+  }
+  100% {
+    --pop-vis-r: 0px;
+  }
+}
+@keyframes pop-vis-word {
+  0%,
+  48% {
+    visibility: hidden;
+  }
+  50%,
+  90% {
+    visibility: visible;
+  }
+  91%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-vis * {
+    animation: none !important;
+  }
+  .pop-vis-ink,
+  .pop-vis-key {
+    clip-path: none;
+  }
+  .pop-vis-key {
+    translate: 10px 8px;
+  }
+  .pop-vis-bar,
+  .pop-vis-word {
+    display: none;
+  }
+  .pop-vis-cube {
+    transform: rotateX(-24deg) rotateY(-28deg);
+  }
+  .pop-vis-halftone {
+    --pop-vis-r: 4px;
+  }
+}

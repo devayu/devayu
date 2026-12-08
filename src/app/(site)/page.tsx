@@ -1,8 +1,7 @@
 import Hero from "@/components/home/Hero";
 import ContactCard from "@/components/site/ContactCard";
-import WorkTable from "@/components/site/WorkTable";
+import CategoryPools from "@/components/site/CategoryPools";
 import { home } from "@/content/home";
-import { projects } from "@/data/projects";
 import Link from "next/link";
 
 export default function Home() {
@@ -18,10 +17,10 @@ export default function Home() {
             </span>
           </h2>
           <Link href="/work" className="band-link">
-            {home.allWork} ({projects.length})
+            {home.allWork}
           </Link>
         </div>
-        <WorkTable projects={projects} />
+        <CategoryPools />
       </section>
 
       <ContactCard />

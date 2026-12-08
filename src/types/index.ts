@@ -15,7 +15,12 @@ export interface Project {
   year: string;
   status: "completed" | "in-progress" | "planned";
   /** Who it was for. */
-  context: "side project" | "client work";
+  context: "side project" | "client work" | "exploration";
+  /** Where it sits in the work table: end-to-end products, sites for clients, or the lab. */
+  category: "product" | "client" | "lab";
+  /** A design exploration explains itself in its own language, so its row opens it there
+   *  (the room's making-of, or the prototype) instead of a /work/<id> page. */
+  href?: string;
   /** Screenshots of the live project, served from /public/work. Absent when none exist. */
   images?: { desktop: string; mobile?: string; alt: string };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { roomFor } from "@/lab/rooms";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Liquid, type VesselShape } from "../flow/liquid";
@@ -102,6 +103,8 @@ export default function LiquidPour() {
       return;
     }
     const lq = liquid;
+    // live: the lab's doorway (RoomGate) leaves room links to this pour
+    cv.dataset.live = "";
 
     let phase: Phase = "idle";
     let cur: VesselShape = coverShape();
@@ -171,7 +174,10 @@ export default function LiquidPour() {
         if ((covered && now - since > 200) || now - since > 700) {
           phase = "wait";
           since = now;
-          if (pending) router.push(pending);
+          // a lab room takes over from the water here (RoomGate): the room turns the pool into itself
+          if (pending && roomFor(new URL(pending, window.location.href).pathname)) {
+            window.dispatchEvent(new CustomEvent("lab:enter", { detail: { href: pending } }));
+          } else if (pending) router.push(pending);
           pending = null;
         }
       } else if (phase === "wait" && now - since > 6000) {
@@ -293,6 +299,7 @@ export default function LiquidPour() {
       document.removeEventListener("click", click, true);
       window.removeEventListener("resize", resize);
       alive = false;
+      delete cv.dataset.live;
       cancelAnimationFrame(raf);
       hub?.hold(null);
       api.current = null;

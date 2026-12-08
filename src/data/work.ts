@@ -1,6 +1,6 @@
 import { WorkExperience } from "@/types";
 
-// Source: Ayush's résumé (26 Nov 2025) and, for A1 Associates, the earlier site data.
+// Source: Ayush's résumé (26 Nov 2025).
 // Wrap a phrase in **double asterisks** to highlight it.
 export const workExperience: WorkExperience[] = [
   {
@@ -40,20 +40,6 @@ export const workExperience: WorkExperience[] = [
     ],
     mark: { value: "60%", label: "faster" },
     time: "full-time",
-  },
-  {
-    id: "a1-associates",
-    company: "A1 Associates",
-    role: "Freelance",
-    from: "2024",
-    to: "2024",
-    summary: "A Next.js landing site, and the SEO behind it",
-    description: [
-      "Designed and built a responsive landing site with Next.js.",
-      "SEO work that put the company in the **top 5 Google results** for its name.",
-    ],
-    mark: { value: "Top 5", label: "on Google" },
-    time: "part-time",
   },
 ];
 

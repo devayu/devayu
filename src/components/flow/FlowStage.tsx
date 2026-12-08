@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Liquid, type VesselShape } from "./liquid";
 
-// The flowing UI prototype. Content is water; components are only vessels. There is one body
+// The flowing UI prototype, explaining itself: every container holds a step of the idea, so
+// opening one is the demonstration of what it says. Content is water; components are only vessels. There is one body
 // of water and every interaction pours it into a different vessel:
 //   surface  the four projects' water lies merged as one sea under the claim
 //   work     the sea splits into four channels; hovering one swells it and takes the water
@@ -14,18 +15,28 @@ import { Liquid, type VesselShape } from "./liquid";
 // vessels and only move; they never deform. Under it all is plain HTML: links to the real
 // project pages, headings, a list. Back, Escape, the keyboard and the browser's history work.
 
+/** One container's content: on the prototype, a step of the idea it explains. */
 export type FlowProject = {
   id: string;
   title: string;
-  kind: string;
-  year: string;
+  /** the small line on the right of a channel, and in the pool's header */
+  meta: string;
   description: string;
   record: string[];
-  techStack: string[];
-  status: string;
-  liveLink?: string;
-  githubLink?: string;
+  /** "Made with" in the pool */
+  made?: string;
+  links?: { href: string; label: string }[];
   image?: { src: string; alt: string };
+};
+
+export type FlowLabels = {
+  surface: string;
+  work: string;
+  exit: { href: string; label: string };
+  pour: string;
+  back: string;
+  made: string;
+  list: string;
 };
 
 type View = { name: "surface" } | { name: "work" } | { name: "project"; id: string };
@@ -75,12 +86,14 @@ export default function FlowStage({
   intro,
   projects,
   initial,
+  labels: L,
 }: {
   name: string;
   claim: string;
   intro: string;
   projects: FlowProject[];
   initial: string;
+  labels: FlowLabels;
 }) {
   const ids = projects.map((p) => p.id);
   const [view, setView] = useState<View>(() => parse(initial, ids));
@@ -266,12 +279,12 @@ export default function FlowStage({
         </button>
         <nav aria-label="Flow">
           <button type="button" aria-current={view.name === "surface" || undefined} onClick={() => go({ name: "surface" })}>
-            Surface
+            {L.surface}
           </button>
           <button type="button" aria-current={view.name !== "surface" || undefined} onClick={() => go({ name: "work" })}>
-            Work
+            {L.work}
           </button>
-          <a href="/contact">Contact</a>
+          <a href={L.exit.href}>{L.exit.label}</a>
         </nav>
       </header>
 
@@ -282,20 +295,20 @@ export default function FlowStage({
           <div className="flow-sea-text">
             <p>{intro}</p>
             <button type="button" className="flow-pour" onClick={() => go({ name: "work" })}>
-              See the work <span aria-hidden>↓</span>
+              {L.pour} <span aria-hidden>↓</span>
             </button>
           </div>
         </section>
 
         {/* work: the heading on dry ground; each channel carries its project */}
         <h2 className="flow-work-title" aria-hidden={view.name !== "work"}>
-          Work
+          {L.work}
         </h2>
-        <ol className="flow-vessels" aria-label="Projects" inert={view.name !== "work"}>
+        <ol className="flow-vessels" aria-label={L.list} inert={view.name !== "work"}>
           {projects.map((p, i) => (
             <li key={p.id} ref={(n) => void (boxes.current[i] = n)} className="flow-vessel" data-hover={hover === p.id || undefined}>
               <a
-                href={`/work/${p.id}`}
+                href={`/flow?view=${p.id}`}
                 className="flow-row"
                 data-flow-row={p.id}
                 onClick={(e) => {
@@ -313,11 +326,7 @@ export default function FlowStage({
                   <span className="flow-row-title">{p.title}</span>
                   <span className="flow-row-desc">{p.description}</span>
                 </span>
-                <span className="flow-row-meta">
-                  {p.kind}
-                  <br />
-                  {p.year}, {p.techStack.slice(0, 3).join(", ")}
-                </span>
+                <span className="flow-row-meta">{p.meta}</span>
               </a>
             </li>
           ))}
@@ -329,10 +338,10 @@ export default function FlowStage({
             <div className="flow-detail-inner">
               <div className="flow-detail-top">
                 <button type="button" className="flow-back" onClick={() => go({ name: "work" })}>
-                  <span aria-hidden>←</span> All work
+                  <span aria-hidden>←</span> {L.back}
                 </button>
                 <p className="flow-detail-meta">
-                  {String(openIdx + 1).padStart(2, "0")} · {open.kind} · {open.year}
+                  {String(openIdx + 1).padStart(2, "0")} · {open.meta}
                 </p>
               </div>
               <h2 id="flow-detail-title" ref={detailHead} tabIndex={-1} className="flow-detail-title">
@@ -346,21 +355,21 @@ export default function FlowStage({
                   ))}
                 </ul>
                 <div>
-                  <p className="label">Built with</p>
-                  <p className="flow-detail-stack">{open.techStack.join(", ")}</p>
-                  <p className="flow-detail-links">
-                    <a href={`/work/${open.id}`}>The full story</a>
-                    {open.liveLink ? (
-                      <a href={open.liveLink} target="_blank" rel="noreferrer">
-                        Live site ↗
-                      </a>
-                    ) : null}
-                    {open.githubLink ? (
-                      <a href={open.githubLink} target="_blank" rel="noreferrer">
-                        Code ↗
-                      </a>
-                    ) : null}
-                  </p>
+                  {open.made ? (
+                    <>
+                      <p className="label">{L.made}</p>
+                      <p className="flow-detail-stack">{open.made}</p>
+                    </>
+                  ) : null}
+                  {open.links?.length ? (
+                    <p className="flow-detail-links">
+                      {open.links.map((l) => (
+                        <a key={l.href} href={l.href}>
+                          {l.label}
+                        </a>
+                      ))}
+                    </p>
+                  ) : null}
                 </div>
               </div>
               {open.image ? (

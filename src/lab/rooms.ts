@@ -1,0 +1,33 @@
+// The lab: design explorations that live inside the portfolio. Each room is a whole website for
+// a made-up brand, built in the language of one art movement. Entering one, the portfolio turns
+// into it (RoomGate); leaving, it melts back into the site's water.
+
+export type RoomSlug = "pop";
+
+export interface Room {
+  slug: RoomSlug;
+  href: string;
+  /** The invented brand the room is a website for. */
+  brand: string;
+  movement: string;
+  /** What the brand is, in a few words. */
+  kind: string;
+  /** One line for the portfolio's list: what the exploration tries. */
+  note: string;
+  year: string;
+}
+
+export const rooms: Room[] = [
+  {
+    slug: "pop",
+    href: "/lab/fizzerama",
+    brand: "Fizzerama!",
+    movement: "Pop Art",
+    kind: "A soda brand",
+    note: "A soda brand's site printed like a silkscreen: 3D cartons you turn to read the back, a shelf of cans, a six-pack you build yourself.",
+    year: "2026",
+  },
+];
+
+export const roomFor = (path: string) => rooms.find((r) => path === r.href || path.startsWith(`${r.href}/`));
+export const isLab = (path: string) => path === "/lab" || path.startsWith("/lab/");

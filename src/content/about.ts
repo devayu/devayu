@@ -39,5 +39,4 @@ export const todo = [
   "A personal paragraph in your own words (how you work, what you care about, what you're looking for next). The intro above only restates résumé facts.",
   "A photo, if you want one on this page. None exists in the harvest and none will be generated.",
   "Where you are based now (the page says India; Gurugram was agilon Health's office).",
-  "Whether A1 Associates was remote, so its row can print a place.",
 ];

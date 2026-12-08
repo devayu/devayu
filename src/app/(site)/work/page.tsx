@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Projects by Ayush Maurya: Beacon, Logbase, A1 Associates and The Kicks Store.",
+  description: "Work by Ayush Maurya: products (Beacon, Logbase, The Kicks Store), client sites (INKDABBLE, Kalasa Tech, A1 Associates) and lab explorations (Fizzerama!, Flow).",
   alternates: { canonical: "/work" },
 };
 

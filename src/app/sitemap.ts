@@ -1,11 +1,11 @@
 import { meta } from "@/content/site";
-import { projects } from "@/data/projects";
+import { categories, projectHref, projects } from "@/data/projects";
 import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/work", ...projects.map((p) => `/work/${p.id}`), "/about", "/contact", "/%E2%88%85"];
+  const routes = ["", "/work", ...categories.map((c) => `/work/${c.slug}`), ...projects.map(projectHref), "/about", "/contact", "/%E2%88%85", "/lab/fizzerama"];
   return routes.map((route) => ({
     url: `${meta.url}${route}`,
     changeFrequency: route === "" ? "monthly" : "yearly",
