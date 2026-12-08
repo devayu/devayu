@@ -23,6 +23,15 @@
         "value": "host grotesk",
         "createdAt": "2026-12-07T13:22:01.828Z",
         "reason": "the validated direction contract (.impeccable/surfaces/src-app-page-tsx.md) names Host Grotesk; DESIGN.md still describes the replaced rooms and is rewritten by the documenter at SEAL"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/lab/bauhaus/teilbar.css"
+        ],
+        "createdAt": "2026-12-08T11:33:08.334Z",
+        "reason": "Bauhaus room: thick red bars are the movement's signature (Bayer's Kandinsky poster); 'thick black and red bars' is in the thesis the user approved on the teilbar proposal"
       }
     ]
   }

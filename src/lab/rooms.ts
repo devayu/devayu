@@ -2,7 +2,7 @@
 // a made-up brand, built in the language of one art movement. Entering one, the portfolio turns
 // into it (RoomGate); leaving, it melts back into the site's water.
 
-export type RoomSlug = "pop";
+export type RoomSlug = "pop" | "bauhaus";
 
 export interface Room {
   slug: RoomSlug;
@@ -25,6 +25,15 @@ export const rooms: Room[] = [
     movement: "Pop Art",
     kind: "A soda brand",
     note: "A soda brand's site printed like a silkscreen: 3D cartons you turn to read the back, a shelf of cans, a six-pack you build yourself.",
+    year: "2026",
+  },
+  {
+    slug: "bauhaus",
+    href: "/lab/teilbar",
+    brand: "teilbar",
+    movement: "Bauhaus",
+    kind: "A furniture maker",
+    note: "A modular furniture maker's site built the Bauhaus way: a kit of parts on a grid, and a shelf you build yourself.",
     year: "2026",
   },
 ];

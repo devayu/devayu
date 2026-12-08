@@ -21,6 +21,7 @@ type CoverModule = { default: ComponentType<{ phase: "cover" | "reveal" }>; timi
 
 const covers: Record<RoomSlug, () => Promise<CoverModule>> = {
   pop: () => import("@/lab/pop/Cover"),
+  bauhaus: () => import("@/lab/bauhaus/Cover"),
 };
 
 type State =

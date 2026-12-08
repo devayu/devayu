@@ -179,6 +179,28 @@ export const projects: Project[] = [
     },
   },
   {
+    id: "teilbar",
+    category: "lab",
+    title: "teilbar",
+    kind: "Bauhaus exploration",
+    description: "A whole website for a modular furniture maker that doesn't exist, built the way the Bauhaus built: a kit of parts on a grid.",
+    record: [
+      "A brand site for an invented furniture maker: a kit of six modules, a shelf builder, three rooms and a sample order.",
+      "Parts drop onto a 36 cm wall grid and rest on each other; the size and price work themselves out.",
+      "Paper, ink and one vermilion, lowercase in a wide grotesk; motion on straight rails, in fixed steps, with hard stops.",
+    ],
+    techStack: ["Next.js", "CSS grid", "Web Audio"],
+    year: "2026",
+    status: "completed",
+    context: "exploration",
+    href: "/lab/teilbar/how",
+    images: {
+      desktop: "/work/teilbar-1440.webp",
+      mobile: "/work/teilbar-390.webp",
+      alt: "teilbar: shelf modules stacked along a diagonal black bar, beside the words a shelf is a kit of parts.",
+    },
+  },
+  {
     id: "flow",
     category: "lab",
     title: "Flow",
