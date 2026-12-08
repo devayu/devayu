@@ -15,6 +15,8 @@ export const aboutPage = {
     columns: { no: "No.", from: "When", where: "Company", place: "Place", mark: "Impact" },
     since: "Since",
     time: { "full-time": "Full-time", "part-time": "Part-time" },
+    also: "Also built",
+    detail: "Everything I did here",
   },
 
   recognition: {

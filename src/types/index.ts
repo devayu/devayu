@@ -25,6 +25,14 @@ export interface Project {
   images?: { desktop: string; mobile?: string; alt: string };
 }
 
+/** A drawing of one thing I built: which drawing, a short name, one line (its numbers in **double
+ *  asterisks**, so they're highlighted where they're explained). */
+export interface WorkShow {
+  drawing: "fraud" | "permissions" | "booking" | "services" | "review" | "jobs" | "merge";
+  title: string;
+  line: string;
+}
+
 export interface WorkExperience {
   id: string;
   company: string;
@@ -36,10 +44,16 @@ export interface WorkExperience {
   place?: string;
   /** One line for tables. */
   summary: string;
-  /** Wrap a phrase in **double asterisks** to highlight it. */
-  description: string[];
+  /** Wrap a phrase in **double asterisks** to highlight it. A line can carry a short topic name,
+   *  shown beside it when the full record is opened. */
+  description: (string | { topic: string; text: string })[];
   /** The one real number for the table's Mark column. */
   mark?: { value: string; label: string };
+  /** The main things built here, each shown as a small drawing of how it works. */
+  shows?: WorkShow[];
+  /** Smaller work, or other things worth knowing, one per line, under `alsoTitle` ("Also built"). */
+  also?: string[];
+  alsoTitle?: string;
   time: "full-time" | "part-time";
 }
 
