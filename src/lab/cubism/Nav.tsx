@@ -5,15 +5,15 @@ import { useAudio } from "@/lab/audio/use-audio";
 import Link from "next/link";
 import Disc from "./Disc";
 
-// The way round, as cut planes along the top: each a stencil label with one hatched side (hover
-// moves the light to the other side). The sound is a small Delaunay disc whose rings
-// counter-rotate while the music plays.
+// The header, as on any café's site: the way back to the portfolio, the name, the menu, tonight's
+// music, your visit, then the sound (a small Delaunay disc whose rings turn while the music plays)
+// and the one button every café pins: book a table. The links are cut planes, hatched on one side.
 
 const CAFE = [
   { href: "#menu", label: "menu" },
-  { href: "#week", label: "this week" },
-  { href: "#room", label: "the room" },
-  { href: "#table", label: "a table" },
+  { href: "#week", label: "music" },
+  { href: "#visit", label: "visit" },
+  { href: "#story", label: "our story" },
 ];
 
 export default function Nav({ here = "cafe" }: { here?: "cafe" | "how" }) {
@@ -22,12 +22,12 @@ export default function Nav({ here = "cafe" }: { here?: "cafe" | "how" }) {
   return (
     <header className="tc-nav">
       <Link href="/" className="tc-plane tc-plane-back">
-        <span aria-hidden>←</span> ayush&apos;s portfolio
+        <span aria-hidden>←</span> <span className="tc-nav-long">ayush&apos;s </span>portfolio
       </Link>
-      <Link href={here === "cafe" ? "#top" : "/lab/tous-cotes"} className="tc-nav-mark">
-        tous côtés
+      <Link href="/lab/side-by-side" className="tc-nav-mark">
+        side by side
       </Link>
-      <nav aria-label="Tous Côtés" className="tc-nav-planes">
+      <nav aria-label="Side by Side" className={here === "cafe" ? "tc-nav-planes tc-nav-many" : "tc-nav-planes"}>
         {here === "cafe" ? (
           <>
             {CAFE.map((c) => (
@@ -35,20 +35,25 @@ export default function Nav({ here = "cafe" }: { here?: "cafe" | "how" }) {
                 {c.label}
               </a>
             ))}
-            <Link href="/lab/tous-cotes/how" className="tc-plane tc-plane-how">
+            <Link href="/lab/side-by-side/how" className="tc-plane tc-plane-how">
               how it&apos;s made
             </Link>
           </>
         ) : (
-          <Link href="/lab/tous-cotes" className="tc-plane tc-plane-how">
+          <Link href="/lab/side-by-side" className="tc-plane tc-plane-how">
             the café →
           </Link>
         )}
       </nav>
-      <button type="button" className="tc-sound" aria-pressed={enabled} data-on={on || undefined} onClick={() => audio.toggle()} aria-label={enabled ? "Music on: turn it off" : "Music off: turn it on"}>
-        <Disc className="tc-sound-disc" />
-        <span className="tc-sound-t">{enabled ? "music on" : "music off"}</span>
-      </button>
+      <div className="tc-nav-end">
+        <button type="button" className="tc-sound" aria-pressed={enabled} data-on={on || undefined} onClick={() => audio.toggle()} aria-label={enabled ? "Music on: turn it off" : "Music off: turn it on"}>
+          <Disc className="tc-sound-disc" />
+          <span className="tc-sound-t">{enabled ? "music on" : "music off"}</span>
+        </button>
+        <Link href={here === "cafe" ? "#table" : "/lab/side-by-side#table"} className="tc-book-btn">
+          book<span className="tc-book-long"> a table</span>
+        </Link>
+      </div>
     </header>
   );
 }

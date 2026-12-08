@@ -8,10 +8,11 @@ export default function Menu() {
   return (
     <section id="menu" className="tc-menu" data-reveal aria-labelledby="tc-menu-h">
       <div className="tc-head">
+        <p className="tc-kicker">menu · la carte</p>
         <h2 id="tc-menu-h" className="tc-h2">
           la carte
         </h2>
-        <p className="tc-intro">Coffee from seven, wine from noon, onion soup for the musicians after midnight.</p>
+        <p className="tc-intro">Coffee from half past seven, wine from noon, the kitchen until 23.00 and onion soup for the musicians after midnight.</p>
       </div>
       <div className="tc-cards">
         {menu.map((m, i) => (
@@ -33,6 +34,7 @@ export default function Menu() {
           </section>
         ))}
       </div>
+      <p className="tc-fine">Prices include service. Coffee is cheaper standing at the counter. Ask us about allergens: every dish&apos;s are written down behind the counter.</p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { room } from "./content";
 
-// The room, on Juan Gris's regulating grid: diagonals run through the whole section and cut every
+// The room, on a regulating grid: diagonals run through the whole section and cut every
 // plane. Each part of the café is one band, broken into three planes, each from another side, the
 // bands nudged a few pixels off true.
 
@@ -11,10 +11,11 @@ export default function Room() {
         <path d="M0 100 L100 0 M-30 100 L70 0 M30 100 L130 0 M0 0 L100 100" stroke="#2A2622" strokeWidth=".15" fill="none" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="tc-head">
+        <p className="tc-kicker">inside</p>
         <h2 id="tc-room-h" className="tc-h2">
           the room
         </h2>
-        <p className="tc-intro">One long room, seen from three sides.</p>
+        <p className="tc-intro">One long room, seen from three sides: where to stand, where to sit, and where to listen.</p>
       </div>
       <ul className="tc-bands">
         {room.map((r, i) => (

@@ -2,7 +2,7 @@
 
 import { cubismFonts } from "./fonts";
 
-// Into Tous Côtés, the way Duchamp's nude came down the stairs: five planes of ochre, umber and
+// Into Side by Side, the way Duchamp's nude came down the stairs: five planes of ochre, umber and
 // grey stepping down a diagonal over the portfolio's water, one every 55ms, each a discrete frame
 // (no tweening), the name in stencil on the last. Then they slide apart, each to its own side.
 
@@ -24,7 +24,7 @@ export default function Cover({ phase }: { phase: "cover" | "reveal" }) {
       {PLANES.map((p, k) => (
         <span key={k} className="tcc-pl" style={{ background: p.c, left: p.x, top: p.y, ["--ox" as string]: p.ox, ["--oy" as string]: p.oy, ["--k" as string]: k }} />
       ))}
-      <span className="tcc-word">TOUS CÔTÉS</span>
+      <span className="tcc-word">SIDE BY SIDE</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { audio } from "@/lab/audio/manager";
 import { useEffect } from "react";
 
-// Runs the room: marks the document, plays the café-jazz theme when sound is on, and arms the
+// Runs the room: marks the document, plays the café music theme when sound is on, and arms the
 // sections below the fold so their planes settle when you reach them. Reduced motion and sections
 // already on screen never arm.
 export default function Mount() {

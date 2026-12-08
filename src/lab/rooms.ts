@@ -47,11 +47,11 @@ export const rooms: Room[] = [
   },
   {
     slug: "cubism",
-    href: "/lab/tous-cotes",
-    brand: "Tous Côtés",
+    href: "/lab/side-by-side",
+    brand: "Side by Side",
     movement: "Cubism",
-    kind: "A café and jazz bar",
-    note: "A café painted the Cubist way: a still life you walk round, every object seen from several sides at once.",
+    kind: "A café and dance hall",
+    note: "A Paris café painted the Cubist way: a still life you walk round, a papier-collé menu and dance nights in Delaunay colour.",
     year: "2026",
   },
   {

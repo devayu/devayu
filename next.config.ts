@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
             // Hutnacht became Hat Night.
             { source: "/lab/hutnacht", destination: "/lab/hat-night", permanent: true },
             { source: "/lab/hutnacht/how", destination: "/lab/hat-night/how", permanent: true },
+            // Tous Côtés became Side by Side.
+            { source: "/lab/tous-cotes", destination: "/lab/side-by-side", permanent: true },
+            { source: "/lab/tous-cotes/how", destination: "/lab/side-by-side/how", permanent: true },
           ];
         },
       }),
