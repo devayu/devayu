@@ -74,53 +74,53 @@ export const projectStories: Record<string, ProjectStory> = {
   // apps/ai-engine (worker/ai-worker.ts, services/priority-scorer.ts, utils/prompt.ts).
   beacon: {
     overview:
-      "Most accessibility tools dump a wall of errors on you and leave you guessing where to start. Beacon scans the pages you care about and puts every violation in priority order, with a plain-English explanation, a concrete fix, and a score for what matters most. I'm still actively building it.",
+      "I started Beacon as a Playwright and axe-core scanner that ranks WCAG violations and explains how to fix them. I am now evolving it into a two-agent accessibility engineering system that groups violations across routes, traces them back to shared components, proposes tested code fixes in an isolated worktree, and rescans after a developer approves the PR.",
     how: [
       {
-        title: "Three apps, one repo",
-        body: "Set up as a Turborepo monorepo on pnpm. A Next.js web app handles accounts, pages, and results; two Node workers (the scanner engine and the AI engine) do the heavy lifting in the background; shared packages hold the Prisma client, Redis connection, and logger.",
+        title: "Scanning foundation (built)",
+        body: "Set up as a Turborepo monorepo with a Next.js dashboard and background Node workers on BullMQ and Redis. The scanner opens pages in headless Chromium with Playwright, detects dark mode, runs axe-core across WCAG 2.0, 2.1, and 2.2, captures full-page and annotated screenshots, and writes structured violations to Postgres via Prisma.",
       },
       {
-        title: "Scans stay out of the web request",
-        body: "Kicking off a scan writes a job to Postgres, drops it onto a BullMQ queue in Redis, and returns right away. The scanner worker picks it up with three retry attempts and exponential backoff if a page flakes out.",
+        title: "Beacon Agent (platform-level)",
+        body: "Owns the accessibility layer across routes. It normalizes raw scan output, spots when dozens of violations come from one shared component, pulls WCAG and WAI-ARIA guidance, prioritizes what to fix first, and independently verifies outcomes once changes land.",
       },
       {
-        title: "The scan itself",
-        body: "The worker opens the page in headless Chromium with Playwright and runs axe-core against WCAG 2.0, 2.1, and 2.2 plus axe's best practices. Before scanning, it checks how the site handles dark mode (media query, stored theme, cookies, classes) so it tests the right surface.",
+        title: "Website Agent (repo-level)",
+        body: "Works inside a connected customer codebase. It inspects the repository structure, design system, and existing component conventions, locates the source file behind an issue, applies a targeted patch in an isolated git worktree, runs build and tests, and prepares a pull request.",
       },
       {
-        title: "Screenshots that show you where",
-        body: "It captures a clean full-page screenshot, then outlines every failing element with its rule ID and takes a second one. Both go to UploadThing, and the violations are written to Postgres in a single transaction.",
+        title: "Three knowledge layers",
+        body: "Global WCAG, WAI-ARIA, and axe-core documentation served through hybrid RAG with reranking; per-site AST and symbol code indexing so the agent reads only relevant files; and operational memory tracking which past component fixes passed verification and developer review.",
       },
       {
-        title: "A second queue for AI scoring",
-        body: "Next, the scanner hands the job off to an AI queue. That worker sends violations to Gemini ten at a time and asks for six scores per issue: impact, reach, frequency, legal risk, how far one fix carries, and effort. I weight those into one priority (urgent, high, medium, or low), and if the model ever returns something unusable, it safely falls back to axe's own impact rating.",
+        title: "Shared harness & deterministic core",
+        body: "Both agents run on one model-agnostic runtime for model adapters, tool calling, context assembly, tracing, and evals while keeping separate prompts and permissions. Crawling, scanning, grouping, tests, and verification stay deterministic software; models handle investigation, planning, and patches.",
       },
       {
-        title: "Live progress you can watch",
-        body: "Each stage writes its status to a Redis key with a two-hour TTL. The dashboard polls a status endpoint so you can watch a scan move cleanly from scanning, to screenshots, to AI analysis, to done.",
+        title: "Human approval & independent rescan",
+        body: "Nothing merges automatically. A developer reviews and approves the proposed PR, then Beacon rescans the affected routes and compares real output against the original violations to mark each issue resolved or escalate what still fails.",
       },
     ],
     stackNotes: [
       {
+        piece: "Playwright + axe-core",
+        why: "Runs real headless browser checks across WCAG 2.0, 2.1, and 2.2 with DOM evidence and screenshots, packaged in Microsoft's Playwright Docker image.",
+      },
+      {
         piece: "BullMQ on Redis",
-        why: "Headless browsers and model calls are slow, so they belong in background queues with retries, never inside a web request.",
+        why: "Headless browser crawls, model calls, and rescans belong in retryable background queues, never inside a web request.",
       },
       {
-        piece: "Playwright Docker image",
-        why: "The scanner ships in Microsoft's Playwright image so all the browser binaries are already baked in.",
+        piece: "Model-agnostic harness",
+        why: "A shared adapter layer lets me compare Gemini, OpenAI, and smaller local models against the same accessibility eval dataset without rewriting application code.",
       },
       {
-        piece: "Gemini and OpenAI",
-        why: "Scoring runs on Gemini 2.5 Flash at temperature 0 by default, with OpenAI wired in as a backup provider.",
+        piece: "Prisma + Supabase",
+        why: "Stores scan history, structured violations, screenshots, and operational memory of past fixes and developer approvals in Postgres.",
       },
       {
-        piece: "Better Auth",
-        why: "Email and password accounts stored right in the same Postgres database via its Prisma adapter.",
-      },
-      {
-        piece: "UploadThing",
-        why: "Stores the full-page screenshots so the scanner worker can clean up its local copies right after upload.",
+        piece: "Isolated git worktrees",
+        why: "Every proposed remediation builds and runs tests inside a clean sandbox before a developer ever reviews the PR.",
       },
     ],
   },

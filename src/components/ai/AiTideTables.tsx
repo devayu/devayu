@@ -112,3 +112,35 @@ export function ToolsTideTable() {
     </div>
   );
 }
+
+export function BeaconTideTable() {
+  const b = aiPage.built.beacon;
+  const [lit, setLit] = useState<string | null>(null);
+
+  return (
+    <div className="tide ai-beacon-tide" data-lit={lit ?? undefined} onPointerLeave={() => setLit(null)}>
+      <div className="tide-head" aria-hidden>
+        <span className="label">No.</span>
+        <span className="label">{b.columns.part}</span>
+        <span className="label">{b.columns.detail}</span>
+      </div>
+      <ol className="tide-rows">
+        {b.layers.map((layer) => (
+          <li
+            key={layer.n}
+            className="tide-row ai-beacon-row"
+            data-lit={lit === layer.n || undefined}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setLit(layer.n)}
+          >
+            <span className="tide-no">{layer.n}</span>
+            <span className="tide-where">
+              {layer.name}
+              <span className="tide-role">{layer.scope}</span>
+            </span>
+            <span className="tide-what">{layer.detail}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

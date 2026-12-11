@@ -4,44 +4,122 @@
 
 const R = 3;
 
-/** Beacon: a site is scanned, the rules find issues, the AI explains, ranks and suggests the fix. */
+// Fixed scatter of accessibility violation dots on the scanned page (mirrors WorkDrawings.tsx)
+const VIOLATIONS: [number, number][] = [
+  [22, 65], [36, 62], [52, 68], [66, 64],
+  [26, 77], [44, 80], [60, 78], [72, 88],
+  [30, 90], [48, 92],
+];
+
+/** Beacon: hand-drawn ink & flowing-water sketch of the two-agent accessibility engineering loop. */
 export function BeaconDiagram() {
   return (
-    <svg className="ai-dg" viewBox="0 0 400 150" role="img" aria-label="A site is crawled with Playwright, axe-core finds the issues, and the AI explains each, ranks them and suggests fixes.">
-      <rect className="ai-ink" x="8" y="40" width="70" height="52" rx={R} />
-      <path className="ai-ink ai-thin" d="M8 52 h70 M18 64 h40 M18 74 h50 M18 84 h28" />
-      <text className="ai-dg-label" x="43" y="112" textAnchor="middle">
-        a site
+    <svg
+      className="ai-dg ai-dg-beacon"
+      viewBox="0 0 820 206"
+      role="img"
+      aria-label="Beacon architecture: scattered violations from a scanned site flow into Beacon Agent (fed by WCAG docs and memory), pass to Website Agent (fed by the repo and design system), fork into an isolated worktree patch with tests, go to a developer for PR review, and flow through a verified rescan back into Beacon Agent."
+    >
+      {/* Overhead independent verification current returning to Beacon Agent (arc apex y = 27, label clear above at y = 14) */}
+      <text className="ai-dg-topo" x="466" y="14" textAnchor="middle">
+        verified rescan loops back to memory
       </text>
-      <path className="ai-water ai-flow" d="M78 66 H112" />
-      <rect className="ai-ink" x="112" y="48" width="74" height="36" rx={R} />
-      <text className="ai-dg-label" x="149" y="64" textAnchor="middle">
-        Playwright
-      </text>
-      <text className="ai-dg-label" x="149" y="77" textAnchor="middle">
-        + axe-core
-      </text>
-      <path className="ai-water ai-flow" d="M186 66 H220" />
-      {[44, 66, 88].map((y, i) => (
-        <circle key={i} className="ai-node ai-node-issue" cx="232" cy={y} r="5" />
+      <path className="ai-water ai-flow" d="M748 54 C748 18 184 18 184 50" style={{ animationDelay: "-0.6s" }} />
+
+      {/* 1. Sketched website window with scattered violation dots (Playwright + axe-core) */}
+      <rect className="ai-ink" x="10" y="48" width="74" height="56" rx={R} />
+      <path className="ai-ink ai-thin" d="M10 59 h74 M19 70 h36 M19 81 h50 M19 91 h30" />
+      {VIOLATIONS.map(([x, y], i) => (
+        <circle key={i} className="ai-node-issue" cx={x} cy={y} r={2.4} />
       ))}
-      <text className="ai-dg-label" x="232" y="112" textAnchor="middle">
-        issues
+      <text className="ai-dg-label" x="47" y="122" textAnchor="middle">
+        scanned site
       </text>
-      <path className="ai-water ai-flow" d="M240 66 H270" />
-      <circle className="ai-ink" cx="292" cy="66" r="22" />
-      <text className="ai-dg-name" x="292" y="70" textAnchor="middle">
-        AI
+      <text className="ai-dg-topo" x="47" y="136" textAnchor="middle">
+        Playwright · axe-core
       </text>
-      <path className="ai-water ai-flow" d="M314 54 C330 40 340 36 352 36 M314 66 H352 M314 78 C330 92 340 96 352 96" />
-      <text className="ai-dg-label" x="356" y="40">
-        explains
+
+      {/* Three curved water streams gathering scattered violations into Beacon Agent */}
+      <path className="ai-water ai-flow" d="M84 62 C112 62 122 74 156 76" />
+      <path className="ai-water ai-flow" d="M84 78 H156" style={{ animationDelay: "-0.4s" }} />
+      <path className="ai-water ai-flow" d="M84 94 C112 94 122 82 156 80" style={{ animationDelay: "-0.8s" }} />
+
+      {/* 2. Beacon Agent: concentric ink circles with water core (mirrors Permissions in WorkDrawings) */}
+      <circle className="ai-ink" cx="184" cy="78" r="26" />
+      <circle className="ai-node ai-agent-ring" cx="184" cy="78" r="16" />
+      <circle className="ai-node-issue" cx="184" cy="78" r="4" />
+      <text className="ai-dg-name" x="184" y="120" textAnchor="middle">
+        Beacon Agent
       </text>
-      <text className="ai-dg-label" x="356" y="70">
-        ranks
+
+      {/* Tributary flowing UP from stacked WCAG + memory docs into Beacon Agent */}
+      <path className="ai-water ai-flow" d="M184 152 V126" style={{ animationDelay: "-0.5s" }} />
+      <rect className="ai-ink ai-thin" x="156" y="154" width="56" height="22" rx="2" />
+      <path className="ai-ink ai-thin" d="M164 162 h28 M164 168 h38" />
+      <text className="ai-dg-label" x="184" y="192" textAnchor="middle">
+        WCAG RAG · memory
       </text>
-      <text className="ai-dg-label" x="356" y="100">
-        fixes
+
+      {/* Curved current carrying grouped root cause from Beacon Agent to Website Agent */}
+      <path className="ai-water ai-flow" d="M210 78 C244 78 260 78 296 78" style={{ animationDelay: "-0.2s" }} />
+      <text className="ai-dg-topo" x="253" y="68" textAnchor="middle">
+        root cause
+      </text>
+
+      {/* 3. Website Agent: concentric rings + code angle brackets */}
+      <circle className="ai-ink" cx="324" cy="78" r="26" />
+      <circle className="ai-node ai-agent-ring" cx="324" cy="78" r="16" />
+      <path className="ai-ink" d="M319 73 l-5 5 5 5 M329 73 l5 5 -5 5" />
+      <text className="ai-dg-name" x="324" y="120" textAnchor="middle">
+        Website Agent
+      </text>
+
+      {/* Tributary flowing UP from sketched repo/component tree into Website Agent */}
+      <path className="ai-water ai-flow" d="M324 152 V126" style={{ animationDelay: "-0.9s" }} />
+      <rect className="ai-ink ai-thin" x="296" y="154" width="56" height="22" rx="2" />
+      <path className="ai-ink ai-thin" d="M306 161 h12 M312 161 v9 h16 M324 170 h18" />
+      <text className="ai-dg-label" x="324" y="192" textAnchor="middle">
+        repo · design system
+      </text>
+
+      {/* Quiet dashed bridge linking both agents' shared harness */}
+      <path className="ai-ink ai-thin" strokeDasharray="3 4" d="M216 165 H292" />
+      <text className="ai-dg-topo" x="254" y="156" textAnchor="middle">
+        shared harness
+      </text>
+
+      {/* 4. Curved detour into isolated worktree patch + test check (mirrors Booking detour) */}
+      <path className="ai-water ai-flow" d="M350 78 C384 78 396 58 430 58" style={{ animationDelay: "-0.3s" }} />
+      <rect className="ai-ink" x="430" y="40" width="66" height="36" rx={R} />
+      <path className="ai-ink ai-thin" d="M440 51 h28 M440 59 h44 M440 67 h22" />
+      <path className="ai-water" d="M474 51 h10 M479 46 v10" />
+      <text className="ai-dg-label" x="463" y="92" textAnchor="middle">
+        worktree patch
+      </text>
+
+      <path className="ai-water ai-flow" d="M496 58 H524" style={{ animationDelay: "-0.7s" }} />
+      <rect className="ai-ink" x="524" y="44" width="28" height="28" rx={R} />
+      <path className="ai-ink" d="M532 58 l4 4 l9 -10" />
+      <text className="ai-dg-label" x="538" y="92" textAnchor="middle">
+        tests
+      </text>
+
+      {/* 5. Curved stream down to drawn person silhouette for PR approval (mirrors Fraud & TripLayer) */}
+      <path className="ai-water ai-flow" d="M552 58 C580 58 590 78 618 78" style={{ animationDelay: "-0.1s" }} />
+      <circle className="ai-ink" cx="638" cy="66" r="8" />
+      <path className="ai-ink" d="M622 94 c3 -15 29 -15 32 0" />
+      <text className="ai-dg-label" x="638" y="114" textAnchor="middle">
+        PR approval
+      </text>
+
+      {/* 6. Flow into verified rescanned page with checkmark */}
+      <path className="ai-water ai-flow" d="M660 78 H710" style={{ animationDelay: "-0.5s" }} />
+      <rect className="ai-ink" x="710" y="54" width="76" height="50" rx={R} />
+      <path className="ai-ink ai-thin" d="M710 65 h76 M720 76 h32 M720 86 h44 M720 95 h24" />
+      <circle className="ai-node" cx="776" cy="92" r="9" />
+      <path className="ai-ink" d="M771 92 l3.5 3.5 l6 -7" />
+      <text className="ai-dg-label" x="748" y="122" textAnchor="middle">
+        verified rescan
       </text>
     </svg>
   );
@@ -79,34 +157,69 @@ export function VideoTripDiagram() {
   );
 }
 
-/** Pilot, an AI layer over trips: the traveller asks in their own words, the layer reads and changes the trip. */
+/** Pilot, an agentic travel layer (shape only): traveller intent and preferences flow into recommendations. */
 export function TripLayerDiagram() {
+  const inputs = [
+    { y0: 54, y1: 64, delay: "0s" },
+    { y0: 72, y1: 72, delay: "-0.4s" },
+    { y0: 90, y1: 80, delay: "-0.8s" },
+  ];
+  const outcomes = [
+    { y0: 62, y: 26, label: "destinations" },
+    { y0: 72, y: 63, label: "stays" },
+    { y0: 82, y: 100, label: "experiences" },
+  ];
   return (
-    <svg className="ai-dg" viewBox="0 0 400 150" role="img" aria-label="A traveller asks in their own words; an AI layer reads and changes their trips.">
-      <circle className="ai-ink" cx="40" cy="58" r="12" />
-      <path className="ai-ink" d="M18 100 c4 -24 40 -24 44 0" />
-      <text className="ai-dg-label" x="40" y="124" textAnchor="middle">
+    <svg
+      className="ai-dg"
+      viewBox="0 0 400 150"
+      role="img"
+      aria-label="A traveller's intent and preferences flow into an agentic layer that recommends tailored destinations, stays, and experiences."
+    >
+      {/* Drawn traveller silhouette */}
+      <circle className="ai-ink" cx="34" cy="56" r="11" />
+      <path className="ai-ink" d="M14 96 c4 -22 36 -22 40 0" />
+      <text className="ai-dg-label" x="34" y="122" textAnchor="middle">
         a traveller
       </text>
-      <path className="ai-water ai-flow" d="M70 70 H150" />
-      <path className="ai-water ai-flow" d="M150 86 H70" />
-      <text className="ai-dg-label" x="110" y="58" textAnchor="middle">
-        in their words
+
+      {/* Three tidy streams carrying intent + preferences cleanly into the agentic layer */}
+      <text className="ai-dg-topo" x="102" y="38" textAnchor="middle">
+        intent + preferences
       </text>
-      <rect className="ai-ink" x="150" y="40" width="96" height="64" rx={R} />
-      <text className="ai-dg-name" x="198" y="76" textAnchor="middle">
-        AI layer
-      </text>
-      <path className="ai-water ai-flow" d="M246 72 H286" />
-      {[30, 62, 94].map((y, i) => (
+      {inputs.map((inp, i) => (
         <g key={i}>
-          <rect className="ai-ink" x="290" y={y} width="96" height="24" rx={R} />
-          <path className="ai-ink ai-thin" d={`M300 ${y + 9} h44 M300 ${y + 15} h62`} />
+          <circle className="ai-node-issue" cx="64" cy={inp.y0} r="2.5" />
+          <path
+            className="ai-water ai-flow"
+            d={`M71 ${inp.y0} C100 ${inp.y0} 114 ${inp.y1} 146 ${inp.y1}`}
+            style={{ animationDelay: inp.delay }}
+          />
         </g>
       ))}
-      <text className="ai-dg-label" x="338" y="136" textAnchor="middle">
-        their trips
+
+      {/* Agentic layer: concentric ink & water rings with core dot (matches Beacon Agent) */}
+      <circle className="ai-ink" cx="176" cy="72" r="28" />
+      <circle className="ai-node ai-agent-ring" cx="176" cy="72" r="17" />
+      <circle className="ai-node-issue" cx="176" cy="72" r="4" />
+      <text className="ai-dg-label" x="176" y="122" textAnchor="middle">
+        agentic layer
       </text>
+
+      {/* Three distinct curved water branches fanning cleanly out from the right arc */}
+      {outcomes.map((o, i) => (
+        <g key={o.label}>
+          <path
+            className="ai-water ai-flow"
+            d={`M204 ${o.y0} C238 ${o.y0} 248 ${o.y + 12} 280 ${o.y + 12}`}
+            style={{ animationDelay: `${-i * 0.35}s` }}
+          />
+          <rect className="ai-ink" x="280" y={o.y} width="108" height="24" rx={R} />
+          <text className="ai-dg-label" x="334" y={o.y + 15.5} textAnchor="middle">
+            {o.label}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }

@@ -129,6 +129,10 @@
   stroke: var(--color-water);
   stroke-width: 1.6;
 }
+.ai-agent-ring {
+  fill: rgb(31 95 139 / 0.09);
+  stroke-width: 1.5;
+}
 .ai-node-issue {
   fill: var(--color-water);
   fill-opacity: 0.75;
@@ -1101,7 +1105,82 @@
   text-wrap: pretty;
 }
 
-/* ——— 04. AI I've built into products (matches /about WorkDrawings .wf-row) ——— */
+/* ——— 04. AI I've built into products (Beacon spotlight + 2-column Pilot drawings) ——— */
+.ai-beacon {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  border-top: 1px solid var(--color-rule);
+}
+.ai-beacon-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+.ai-beacon-name {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.ai-beacon-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+.ai-beacon-summary {
+  margin: 0;
+  max-width: 58ch;
+  font-size: var(--text-lead);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.ai-beacon-principle {
+  margin: 0;
+  max-width: 52ch;
+  line-height: 1.55;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+.ai-beacon-diagram {
+  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.ai-dg-beacon {
+  max-height: 260px;
+}
+.ai-beacon-tide {
+  --cols: 4ch minmax(12rem, 0.85fr) minmax(0, 2fr);
+}
+.ai-beacon-tide .tide-where {
+  font-size: calc(var(--text-entry) * 0.78);
+}
+.ai-beacon-tide .tide-what {
+  max-width: 68ch;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.ai-pilot-block {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.ai-pilot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.25rem;
+}
+.ai-pilot-head .ai-sub,
+.ai-pilot-head .ai-built-note {
+  margin: 0;
+}
 .ai-built-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1109,6 +1188,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.ai-built-row.ai-built-pilot {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .ai-built-item {
   display: flex;
@@ -1245,7 +1327,11 @@
   .ai-split-k {
     display: block;
   }
-  .ai-built-row {
+  .ai-beacon-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-built-row,
+  .ai-built-row.ai-built-pilot {
     grid-template-columns: minmax(0, 1fr);
   }
   .ai-band-grid {
@@ -1254,6 +1340,20 @@
 }
 
 @media (max-width: 760px) {
+  .ai-beacon-diagram {
+    overflow-x: auto;
+  }
+  .ai-dg-beacon {
+    min-width: 44rem;
+    max-height: none;
+  }
+  .ai-beacon-tide .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what";
+    gap: 0.35rem 0.75rem;
+  }
   .ai-beats-tide .tide-row {
     grid-template-columns: 3ch minmax(0, 1fr);
     grid-template-areas:

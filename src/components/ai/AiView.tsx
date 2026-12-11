@@ -3,7 +3,7 @@ import PageHeader from "@/components/site/PageHeader";
 import { aiPage } from "@/content/ai";
 import Link from "next/link";
 import { BeaconDiagram, TripLayerDiagram, VideoTripDiagram } from "./AiDiagrams";
-import { SplitTideTable, ToolsTideTable } from "./AiTideTables";
+import { BeaconTideTable, SplitTideTable, ToolsTideTable } from "./AiTideTables";
 import PracticeCases from "./PracticeCases";
 import SeaBand from "./SeaBand";
 import WorkflowExplorer from "./WorkflowExplorer";
@@ -60,7 +60,7 @@ export default function AiView() {
         <ToolsTideTable />
       </SeaBand>
 
-      {/* 4. White: AI I've built into products (3-column drawings, mirroring /about WorkDrawings) */}
+      {/* 4. White: AI I've built into products — Beacon architectural spotlight + Pilot 2-up below */}
       <section className="band ai-built-band" aria-labelledby="ai-built-h" data-rise-scope>
         <div className="band-head">
           <h2 id="ai-built-h" className="band-title">
@@ -72,35 +72,60 @@ export default function AiView() {
         <p className="ai-lead">
           <Highlight text={P.built.lead} />
         </p>
-        <ul className="ai-built-row">
-          <li className="ai-built-item">
-            <BeaconDiagram />
-            <p className="ai-built-role">{P.built.beacon.role}</p>
-            <h3 className="ai-built-name">{P.built.beacon.name}</h3>
-            <p className="ai-built-line">
-              <Highlight text={P.built.beacon.line} />
-            </p>
-            <p className="ai-built-flow">{P.built.beacon.flow}</p>
+
+        {/* Beacon: dedicated explanation, full-width two-agent architecture drawing, and .tide breakdown */}
+        <article className="ai-beacon" aria-labelledby="ai-beacon-h">
+          <div className="ai-beacon-head">
+            <div>
+              <p className="ai-built-role">{P.built.beacon.role}</p>
+              <h3 id="ai-beacon-h" className="ai-beacon-name">
+                {P.built.beacon.name}
+              </h3>
+            </div>
             <Link href={P.built.beacon.href} className="ai-built-link">
               {P.built.beacon.link}
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
                 <path d="M2.5 6h7M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
-          </li>
-          {P.built.pilot.items.map((it) => (
-            <li key={it.id} className="ai-built-item">
-              {it.id === "video" ? <VideoTripDiagram /> : <TripLayerDiagram />}
-              <p className="ai-built-role">{P.built.pilot.role}</p>
-              <h3 className="ai-built-name">{it.name}</h3>
-              <p className="ai-built-line">
-                <Highlight text={it.line} />
-              </p>
-              <p className="ai-built-flow">{it.flow}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="ai-built-note">{P.built.pilot.note}</p>
+          </div>
+
+          <div className="ai-beacon-copy">
+            <p className="ai-beacon-summary">
+              <Highlight text={P.built.beacon.summary} />
+            </p>
+            <p className="ai-beacon-principle">
+              <Highlight text={P.built.beacon.principle} />
+            </p>
+          </div>
+
+          <div className="ai-beacon-diagram">
+            <BeaconDiagram />
+          </div>
+
+          <BeaconTideTable />
+        </article>
+
+        {/* Pilot: two architectural shapes underneath */}
+        <div className="ai-pilot-block">
+          <div className="ai-pilot-head">
+            <h3 className="ai-sub">{P.built.pilot.heading}</h3>
+            <p className="ai-built-note">{P.built.pilot.note}</p>
+          </div>
+          <ul className="ai-built-row ai-built-pilot">
+            {P.built.pilot.items.map((it) => (
+              <li key={it.id} className="ai-built-item">
+                {it.id === "video" ? <VideoTripDiagram /> : <TripLayerDiagram />}
+                <p className="ai-built-role">{P.built.pilot.role}</p>
+                <h4 className="ai-built-name">{it.name}</h4>
+                <p className="ai-built-line">
+                  <Highlight text={it.line} />
+                </p>
+                <p className="ai-built-flow">{it.flow}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   );

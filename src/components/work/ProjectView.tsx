@@ -1,4 +1,6 @@
 import Highlight from "@/components/Highlight";
+import { BeaconDiagram } from "@/components/ai/AiDiagrams";
+import "@/components/ai/ai.css";
 import PageHeader from "@/components/site/PageHeader";
 import { projectPage as c, projectStories } from "@/content/work";
 import {
@@ -183,6 +185,11 @@ export default function ProjectView({ project: p }: { project: Project }) {
           <ProjectFigure project={{ ...p, images: p.images }} />
         ) : (
           <div className="project-pending">
+            {p.id === "beacon" ? (
+              <div className="project-beacon-diagram">
+                <BeaconDiagram />
+              </div>
+            ) : null}
             <p className="project-pending-text">
               <Highlight text={c.noScreenshot(p.title)} />
             </p>

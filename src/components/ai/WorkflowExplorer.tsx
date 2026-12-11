@@ -36,10 +36,10 @@ type Station = {
 };
 
 const OVERVIEW_STATIONS: Station[] = [
-  { n: "01", x: 12, y: 88, w: 192, h: 42, label: W.phases[0].short, sub: W.phases[0].slotTag },
-  { n: "02", x: 280, y: 88, w: 198, h: 42, label: W.phases[1].short, sub: W.phases[1].slotTag },
-  { n: "03", x: 552, y: 88, w: 192, h: 42, label: W.phases[2].short, sub: W.phases[2].slotTag },
-  { n: "04", x: 806, y: 88, w: 192, h: 42, label: W.phases[3].short, sub: W.phases[3].slotTag },
+  { n: "01", x: 12, y: 90, w: 192, h: 42, label: W.phases[0].short, sub: W.phases[0].slotTag },
+  { n: "02", x: 280, y: 84, w: 198, h: 42, label: W.phases[1].short, sub: W.phases[1].slotTag },
+  { n: "03", x: 552, y: 90, w: 192, h: 42, label: W.phases[2].short, sub: W.phases[2].slotTag },
+  { n: "04", x: 806, y: 84, w: 192, h: 42, label: W.phases[3].short, sub: W.phases[3].slotTag },
 ];
 
 const TECH_H = 36;
@@ -59,17 +59,34 @@ function overviewChannels(N: Station[]) {
   const mid = (k: number) => N[k].x + N[k].w / 2;
   const right = (k: number) => N[k].x + N[k].w;
   const top = (k: number) => N[k].y - N[k].h / 2;
-  const loop = (k: number, rise = 32, spread = 24) =>
-    `M${mid(k) - spread} ${top(k)} C${mid(k) - spread} ${top(k) - rise} ${mid(k) + spread} ${top(k) - rise} ${mid(k) + spread} ${top(k)}`;
-  const dual = (a: number, b: number) =>
-    `M${right(a)} ${N[a].y - 7} H${N[b].x} M${right(a)} ${N[a].y + 7} H${N[b].x}`;
+  const loop = (k: number, rise = 34, spread = 28) =>
+    `M${mid(k) - spread} ${top(k)} C${mid(k) - spread - 6} ${top(k) - rise} ${mid(k) + spread + 6} ${top(k) - rise} ${mid(k) + spread} ${top(k)}`;
+  // Curved parallel streams that bow open like twin river channels (UI // logic) then converge
+  const braid = (a: number, b: number) => {
+    const x0 = right(a);
+    const x1 = N[b].x;
+    const xm = (x0 + x1) / 2;
+    const ya = N[a].y;
+    const yb = N[b].y;
+    const ym = (ya + yb) / 2;
+    return [
+      `M${x0} ${ya - 4} C${xm - 10} ${ym - 18} ${xm + 10} ${ym - 18} ${x1} ${yb - 4}`,
+      `M${x0} ${ya + 4} C${xm - 10} ${ym + 18} ${xm + 10} ${ym + 18} ${x1} ${yb + 4}`,
+    ];
+  };
+  const wave = (a: number, b: number) => {
+    const x0 = right(a);
+    const x1 = N[b].x;
+    const xm = (x0 + x1) / 2;
+    return `M${x0} ${N[a].y} C${xm} ${N[a].y - 10} ${xm} ${N[b].y + 10} ${x1} ${N[b].y}`;
+  };
   return [
-    loop(0, 32, 24),
-    dual(0, 1),
-    dual(1, 2),
-    loop(2, 32, 22),
-    `M${right(2)} ${N[2].y} H${N[3].x}`,
-    loop(3, 32, 22),
+    loop(0, 34, 28),
+    ...braid(0, 1),
+    ...braid(1, 2),
+    loop(2, 34, 26),
+    wave(2, 3),
+    loop(3, 34, 26),
   ];
 }
 
@@ -488,13 +505,13 @@ function FlowSvgLayer({
             <text x="108" y="30" textAnchor="middle">
               pushback loop
             </text>
-            <text x="242" y="48" textAnchor="middle">
+            <text x="242" y="54" textAnchor="middle">
               UI // logic
             </text>
             <text x="648" y="30" textAnchor="middle">
               retry on fail
             </text>
-            <text x="902" y="30" textAnchor="middle">
+            <text x="902" y="24" textAnchor="middle">
               audit loop
             </text>
           </g>
@@ -502,7 +519,7 @@ function FlowSvgLayer({
 
         <g aria-hidden>
           {paths.map((d, i) => (
-            <path key={i} className="ai-water ai-flow" d={d} />
+            <path key={i} className="ai-water ai-flow" d={d} style={{ animationDelay: `${-(i % 5) * 0.32}s` }} />
           ))}
         </g>
         <g aria-hidden>

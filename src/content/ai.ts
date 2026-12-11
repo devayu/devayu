@@ -274,16 +274,53 @@ export const aiPage = {
 
   built: {
     heading: "AI I've built into products",
-    lead: "Beyond using AI in my workflow, I ship AI features inside products: an accessibility tool of my own, plus two systems I worked on at Pilot.",
+    lead: "Beyond using AI in my workflow, I design and build AI systems inside products: Beacon (my accessibility engineering platform in progress) and two systems I worked on at Pilot.",
     beacon: {
       name: "Beacon",
-      role: "My accessibility checker",
-      flow: "Site URL → Playwright + axe-core → prioritized plain-English fixes",
-      line: "Playwright and axe-core scan a site for accessibility violations, then the AI explains each issue in plain English, ranks what matters most, and suggests a fix.",
+      role: "Accessibility engineering platform · in progress",
+      summary:
+        "I started Beacon as a Playwright and axe-core scanner for WCAG violations. I am now rebuilding it into a two-agent accessibility engineering system that investigates root causes across routes, proposes code fixes in an isolated worktree, runs tests, and rescans the site after a developer approves the PR.",
+      principle:
+        "Deterministic software still does the crawling, scanning, grouping, test runs, and verification checks. The models stay scoped to ambiguous interpretation, root-cause investigation, planning, and code patches on a shared, model-agnostic runtime.",
+      columns: {
+        part: "Layer",
+        detail: "What it handles",
+      },
+      layers: [
+        {
+          n: "01",
+          name: "Beacon Agent",
+          scope: "Platform-level",
+          detail:
+            "Normalizes Playwright and axe-core results across routes, groups duplicate violations back to shared root causes, pulls WCAG and WAI-ARIA docs, prioritizes fixes, and independently verifies results after merge.",
+        },
+        {
+          n: "02",
+          name: "Website Agent",
+          scope: "Repo-level",
+          detail:
+            "Inspects a connected repository, its design system, and component patterns, locates the source file behind an issue, applies a patch inside an isolated git worktree, runs tests, and prepares a PR for human approval.",
+        },
+        {
+          n: "03",
+          name: "Three knowledge layers",
+          scope: "RAG, code & memory",
+          detail:
+            "Global accessibility RAG over WCAG, WAI-ARIA, and axe-core rules (hybrid retrieval with reranking), per-site AST and symbol code indexing, and operational memory recording which component fixes passed verification and customer review.",
+        },
+        {
+          n: "04",
+          name: "Shared harness & evals",
+          scope: "Runtime & quality",
+          detail:
+            "Both agents share one runtime for model adapters, tool calling, context assembly, tracing, and limits while keeping separate instructions and permissions. Known test sites measure retrieval, tool choice, and verified fix outcomes.",
+        },
+      ],
       href: "/work/beacon",
       link: "Read Beacon's story",
     },
     pilot: {
+      heading: "At Pilot",
       role: "At Pilot · shape only",
       note: "Pilot's work is shown at the architectural shape level only. Product internals stay private.",
       items: [
@@ -295,9 +332,9 @@ export const aiPage = {
         },
         {
           id: "layer",
-          name: "An AI layer for trips",
-          flow: "Natural request → trip context → grounded read & edit",
-          line: "A conversational layer over a traveller's itinerary so they can ask questions about their trip and update plans in their own words.",
+          name: "An agentic travel layer",
+          flow: "Traveller intent + preferences → agentic layer → tailored destinations, stays & experiences",
+          line: "An agentic layer we've been building to read a traveller's intent and preferences, then recommend tailored destinations, stays, and experiences.",
         },
       ],
     },
