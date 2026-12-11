@@ -41,6 +41,15 @@ function whenReady(): Promise<void> {
   return Promise.race([all, new Promise<void>((r) => setTimeout(r, 1500))]);
 }
 
+/** The page is in and the water has settled: marks <html data-landed> once and tells anyone
+ *  waiting (the header's first-landing note), so they start after the loader, not under it. */
+export function markLanded() {
+  const root = document.documentElement;
+  if (root.dataset.landed !== undefined) return;
+  root.dataset.landed = "";
+  window.dispatchEvent(new Event("water:landed"));
+}
+
 /** Where the water goes on the new page: the element it pours into, measured live each frame,
  *  because the page may still be settling (fonts, entrances) while the water lands. */
 type Dest = { el: HTMLElement | null; kind: "sea" | "line" | "drain" };
@@ -92,7 +101,10 @@ export default function LiquidPour() {
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      whenReady().then(markLanded);
+      return;
+    }
     let liquid: Liquid | null = null;
     try {
       liquid = Liquid.create(cv);
@@ -101,7 +113,10 @@ export default function LiquidPour() {
     }
     if (!liquid) {
       const first = document.querySelector<HTMLElement>(".first-water");
-      if (first) whenReady().then(() => (first.dataset.gone = ""));
+      whenReady().then(() => {
+        if (first) first.dataset.gone = "";
+        markLanded();
+      });
       return;
     }
     const lq = liquid;
@@ -215,6 +230,7 @@ export default function LiquidPour() {
             { over: hub?.fieldOver() ?? 0 }
           );
           phase = "idle";
+          markLanded();
           cancelAnimationFrame(raf);
           raf = 0;
           show(false);
@@ -308,6 +324,7 @@ export default function LiquidPour() {
       });
     } else {
       lq.shrink();
+      whenReady().then(markLanded);
     }
 
     let resizeRaf = 0;

@@ -13,6 +13,7 @@ export default function Footer() {
           <>
             <p className="foot-name">{personalInfo.name}</p>
             <p className="foot-colophon">{footer.colophon}</p>
+            <p className="foot-mobile-note">{footer.mobileNote}</p>
           </>
         }
       >

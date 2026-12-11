@@ -20,7 +20,11 @@ export const contactCard = {
 
 export const footer = {
   colophon: "Designed and built by me with Next.js and a custom WebGL2 water shader. Set in Host Grotesk and Caveat.",
+  mobileNote: "Best viewed on desktop for the full water and interactive diagrams.",
 };
+
+// phones, first landing: shown in the header's clock slot for a few seconds
+export const headerNote = "Best on a bigger screen";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://devayu.vercel.app").replace(/\/+$/, "");
 
