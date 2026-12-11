@@ -72,9 +72,18 @@ export default function FooterScene({ who, children }: { who: React.ReactNode; c
     };
 
     let landed = false;
+    let inView = false;
     let drip = 0;
     let splash: number[] = [];
+    const clearDrips = () => {
+      window.clearTimeout(drip);
+      drip = 0;
+      splash.forEach((t) => window.clearTimeout(t));
+      splash = [];
+    };
     const keepDripping = () => {
+      drip = 0;
+      if (!inView || !landed || document.hidden) return;
       ripple();
       drip = window.setTimeout(keepDripping, 1500 + Math.random() * 1500);
     };
@@ -112,41 +121,53 @@ export default function FooterScene({ who, children }: { who: React.ReactNode; c
       // landing: a splash of rings, then the current flows and the stream keeps dripping
       const nowLanded = p >= SPAN.lower[1];
       if (nowLanded && !landed) {
-        splash = [0, 140, 300].map((ms, i) => window.setTimeout(() => ripple((i - 1) * 10, 12 + i * 4), ms));
-        drip = window.setTimeout(keepDripping, 1600);
+        landed = true;
+        if (inView && !document.hidden) {
+          splash = [0, 140, 300].map((ms, i) => window.setTimeout(() => ripple((i - 1) * 10, 12 + i * 4), ms));
+          drip = window.setTimeout(keepDripping, 1600);
+        }
         el.dataset.flowing = "";
       } else if (!nowLanded && landed) {
+        landed = false;
         delete el.dataset.flowing;
-        window.clearTimeout(drip);
+        clearDrips();
       }
-      landed = nowLanded;
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(draw);
+    };
+    const onVisibility = () => {
+      if (document.hidden) clearDrips();
+      else if (inView && landed && !drip) drip = window.setTimeout(keepDripping, 1200);
     };
 
     el.dataset.scrub = "";
     draw();
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
+        inView = true;
         el.dataset.inview = "";
         window.addEventListener("scroll", queue, { passive: true });
         window.addEventListener("resize", queue);
         queue();
+        if (landed && !drip && !document.hidden) drip = window.setTimeout(keepDripping, 1200);
       } else {
+        inView = false;
         delete el.dataset.inview;
         window.removeEventListener("scroll", queue);
         window.removeEventListener("resize", queue);
+        clearDrips();
       }
     });
     io.observe(el);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       cancelAnimationFrame(raf);
-      window.clearTimeout(drip);
-      splash.forEach((t) => window.clearTimeout(t));
+      clearDrips();
       delete el.dataset.scrub;
       delete el.dataset.flowing;
     };

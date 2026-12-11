@@ -98,11 +98,21 @@ export default function LiquidSwap({
     cv.style.opacity = "";
     cv.dataset.on = "";
     let raf = 0;
+    let timer = 0;
     let shrinkFrom = 0;
     let reported = false;
+    let inView = true;
     let last = performance.now();
     const t0 = last;
+    const stopLoop = () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      raf = 0;
+      timer = 0;
+    };
     const frame = (now: number) => {
+      raf = 0;
+      if (mode === "pour" && reported && (!inView || document.hidden)) return;
       // a negative dt (a frame timestamp earlier than the start recorded before the shader
       // compiled) makes the spring explode to thousands of pixels; clamp to [0, 1/30]
       const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
@@ -151,20 +161,37 @@ export default function LiquidSwap({
         }
       }
       // a pour holds: the water stays in the box as the ground the session is written on, moving
-      // gently (about 30 frames a second is plenty for still water)
+      // gently (~30fps) only while visible in the viewport and tab
       if (mode === "pour" && reported) {
-        raf = window.setTimeout(
-          () => (raf = requestAnimationFrame(frame)),
-          33,
-        ) as unknown as number;
+        if (inView && !document.hidden) {
+          timer = window.setTimeout(() => {
+            timer = 0;
+            if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+          }, 33);
+        }
         return;
       }
       raf = requestAnimationFrame(frame);
     };
+    const resumeIfNeeded = () => {
+      if (mode === "pour" && reported && inView && !document.hidden && !raf && !timer) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if ((!inView || document.hidden) && mode === "pour" && reported) {
+        stopLoop();
+      }
+    };
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      resumeIfNeeded();
+    });
+    io.observe(host);
+    document.addEventListener("visibilitychange", resumeIfNeeded);
     raf = requestAnimationFrame(frame);
     return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", resumeIfNeeded);
+      stopLoop();
     };
   }, [mode, box, from]);
 

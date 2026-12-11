@@ -4,7 +4,6 @@ import { roomFor } from "@/lab/rooms";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Liquid, type VesselShape } from "../flow/liquid";
-import { loadGlass } from "../glass/glass";
 import { useWaterHub } from "./Water";
 
 // Moving between pages, the flowing-UI way. The link you click is the vessel: a nav pill
@@ -25,21 +24,21 @@ function coverShape(): VesselShape {
   return { x: -60, y: -60, w: window.innerWidth + 120, h: window.innerHeight + 120, r: 0 };
 }
 
-/** Everything a fresh page draws with: the water engine has drawn (or isn't running), the glass
- *  library and the fonts are in; then a moment for their own fades. Gives up after 4s. */
+/** Everything a fresh page needs to reveal cleanly: the water engine has drawn (or isn't running)
+ *  and the fonts are ready. Glass buttons fade in smoothly on their own, so they don't block LCP. */
 function whenReady(): Promise<void> {
   const engine = new Promise<void>((resolve) => {
     const t0 = performance.now();
     const poll = () => {
       const canvas = document.querySelector<HTMLElement>(".water-canvas");
       const on = document.documentElement.dataset.water === "on";
-      if (canvas?.dataset.ready !== undefined || (!on && performance.now() - t0 > 600)) resolve();
+      if (canvas?.dataset.ready !== undefined || (!on && performance.now() - t0 > 300)) resolve();
       else requestAnimationFrame(poll);
     };
     poll();
   });
-  const all = Promise.all([engine, loadGlass(), document.fonts.ready]).then(() => new Promise<void>((r) => setTimeout(r, 750)));
-  return Promise.race([all, new Promise<void>((r) => setTimeout(r, 4000))]);
+  const all = Promise.all([engine, document.fonts.ready]).then(() => undefined);
+  return Promise.race([all, new Promise<void>((r) => setTimeout(r, 1500))]);
 }
 
 /** Where the water goes on the new page: the element it pours into, measured live each frame,
@@ -62,7 +61,7 @@ function findDestination(): Dest {
   return { el: null, kind: "drain" };
 }
 
-function shapeOf(d: Dest): VesselShape {
+function shapeOf(d: Dest): { shape: VesselShape; band: { top: number; h: number } | undefined } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   if (d.el && d.kind === "sea") {
@@ -70,13 +69,16 @@ function shapeOf(d: Dest): VesselShape {
     // the engine draws a sea's tide line 9px below the element's top (engine.ts, linePx): land on
     // it. The box runs to the band's bottom; the shader cuts the far shore where the engine does.
     const top = r.top + 9;
-    return { x: r.left - 40, y: top, w: r.width + 80, h: Math.max(2, r.height - 9), r: 0 };
+    return {
+      shape: { x: r.left - 40, y: top, w: r.width + 80, h: Math.max(2, r.height - 9), r: 0 },
+      band: { top: r.top, h: r.height },
+    };
   }
   if (d.el && d.kind === "line") {
     const r = d.el.getBoundingClientRect();
-    return { x: -40, y: r.top + r.height / 2 - 1, w: vw + 80, h: 2, r: 1 };
+    return { shape: { x: -40, y: r.top + r.height / 2 - 1, w: vw + 80, h: 2, r: 1 }, band: undefined };
   }
-  return { x: -60, y: vh + 80, w: vw + 120, h: 40, r: 0 };
+  return { shape: { x: -60, y: vh + 80, w: vw + 120, h: 40, r: 0 }, band: undefined };
 }
 
 export default function LiquidPour() {
@@ -128,23 +130,34 @@ export default function LiquidPour() {
     // so two tide lines are never on screen together.
     const show = (on: boolean) => {
       if (on) {
+        lq.resize();
         cv.dataset.on = "";
         return;
       }
       hub?.hold(null);
-      requestAnimationFrame(() => requestAnimationFrame(() => delete cv.dataset.on));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (phase !== "idle") return;
+          delete cv.dataset.on;
+          cancelAnimationFrame(raf);
+          raf = 0;
+          lq.shrink();
+        })
+      );
     };
     const settled = () => KEYS.every((k) => Math.abs(target[k] - cur[k]) < 1.5 && Math.abs(vel[k]) < 25);
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(1 / 30, (now - last) / 1000 || 1 / 60);
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000 || 1 / 60));
       last = now;
-      // landing follows its destination live, wherever the new page settles it
+      // landing follows its destination live, wherever the new page settles it (single rect read)
+      let band: { top: number; h: number } | undefined;
       if (phase === "land") {
-        const next = shapeOf(dest);
-        if (Math.abs(next.y - target.y) > 0.5 || Math.abs(next.h - target.h) > 0.5) stillSince = now;
-        target = next;
+        const measured = shapeOf(dest);
+        band = measured.band;
+        if (Math.abs(measured.shape.y - target.y) > 0.5 || Math.abs(measured.shape.h - target.h) > 0.5) stillSince = now;
+        target = measured.shape;
       }
       let energy = 0;
       const { k: K, d: D } = phase === "land" ? SPRING.land : SPRING.cover;
@@ -156,13 +169,12 @@ export default function LiquidPour() {
       }
       // a landing spring overshoots: never let the water's height pass through zero (it would blink)
       // landing on a sea or a divider, the edge eases into that water's exact tide line
-      const band = phase === "land" && dest.kind === "sea" && dest.el ? dest.el.getBoundingClientRect() : null;
       const tide =
         phase === "land" && dest.kind !== "drain"
           ? {
               mix: Math.min(1, (now - since) / 400),
               amp: dest.kind === "sea" ? 1 : 0.75,
-              band: band ? { top: band.top, h: band.height } : undefined,
+              band,
             }
           : { mix: 0, amp: 1 };
       lq.render([{ ...cur, h: Math.max(2, cur.h), w: Math.max(2, cur.w) }], now / 1000, 8, Math.min(1, energy / 5000), null, tide, { over: hub?.fieldOver() ?? 0 });
@@ -189,19 +201,23 @@ export default function LiquidPour() {
           // snap exactly onto the page's own line, then hand over: no spring error left to see
           cur = { ...target };
           vel = { x: 0, y: 0, w: 0, h: 0, r: 0 };
-          const r = dest.kind === "sea" && dest.el ? dest.el.getBoundingClientRect() : null;
-          lq.render([{ ...cur, h: Math.max(2, cur.h), w: Math.max(2, cur.w) }], now / 1000, 8, 0, null, {
-            mix: dest.kind === "drain" ? 0 : 1,
-            amp: dest.kind === "sea" ? 1 : 0.75,
-            band: r ? { top: r.top, h: r.height } : undefined,
-          }, { over: hub?.fieldOver() ?? 0 });
+          lq.render(
+            [{ ...cur, h: Math.max(2, cur.h), w: Math.max(2, cur.w) }],
+            now / 1000,
+            8,
+            0,
+            null,
+            {
+              mix: dest.kind === "drain" ? 0 : 1,
+              amp: dest.kind === "sea" ? 1 : 0.75,
+              band,
+            },
+            { over: hub?.fieldOver() ?? 0 }
+          );
           phase = "idle";
+          cancelAnimationFrame(raf);
+          raf = 0;
           show(false);
-          window.setTimeout(() => {
-            if (phase !== "idle") return;
-            cancelAnimationFrame(raf);
-            raf = 0;
-          }, 280);
         }
       }
     };
@@ -219,7 +235,7 @@ export default function LiquidPour() {
         requestAnimationFrame(() => {
           if (!alive) return;
           dest = findDestination();
-          target = shapeOf(dest);
+          target = shapeOf(dest).shape;
           phase = "land";
           // the pour draws its destination's water until the hand-off; everything else draws itself
           hub?.hold(dest.el);
@@ -290,14 +306,24 @@ export default function LiquidPour() {
       whenReady().then(() => {
         if (alive && phase === "wait") land();
       });
+    } else {
+      lq.shrink();
     }
 
-    const resize = () => lq.resize();
+    let resizeRaf = 0;
+    const resize = () => {
+      if (phase === "idle" || resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        if (phase !== "idle") lq.resize();
+      });
+    };
     document.addEventListener("click", click, true);
     window.addEventListener("resize", resize);
     return () => {
       document.removeEventListener("click", click, true);
       window.removeEventListener("resize", resize);
+      cancelAnimationFrame(resizeRaf);
       alive = false;
       delete cv.dataset.live;
       cancelAnimationFrame(raf);

@@ -15,9 +15,8 @@ export default function HoverRipple() {
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const turb = document.getElementById("hover-water-noise");
     const disp = document.getElementById("hover-water-map");
-    if (!turb || !disp) return;
+    if (!disp) return;
 
     let wet: HTMLElement | null = null;
     let wetness = 0;
@@ -26,8 +25,11 @@ export default function HoverRipple() {
     let raf = 0;
     let last = 0;
 
+    // Keep feTurbulence baseFrequency static so the browser caches the noise bitmap instead of
+    // re-rasterizing fractal noise on the CPU every frame; only ease displacement scale on enter/leave.
     const frame = (now: number) => {
-      const dt = Math.min(1 / 30, (now - last) / 1000);
+      raf = 0;
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
       last = now;
       if (wet) wetness += (1 - wetness) * Math.min(1, dt * 8);
       if (drying) {
@@ -35,17 +37,13 @@ export default function HoverRipple() {
         if (dryness < 0.02) {
           drying.style.filter = "";
           drying = null;
+          dryness = 0;
         }
       }
-      if (!wet && !drying) {
-        raf = 0;
-        return;
-      }
-      const t = now / 1000;
-      const amt = Math.max(wetness, drying ? dryness : 0);
-      turb.setAttribute("baseFrequency", `${(0.006 + Math.sin(t * 0.6) * 0.001).toFixed(4)} ${(0.016 + Math.cos(t * 0.45) * 0.003).toFixed(4)}`);
+      const amt = Math.max(wet ? wetness : 0, drying ? dryness : 0);
       disp.setAttribute("scale", (amt * 2.5).toFixed(2));
-      raf = requestAnimationFrame(frame);
+      const settled = (!wet || wetness > 0.992) && !drying;
+      if (!settled) raf = requestAnimationFrame(frame);
     };
     const run = () => {
       if (raf) return;

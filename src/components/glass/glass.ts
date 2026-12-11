@@ -46,8 +46,10 @@ export function loadGlass(): Promise<GlassLib | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   loading ??= (async () => {
     try {
-      const core = await runtimeImport("/vendor/liquidglass/liquid-glass.js");
-      const comps = await runtimeImport("/vendor/liquidglass/components.js");
+      const [core, comps] = await Promise.all([
+        runtimeImport("/vendor/liquidglass/liquid-glass.js"),
+        runtimeImport("/vendor/liquidglass/components.js"),
+      ]);
       // The library injects its stylesheet when its first element connects: connect one, then let it go.
       if (!document.getElementById("liquid-glass-components")) {
         const probe = document.createElement("lg-panel");
@@ -72,12 +74,12 @@ export function loadGlass(): Promise<GlassLib | null> {
  */
 export function useGlass(
   ref: React.RefObject<HTMLElement | null>,
-  { radius = 16, bleed = 8, optics, press = false }: { radius?: number; bleed?: number; optics?: Optics; press?: boolean } = {}
+  { radius = 16, bleed = 8, optics, press = false, enabled = true }: { radius?: number; bleed?: number; optics?: Optics; press?: boolean; enabled?: boolean } = {}
 ) {
-  const key = JSON.stringify({ radius, bleed, optics, press });
+  const key = JSON.stringify({ radius, bleed, optics, press, enabled });
   useEffect(() => {
     const host = ref.current;
-    if (!host) return;
+    if (!host || !enabled) return;
     let surface: GlassSurface | null = null;
     let alive = true;
     const offs: (() => void)[] = [];
