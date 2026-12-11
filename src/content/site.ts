@@ -12,7 +12,7 @@ export const nav = [
 
 export const contactCard = {
   heading: "Let's talk about what you're building.",
-  body: "Whether you're hiring for a team or building something from scratch, a quick chat is ~~usually~~ the fastest way to see if we should work together.",
+  body: "Hiring for an engineering team, or building a product or website? Book a quick call or copy my email. A short conversation is the fastest way to see if we should work together.",
   book: "Book a call",
   copy: "Copy",
   copied: "Copied",
@@ -27,5 +27,5 @@ export const meta = {
   url: "https://devayu.vercel.app",
   title: "Ayush Maurya (devayu) · Senior full stack engineer",
   description:
-    "Ayush Maurya, senior full stack engineer in India (5+ years) who also designs. Building travel booking systems at Pilot; previously four years of healthcare software at MphRx and agilon Health.",
+    "Ayush Maurya, senior full stack engineer in India (5+ years) who also designs. Travel booking systems at Pilot, four years of healthcare software at MphRx and agilon Health, plus client websites and web apps.",
 };

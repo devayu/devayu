@@ -22,8 +22,8 @@ export const fragmentsPage = {
   empty: {
     no: "00",
     state: "Sorting",
-    title: "Still organizing this shelf",
-    body: "Nothing's up here just yet. I'm going through what I've saved and will start dropping entries in as I clean them up.",
+    title: "Nothing filed here yet",
+    body: "I'm still sorting through my notes and bookmarks. Entries will start showing up here as I publish them.",
     tags: "Notes, quotes, images",
   },
 };

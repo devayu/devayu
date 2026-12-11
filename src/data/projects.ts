@@ -10,7 +10,7 @@ export const projects: Project[] = [
     title: "Beacon",
     kind: "Accessibility SaaS",
     description:
-      "Scans your site for accessibility issues and actually tells you what to fix first, instead of dumping a scary wall of errors.",
+      "Scans your site for accessibility issues and tells you what to fix first, instead of dumping a wall of errors.",
     record: [
       "Real browser scanning with Playwright and axe-core across WCAG 2.0, 2.1, and 2.2.",
       "Redis-backed background queues so heavy scans never block the web app.",

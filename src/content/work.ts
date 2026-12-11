@@ -74,7 +74,7 @@ export const projectStories: Record<string, ProjectStory> = {
   // apps/ai-engine (worker/ai-worker.ts, services/priority-scorer.ts, utils/prompt.ts).
   beacon: {
     overview:
-      "Most accessibility tools dump a scary wall of errors on you and leave you guessing where to start. Beacon scans the pages you care about and puts every violation in priority order, with a plain-English explanation, a concrete technical fix, and a score for what ~~actually~~ matters most. I'm still actively building it.",
+      "Most accessibility tools dump a wall of errors on you and leave you guessing where to start. Beacon scans the pages you care about and puts every violation in priority order, with a plain-English explanation, a concrete fix, and a score for what matters most. I'm still actively building it.",
     how: [
       {
         title: "Three apps, one repo",
@@ -137,7 +137,7 @@ export const projectStories: Record<string, ProjectStory> = {
     how: [
       {
         title: "SDK, app, and an earlier backend",
-        body: "The repo holds the React SDK, a Next.js app that handles both the dashboard and ingest API, and the Express + Drizzle backend I started out with. Partway through I folded the API directly into Next.js route handlers and server actions with Prisma on Postgres. It's ~~much~~ simpler to ship.",
+        body: "The repo holds the React SDK, a Next.js app that handles both the dashboard and ingest API, and the Express + Drizzle backend I started out with. Partway through I folded the API directly into Next.js route handlers and server actions with Prisma on Postgres, which made it simpler to ship and maintain.",
       },
       {
         title: "The React SDK",
@@ -192,7 +192,7 @@ export const projectStories: Record<string, ProjectStory> = {
       },
       {
         title: "Tailored layouts per project type",
-        body: "A brand identity, a printable, and a digital artwork ~~really~~ shouldn't be squeezed into the same rigid template. Each kind of work gets its own layout, and larger projects can branch into sub-pages of their own.",
+        body: "A brand identity, a printable, and a digital artwork don't belong in the same rigid template. Each kind of work gets its own layout, and larger projects can branch into sub-pages of their own.",
       },
       {
         title: "An admin portal built for her",
@@ -208,34 +208,34 @@ export const projectStories: Record<string, ProjectStory> = {
   // response headers (Next.js on Vercel); Tailwind from its class names.
   "kalasa-tech": {
     overview:
-      "Kalasa Tech connects companies with offshore engineering teams and delivery talent. I designed and built their landing site as a crisp, single-page story explaining what they do, how they deliver, and how to reach them cleanly from phone to desktop.",
+      "Kalasa Tech connects companies with offshore engineering teams. They needed a single clear page a busy buyer could scan in under a minute to see what they build, how their delivery process works, and how to get in touch.",
     how: [
       {
-        title: "One page, four clear beats",
-        body: "Opens with their line ('Bridging ideas to execution') beside a custom drawn delivery pipeline, walks through six capability areas from product engineering to legacy modernisation, explains how they work, and closes with a direct call to talk.",
+        title: "Built to scan in four beats",
+        body: "Opens with 'Bridging ideas to execution' beside a custom drawn delivery pipeline so visitors grasp their model right away, then moves through six capability areas, how their teams operate, and a direct closing CTA.",
       },
       {
-        title: "Fast, server-rendered HTML",
-        body: "Built with Next.js and Tailwind CSS on Vercel, so every heading and detail arrives straight in the initial HTML without waiting on client-side loading.",
+        title: "Server-rendered speed on Vercel",
+        body: "Built with Next.js and Tailwind CSS so every heading and detail arrives straight in the initial HTML, keeping mobile loads fast and search indexing clean.",
       },
     ],
   },
 
   "a1-associates": {
     overview:
-      "A1 Associates is an IT and business consulting firm. I designed and built a focused one-page landing site that introduces who they are, lays out their services and solutions clearly, and makes getting in touch effortless on any screen.",
+      "A1 Associates is an IT and business consulting firm that needed a credible web presence people could find by name and read cleanly on a phone. I designed and built a focused one-page site covering who they are, what they offer, and how to reach them.",
     how: [
       {
-        title: "Structured for quick scanning",
-        body: "Leads with 'Crafting solutions, building futures', followed by an About section, their seven core services, a five-solution carousel, and a closing contact section with a form and direct email.",
+        title: "Clear hierarchy without clutter",
+        body: "Organizes seven core services and a five-solution carousel under a clean intro and About section, ending in a direct contact form and email so prospects never have to hunt for a way to reach out.",
       },
       {
-        title: "Clean Next.js delivery",
-        body: "Shipped on Next.js and Vercel with static HTML out of the box so pages load fast on mobile connections.",
+        title: "Fast static delivery",
+        body: "Built on Next.js and hosted on Vercel as pre-rendered HTML so pages open quickly even on slow mobile connections.",
       },
       {
         title: "Search fundamentals that worked",
-        body: "Set up proper metadata, keywords, robots.txt, and a sitemap, helping the company land in the top 5 Google results for its own name.",
+        body: "Set up proper metadata, keywords, robots.txt, and a sitemap. That SEO groundwork put the company into the top 5 Google results for its own name.",
       },
     ],
   },

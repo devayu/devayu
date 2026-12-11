@@ -7,7 +7,7 @@ export const aboutPage = {
   n: "03",
   title: "About",
   intro:
-    "I'm Ayush, a senior full stack engineer based in India, with 5+ years of building software from the ground up and keeping it running in production. I like owning a problem the whole way through, from the first messy question to watching how it holds up once real people rely on it.\n\nI ~~really~~ care about how things look and feel too, which is why I often end up building design systems or designing the sites I ship for clients. Right now I work remotely at Pilot on a travel booking product; before that, I spent four years in healthcare software at MphRx and agilon Health.",
+    "I'm Ayush, a senior full stack engineer based in India with 5+ years in production. I like owning a problem from the first messy question to how it holds up once real people rely on it.\n\nI care ~~a lot~~ about how software looks and feels, which is why I often end up building design systems or designing the sites I ship for clients. Right now I work remotely at Pilot on a travel booking product. Before that, I spent four years in healthcare software at MphRx and agilon Health.",
 
   experience: {
     heading: "Experience",

@@ -6,7 +6,7 @@ export const contactPage = {
   n: "05",
   title: "Contact",
   intro:
-    "Tell me what you're working on, whether it's a role, a product, or ~~just~~ a half-formed idea, and I'll tell you honestly how I'd approach it.",
+    "Tell me what you're working on, from an open engineering role to a product or ~~half-formed~~ site idea, and I'll tell you honestly how I'd approach it.",
 
   /** After the intro; the company comes from src/data/work.ts (the current job). */
   now: (company: string) => `Right now I'm working as a senior full stack engineer at ${company}.`,

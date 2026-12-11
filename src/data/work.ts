@@ -12,8 +12,8 @@ export const workExperience: WorkExperience[] = [
     place: "Remote",
     summary: "Stopped booking fraud, unified permissions across 4 repos, and rebuilt the hotel booking engine",
     description: [
-      { topic: "How I work", text: "I own big pieces of the product end to end: figuring out the real problem, designing the system, splitting work across the team, shipping it, and keeping an eye on how it behaves in production." },
-      { topic: "Fraud check", text: "Built a multi-stage fraud check that weighs **50+ behavioural and transactional signals** across browsing, sign-in, and payment, routing grey-area cases to a human reviewer with all the evidence attached. It stopped an **estimated $15K–$20K** in booking fraud within its first six months." },
+      { topic: "How I work", text: "I own big features from the first spec to production: scoping the problem, designing the architecture, splitting work across the team, and watching how it behaves after launch." },
+      { topic: "Fraud check", text: "Built a multi-stage fraud check that weighs **50+ behavioural and transactional signals** across browsing, sign-in, and payment. Grey-area cases go to a human reviewer with all the evidence attached. It stopped an **estimated $15K–$20K** in booking fraud within its first six months." },
       { topic: "Permissions", text: "Designed an authorization model inspired by Google's Zanzibar so access can be controlled down to a single resource, shared across **4 repositories** (backend, web, and mobile)." },
       { topic: "Booking engine", text: "Re-architected the hotel booking engine into small, traceable async steps. When a room sells out mid-checkout, it recovers automatically and offers alternative rooms and rates instead of hitting the user with an error." },
       { topic: "Design system", text: "Built a shared design system for web and mobile straight from Figma tokens, so both apps pull from one source of truth for themes, styles, and icons." },
@@ -49,15 +49,15 @@ export const workExperience: WorkExperience[] = [
     from: "Mar 2023",
     to: "Oct 2025",
     place: "Gurugram, India",
-    summary: "Broke a legacy Groovy monolith into Spring Boot services and built a clinical review tool",
+    summary: "Broke a legacy Groovy monolith into Spring Boot services (60% faster) and built a clinical review tool",
     description: [
       { topic: "Microservices", text: "Rebuilt a legacy Groovy monolith into Spring Boot microservices. It ran **60% faster** and could finally scale horizontally." },
-      { topic: "Clinical review", text: "Built a React module that made reviewing clinical conditions much faster for care teams, contributing to an **estimated $10M** in revenue." },
-      { topic: "Scheduled jobs", text: "Replaced an over-complicated Kafka pipeline with scheduled Spring Boot jobs, making processing **50% faster** and far simpler to operate." },
+      { topic: "Clinical review", text: "Built a React module that sped up clinical condition reviews for care teams, supporting an **estimated $10M** in revenue." },
+      { topic: "Scheduled jobs", text: "Replaced an over-complicated Kafka pipeline with scheduled Spring Boot jobs. Processing ran **50% faster** and became far easier to operate." },
       { topic: "Recognition", text: "Received the CTO Recognition Award in 2024 for high-impact backend engineering." },
       { topic: "How I got here", text: "Joined when agilon Health acquired MphRx in Mar 2023 as a Software Engineer, and was promoted to Senior Software Engineer in Jul 2024." },
     ],
-    mark: { value: "60%", label: "faster" },
+    mark: { value: "$10M", label: "est. revenue impact" },
     shows: [
       {
         drawing: "services",
@@ -67,12 +67,12 @@ export const workExperience: WorkExperience[] = [
       {
         drawing: "review",
         title: "Clinical review module",
-        line: "A React workflow that sped up reviewing clinical conditions, contributing to an **estimated $10M** in revenue.",
+        line: "A React workflow that sped up clinical condition reviews, behind an **estimated $10M** in revenue.",
       },
       {
         drawing: "jobs",
         title: "Kafka to scheduled jobs",
-        line: "Swapped a heavy Kafka pipeline for scheduled Spring Boot jobs. **50% faster** and way simpler to maintain.",
+        line: "Swapped a heavy Kafka pipeline for scheduled Spring Boot jobs. **50% faster** and simpler to maintain.",
       },
     ],
     alsoTitle: "Also",
