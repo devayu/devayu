@@ -7,7 +7,7 @@ export const workExperience: WorkExperience[] = [
     id: "pilot",
     company: "Pilot",
     role: "Senior Software Engineer, Full Stack",
-    from: "Oct 2025",
+    from: "Nov 2025",
     to: null,
     place: "Remote",
     summary: "Stopped booking fraud, unified permissions across 4 repos, and rebuilt the hotel booking engine",
@@ -86,6 +86,7 @@ export const workExperience: WorkExperience[] = [
     from: "Oct 2021",
     to: "Mar 2023",
     place: "Gurugram, India",
+    note: "acquired by agilon Health",
     summary: "Merged separate iOS and Android apps into one shared React Native codebase",
     description: [
       { topic: "React Native", text: "Helped migrate separate native iOS and Android apps into one shared React Native codebase. **Build times dropped sharply**, features stopped being written twice, and both apps finally reached **full feature parity**." },

@@ -63,7 +63,10 @@ export default function Hero() {
                   <span className="tide-from">{w.to ? span(w) : `Since ${w.from}`}</span>
                   <span className="tide-where">
                     <span className="tide-title">{w.company}</span>
-                    <span className="tide-role">{w.role}</span>
+                    <span className="tide-role">
+                  {w.role}
+                  {w.note ? <span className="tide-note"> · {w.note}</span> : null}
+                </span>
                   </span>
                   <span className="tide-what">{w.summary}</span>
                   {w.mark ? (

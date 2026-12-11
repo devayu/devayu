@@ -42,6 +42,8 @@ export interface WorkExperience {
   /** null while current. */
   to: string | null;
   place?: string;
+  /** A short aside printed after the role on the job tables ("acquired by agilon Health, Mar 2023"). */
+  note?: string;
   /** One line for tables. */
   summary: string;
   /** Wrap a phrase in **double asterisks** to highlight it. A line can carry a short topic name,

@@ -20,13 +20,12 @@ export const contactCard = {
 
 export const footer = {
   colophon: "Designed and built by me with Next.js and a custom WebGL2 water shader. Set in Host Grotesk and Caveat.",
-  mobileNote: "Best viewed on desktop for the full water and interactive diagrams.",
+  mobileNote: "The water and diagrams respond to a mouse too, if you want to play on a bigger screen.",
 };
 
 // phones, first landing: shown in the header's clock slot for a few seconds
-export const headerNote = "Best on a bigger screen";
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://devayu.vercel.app").replace(/\/+$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.ayushmaurya.in").replace(/\/+$/, "");
 
 export const meta = {
   siteName: "Ayush Maurya",
