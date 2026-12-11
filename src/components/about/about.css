@@ -193,12 +193,8 @@
   }
   .about-place {
     grid-area: place;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.5em;
-  }
-  .about-place > :not(:last-child)::after {
-    content: ",";
+    display: grid;
+    gap: 0.15rem;
   }
   .about-toggle-cell {
     grid-area: toggle;
@@ -370,12 +366,12 @@
 }
 .about-more > summary {
   position: absolute;
-  top: 0.75rem;
+  top: 0.45rem;
   right: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  min-height: 32px;
+  min-height: 44px;
   font-weight: 500;
   cursor: pointer;
   list-style: none;

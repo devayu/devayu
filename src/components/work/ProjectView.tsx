@@ -41,8 +41,10 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
   return (
     <a className="project-link" href={href} target="_blank" rel="noreferrer">
       <span className="project-link-label">{label}</span>
-      <span className="project-link-host">{host(href)}</span>
-      <Arrow />
+      <span className="project-link-dest">
+        <span className="project-link-host">{host(href)}</span>
+        <Arrow />
+      </span>
       <span className="sr-only">{c.newTab}</span>
     </a>
   );
@@ -186,9 +188,14 @@ export default function ProjectView({ project: p }: { project: Project }) {
         ) : (
           <div className="project-pending">
             {p.id === "beacon" ? (
-              <div className="project-beacon-diagram">
-                <BeaconDiagram />
-              </div>
+              <>
+                <div className="project-beacon-diagram">
+                  <BeaconDiagram />
+                </div>
+                <p className="ai-diagram-hint" aria-hidden="true">
+                  Scroll diagram →
+                </p>
+              </>
             ) : null}
             <p className="project-pending-text">
               <Highlight text={c.noScreenshot(p.title)} />
@@ -201,8 +208,10 @@ export default function ProjectView({ project: p }: { project: Project }) {
                 rel="noreferrer"
               >
                 <span className="project-link-label">{c.repoLink}</span>
-                <span className="project-link-host">{host(p.githubLink)}</span>
-                <Arrow />
+                <span className="project-link-dest">
+                  <span className="project-link-host">{host(p.githubLink)}</span>
+                  <Arrow />
+                </span>
                 <span className="sr-only">{c.newTab}</span>
               </a>
             ) : null}

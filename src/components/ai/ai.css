@@ -186,7 +186,7 @@
 .ai-case-inkbar {
   position: absolute;
   left: 0;
-  bottom: -1px;
+  top: 0;
   width: 1px;
   height: 2px;
   background: var(--color-water);
@@ -1151,6 +1151,13 @@
   border-top: 1px solid var(--color-rule);
   border-bottom: 1px solid var(--color-rule);
 }
+.ai-diagram-hint {
+  display: none;
+  margin: -0.6rem 0 0;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  letter-spacing: 0.02em;
+}
 .ai-dg-beacon {
   max-height: 260px;
 }
@@ -1340,8 +1347,26 @@
 }
 
 @media (max-width: 760px) {
+  .ai-case-tabs {
+    gap: 0.25rem 1.5rem;
+  }
+  .ai-case-tab {
+    font-size: var(--text-body);
+  }
+  .ai-mode-switch {
+    width: 100%;
+    max-width: 24rem;
+  }
+  .ai-mode-btn {
+    padding: 0 0.65rem;
+    font-size: 0.8125rem;
+  }
   .ai-beacon-diagram {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ai-diagram-hint {
+    display: block;
   }
   .ai-dg-beacon {
     min-width: 44rem;
@@ -1398,6 +1423,13 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .ai-mode-btn {
+    padding: 0 0.45rem;
+    font-size: 0.75rem;
   }
 }
 

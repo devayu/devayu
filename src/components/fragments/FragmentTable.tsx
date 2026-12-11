@@ -2,8 +2,7 @@
 
 import Highlight from "@/components/Highlight";
 import { fragmentsPage as c } from "@/content/fragments";
-import { useRef, useState } from "react";
-import { useWaterSurface } from "../water/Water";
+import { useState } from "react";
 import { type Fragment, printDate } from "./fragment";
 
 function Head() {
@@ -18,36 +17,31 @@ function Head() {
   );
 }
 
-// No entries: the table still stands, with one row that prints its state, and
-// the still water under it owns the sheet.
+// No entries: the table still stands, with one row that prints its state;
+// the closing ContactCard's water sits right below it without a double seam.
 function Restocking() {
-  const sea = useRef<HTMLDivElement>(null);
-  useWaterSurface(sea, "sea");
   return (
-    <>
-      <div className="tide frag-tide">
-        <Head />
-        <ol className="tide-rows">
-          <li className="tide-row frag-row frag-row-empty">
-            <span className="tide-no">{c.empty.no}</span>
-            <span className="tide-from frag-date">{c.empty.state}</span>
-            <div className="frag-body">
-              <h3 className="tide-where frag-title">
-                <span className="rise">
-                  <span>{c.empty.title}</span>
-                </span>
-              </h3>
-              <p className="tide-what frag-note">
-                <Highlight text={c.empty.body} />
-              </p>
-            </div>
-            <span className="tide-state frag-tags">{c.empty.tags}</span>
-            <span aria-hidden />
-          </li>
-        </ol>
-      </div>
-      <div ref={sea} className="frag-sea" data-water-surface aria-hidden />
-    </>
+    <div className="tide frag-tide">
+      <Head />
+      <ol className="tide-rows">
+        <li className="tide-row frag-row frag-row-empty">
+          <span className="tide-no">{c.empty.no}</span>
+          <span className="tide-from frag-date">{c.empty.state}</span>
+          <div className="frag-body">
+            <h3 className="tide-where frag-title">
+              <span className="rise">
+                <span>{c.empty.title}</span>
+              </span>
+            </h3>
+            <p className="tide-what frag-note">
+              <Highlight text={c.empty.body} />
+            </p>
+          </div>
+          <span className="tide-state frag-tags">{c.empty.tags}</span>
+          <span aria-hidden />
+        </li>
+      </ol>
+    </div>
   );
 }
 

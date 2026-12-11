@@ -102,6 +102,9 @@ export default function AiView() {
           <div className="ai-beacon-diagram">
             <BeaconDiagram />
           </div>
+          <p className="ai-diagram-hint" aria-hidden="true">
+            Scroll diagram →
+          </p>
 
           <BeaconTideTable />
         </article>

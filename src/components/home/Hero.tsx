@@ -62,7 +62,7 @@ export default function Hero() {
                   <span className="tide-no">{String(i + 1).padStart(2, "0")}</span>
                   <span className="tide-from">{w.to ? span(w) : `Since ${w.from}`}</span>
                   <span className="tide-where">
-                    {w.company}
+                    <span className="tide-title">{w.company}</span>
                     <span className="tide-role">{w.role}</span>
                   </span>
                   <span className="tide-what">{w.summary}</span>

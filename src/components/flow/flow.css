@@ -104,6 +104,18 @@ html.flow-route {
   font-weight: 600;
 }
 @media (max-width: 700px) {
+  .flow-trail {
+    gap: 0.2rem;
+  }
+  .flow-home {
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 0.4rem;
+    margin-inline: -0.4rem;
+  }
+  .flow-trail > a + a::before {
+    margin-right: 0.4rem;
+  }
   .flow-home-t {
     position: absolute;
     width: 1px;

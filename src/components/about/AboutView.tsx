@@ -115,7 +115,7 @@ function Experience() {
                     <span className="tide-no">{pad(i + 1)}</span>
                     <span className="tide-from">{w.to ? span(w) : `${c.since} ${w.from}`}</span>
                     <span className="tide-where">
-                      {w.company}
+                      <span className="tide-title">{w.company}</span>
                       <span className="tide-role">{w.role}</span>
                     </span>
                     <span className="about-place">
@@ -210,7 +210,7 @@ function Recognition() {
             >
               <span className="tide-no">{pad(i + 1)}</span>
               <span className="tide-where">
-                {r.what}
+                <span className="tide-title">{r.what}</span>
                 {r.sub ? <span className="tide-role">{r.sub}</span> : null}
               </span>
               <span className="tide-what">{r.where}</span>
