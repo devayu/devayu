@@ -1,5 +1,12 @@
 import SiteShell from "@/components/site/SiteShell";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description: "This page could not be found on Ayush Maurya's portfolio.",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (

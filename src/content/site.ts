@@ -22,9 +22,13 @@ export const footer = {
   colophon: "Designed and built by me with Next.js and a custom WebGL2 water shader. Set in Host Grotesk and Caveat.",
 };
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://devayu.vercel.app").replace(/\/+$/, "");
+
 export const meta = {
   siteName: "Ayush Maurya",
-  url: "https://devayu.vercel.app",
+  handle: "devayu",
+  twitterHandle: "@idntkno_w",
+  url: siteUrl,
   title: "Ayush Maurya (devayu) · Senior full stack engineer",
   description:
     "Ayush Maurya, senior full stack engineer in India (5+ years) who also designs. Travel booking systems at Pilot, four years of healthcare software at MphRx and agilon Health, plus client websites and web apps.",
