@@ -13,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
   title,
   description,
   path: "/%E2%88%85",
+  noIndex: true,
 });
 
 async function load(): Promise<TransformedNotionItem[]> {
