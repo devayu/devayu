@@ -5,16 +5,17 @@
 export const contactPage = {
   n: "05",
   title: "Contact",
-  intro: "Tell me what you're building, and I'll tell you how I'd approach it.",
+  intro:
+    "Tell me what you're working on, whether it's a role, a product, or ~~just~~ a half-formed idea, and I'll tell you honestly how I'd approach it.",
 
   /** After the intro; the company comes from src/data/work.ts (the current job). */
-  now: (company: string) => `Right now I'm a senior full stack engineer at ${company}.`,
+  now: (company: string) => `Right now I'm working as a senior full stack engineer at ${company}.`,
 
   channels: {
     n: "01",
-    heading: "Elsewhere",
-    columns: { no: "No.", name: "Channel", what: "For", at: "Address" },
-    whereLabel: "Where I am",
+    heading: "Find me elsewhere",
+    columns: { no: "No.", name: "Channel", what: "What's there", at: "Address" },
+    whereLabel: "My local time",
   },
 
   /** Opens in a new tab: said to screen readers after each outside link. */

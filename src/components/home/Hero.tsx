@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import CopyEmail from "../site/CopyEmail";
 import { useWaterSurface } from "../water/Water";
 import "./home.css";
+import Highlight from "@/components/Highlight";
 import SignalButton from "@/components/glass/SignalButton";
 
 // The first screen: the claim, who and where, the action, and the record set as
@@ -26,7 +27,9 @@ export default function Hero() {
           {home.claim}
         </h1>
         <div className="hero-side">
-          <p className="hero-intro">{home.intro}</p>
+          <p className="hero-intro">
+            <Highlight text={home.intro} />
+          </p>
           <div className="hero-actions">
             <SignalButton href={personalInfo.calendarLink}>{contactCard.book}</SignalButton>
             <CopyEmail />

@@ -1,3 +1,4 @@
+import { plainText } from "@/components/Highlight";
 import ContactCard from "@/components/site/ContactCard";
 import CategoryView from "@/components/work/CategoryView";
 import { categories } from "@/data/projects";
@@ -7,7 +8,7 @@ const category = categories.find((c) => c.id === "product")!;
 
 export const metadata: Metadata = {
   title: category.label,
-  description: category.intro,
+  description: plainText(category.intro),
   alternates: { canonical: "/work/products" },
 };
 

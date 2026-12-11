@@ -1,3 +1,4 @@
+import Highlight from "../Highlight";
 import WaterRule from "../water/WaterRule";
 
 // The head of every inner page: the page's number (shared with the nav), its
@@ -17,6 +18,7 @@ export default function PageHeader({
   /** The tide line under the head. Off where a sea starts right below (its shore is the line). */
   rule?: boolean;
 }) {
+  const paragraphs = intro ? intro.split(/\n\n+/) : [];
   return (
     <header className="page-head">
       <p className="page-head-n" aria-hidden>
@@ -27,7 +29,11 @@ export default function PageHeader({
           <span>{title}</span>
         </span>
       </h1>
-      {intro ? <p className="page-head-intro">{intro}</p> : null}
+      {paragraphs.map((p, i) => (
+        <p key={i} className="page-head-intro">
+          <Highlight text={p} />
+        </p>
+      ))}
       {children}
       {rule ? <WaterRule /> : null}
     </header>

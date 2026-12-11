@@ -1,18 +1,15 @@
-import { codeFont } from "@/components/ai/fonts";
-import Terminal from "@/components/ai/Terminal";
+import Highlight from "@/components/Highlight";
 import "@/components/ai/ai.css";
 import { aiPage } from "@/content/ai";
-import { sessions } from "@/content/ai-sessions";
 import Link from "next/link";
 
-// The home page's way into /ai: the head row, then two columns like every home band: one line on
-// what it is, and a real session in ink on the page (the way /ai writes its sessions), shown whole
-// as evidence rather than playing; Replay plays it. The session is an excerpt: it starts at the
-// agent's first move, so the window shows the work rather than my long opening prompt.
+// The home page's entry into /ai: sharp one-line thesis beside the four-phase Tide Table,
+// matching the site's exact .tide grammar (4ch muted numbers, --text-entry titles, hairlines).
 export default function AiBand() {
   const b = aiPage.band;
+  const phases = aiPage.workflow.phases;
   return (
-    <section className={`band ai ${codeFont.variable}`} aria-labelledby="ai-band-h" data-rise-scope>
+    <section className="band ai" aria-labelledby="ai-band-h" data-rise-scope>
       <div className="band-head ai-band-head">
         <h2 id="ai-band-h" className="band-title">
           <span className="rise">
@@ -24,8 +21,24 @@ export default function AiBand() {
         </Link>
       </div>
       <div className="ai-band-grid">
-        <p className="ai-band-line">{b.line}</p>
-        <Terminal session={sessions.plan} fromLine={b.fromLine} compact surface staticOnMount />
+        <p className="ai-band-line">
+          <Highlight text={b.line} />
+        </p>
+        <div className="tide ai-band-tide">
+          <ol className="tide-rows">
+            {phases.map((ph) => (
+              <li key={ph.n}>
+                <Link href="/ai#workflow" className="tide-row ai-band-row">
+                  <span className="tide-no">{ph.n}</span>
+                  <span className="tide-where">{ph.name}</span>
+                  <span className="tide-what ai-band-sum">
+                    <Highlight text={ph.summary} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

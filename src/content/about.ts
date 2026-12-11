@@ -7,7 +7,7 @@ export const aboutPage = {
   n: "03",
   title: "About",
   intro:
-    "I'm a senior full stack engineer with 5+ years of work behind me. I like owning a piece of work the whole way, from figuring out the problem to seeing how it holds up once it's live. I care how things look and feel too, which is why I end up building design systems and designing the sites I make for clients. Right now I'm at Pilot, working remotely on a travel booking product. Before that I spent four years in healthcare software, starting at MphRx and staying on when agilon Health acquired it. I live and work in India.",
+    "I'm Ayush, a senior full stack engineer based in India, with 5+ years of building software from the ground up and keeping it running in production. I like owning a problem the whole way through, from the first messy question to watching how it holds up once real people rely on it.\n\nI ~~really~~ care about how things look and feel too, which is why I often end up building design systems or designing the sites I ship for clients. Right now I work remotely at Pilot on a travel booking product; before that, I spent four years in healthcare software at MphRx and agilon Health.",
 
   experience: {
     heading: "Experience",
@@ -15,8 +15,8 @@ export const aboutPage = {
     columns: { no: "No.", from: "When", where: "Company", place: "Place", mark: "Impact" },
     since: "Since",
     time: { "full-time": "Full-time", "part-time": "Part-time" },
-    also: "Also built",
-    detail: "Everything I did here",
+    also: "Also shipped here",
+    detail: "Read the full breakdown",
   },
 
   recognition: {
@@ -28,8 +28,8 @@ export const aboutPage = {
   skills: {
     heading: "Skills",
     coreLabel: "What I reach for most",
-    columns: { no: "No.", group: "Group", items: "Tools" },
-    groupsLabel: "And the rest, by area",
+    columns: { no: "No.", group: "Area", items: "Tools" },
+    groupsLabel: "The rest of my toolkit",
   },
 };
 

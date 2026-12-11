@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "How I work with AI",
   description:
-    "How Ayush Maurya works with AI: the loop he runs with Claude Code, the skills and workflows he uses, real sessions from building his site, and the AI he has built into products.",
+    "How Ayush Maurya works with AI as a harness: owning the problem, architecture, and final bar while steering agents across real projects, plus AI systems built into products.",
   alternates: { canonical: "/ai" },
 };
 

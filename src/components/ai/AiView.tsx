@@ -1,51 +1,55 @@
-import { aiLinks, aiPage } from "@/content/ai";
-import { sessions } from "@/content/ai-sessions";
+import Highlight from "@/components/Highlight";
+import PageHeader from "@/components/site/PageHeader";
+import { aiPage } from "@/content/ai";
 import Link from "next/link";
 import { BeaconDiagram, TripLayerDiagram, VideoTripDiagram } from "./AiDiagrams";
+import { SplitTideTable, ToolsTideTable } from "./AiTideTables";
+import PracticeCases from "./PracticeCases";
+import SeaBand from "./SeaBand";
+import WorkflowExplorer from "./WorkflowExplorer";
 import "./ai.css";
 import { codeFont } from "./fonts";
-import PageHeader from "@/components/site/PageHeader";
-import SeaBand from "./SeaBand";
-import Terminal from "./Terminal";
-import WorkflowExplorer from "./WorkflowExplorer";
 
-// /ai, in the same format as every inner page, with the taste skill's software plan for the rest:
-//   the page head (number, title, intro), then a real session floating on the sea
-//   workflow (paper): the flow drawing as the way through nine steps, the chosen step's details under it
-//   tools (sea): a table with each tool's real icon and when I use it
-//   built (paper): three pieces of AI I've built, side by side
-// then the contact card on its own sea.
+// /ai, in the exact inner-page grammar shared with /work, /about, and /:
+//   White: PageHeader (pure, untouched — ends cleanly where the opening sea begins)
+//   Water: In practice (real worked cases on live WebGL water, in .tide table grammar)
+//   White: How a feature ships (Overview / Technical toggle in .band-head, diagram + tour,
+//          followed by Where I draw the line as a .tide sub-table, mirroring /about Skills)
+//   Water: Tools I work in (.tide table on live WebGL water)
+//   White: AI I've built into products (3-column authored ink & water drawings, mirroring /about)
+// followed by ContactCard (Water) and FooterScene (White mountain -> Water sea).
 
 const P = aiPage;
-
-
 
 export default function AiView() {
   return (
     <div className={`ai ${codeFont.variable}`}>
-      {/* the page head, as on every inner page; it ends where the sea begins */}
+      {/* 0. Pure PageHeader — identical proportions to /work and /about */}
       <PageHeader n={P.n} title={P.title} intro={P.intro} rule={false} />
 
-      {/* a real session, floating on the water */}
-      <SeaBand className="ai-open" label="A real session">
-        <Terminal session={sessions.verify} />
-      </SeaBand>
-
-      {/* the workflow: the whole flow, then nine steps in three phases */}
-      <section className="band ai-flow-band" id="workflow" aria-labelledby="ai-flow-h" data-rise-scope>
-        <div className="band-head">
-          <h2 id="ai-flow-h" className="band-title">
+      {/* 1. Water: In practice (two real cases floating on live WebGL water) */}
+      <SeaBand className="ai-practice-sea" labelledBy="ai-practice-h">
+        <div className="band-head" id="practice">
+          <h2 id="ai-practice-h" className="band-title">
             <span className="rise">
-              <span>{P.workflow.heading}</span>
+              <span>{P.practice.heading}</span>
             </span>
           </h2>
         </div>
-        {/* the lead is in WorkflowExplorer: its words follow the map or the accordion */}
+        <p className="ai-lead">
+          <Highlight text={P.practice.lead} />
+        </p>
+        <PracticeCases />
+      </SeaBand>
+
+      {/* 2. White: How a feature ships (Overview / Technical toggle lives in .band-head) + Where I draw the line */}
+      <section className="band ai-flow-band" id="workflow" aria-labelledby="ai-flow-h" data-rise-scope>
         <WorkflowExplorer />
+        <SplitTideTable />
       </section>
 
-      {/* the tools, on the water, with their real icons */}
-      <SeaBand labelledBy="ai-tools-h">
+      {/* 3. Water: Tools I work in (standard .tide table on live WebGL water) */}
+      <SeaBand className="ai-tools-sea" labelledBy="ai-tools-h">
         <div className="band-head">
           <h2 id="ai-tools-h" className="band-title">
             <span className="rise">
@@ -53,50 +57,11 @@ export default function AiView() {
             </span>
           </h2>
         </div>
-        <div className="ai-table ai-tools">
-          <div className="ai-table-head" aria-hidden>
-            <span className="label">{P.toolkit.columns.tool}</span>
-            <span className="label">{P.toolkit.columns.when}</span>
-            <span className="label">{P.toolkit.columns.for}</span>
-          </div>
-          <ul>
-            {P.toolkit.rows.map((r) => {
-              const icon = P.icons[r.tool];
-              const name = (
-                <>
-                  {icon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="ai-tool-ic" src={icon} alt="" width={28} height={28} />
-                  ) : (
-                    <span className="ai-tool-ic ai-tool-ic-none" aria-hidden />
-                  )}
-                  {r.tool}
-                </>
-              );
-              return (
-                <li key={r.tool}>
-                  <span className="ai-tool-name">
-                    {aiLinks[r.tool] ? (
-                      <a href={aiLinks[r.tool]} target="_blank" rel="noreferrer">
-                        {name}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    ) : (
-                      name
-                    )}
-                  </span>
-                  <span className="ai-tool-when">{r.when}</span>
-                  <span className="ai-tool-for">{r.for}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="ai-tm">{P.trademarks}</p>
-        </div>
+        <ToolsTideTable />
       </SeaBand>
 
-      {/* what I've built with AI: three side by side */}
-      <section className="band" aria-labelledby="ai-built-h" data-rise-scope>
+      {/* 4. White: AI I've built into products (3-column drawings, mirroring /about WorkDrawings) */}
+      <section className="band ai-built-band" aria-labelledby="ai-built-h" data-rise-scope>
         <div className="band-head">
           <h2 id="ai-built-h" className="band-title">
             <span className="rise">
@@ -104,23 +69,34 @@ export default function AiView() {
             </span>
           </h2>
         </div>
-        <p className="ai-lead">{P.built.lead}</p>
+        <p className="ai-lead">
+          <Highlight text={P.built.lead} />
+        </p>
         <ul className="ai-built-row">
           <li className="ai-built-item">
             <BeaconDiagram />
-            <p className="ai-built-kind">{P.built.beacon.kind}</p>
+            <p className="ai-built-role">{P.built.beacon.role}</p>
             <h3 className="ai-built-name">{P.built.beacon.name}</h3>
-            <p className="ai-built-line">{P.built.beacon.line}</p>
+            <p className="ai-built-line">
+              <Highlight text={P.built.beacon.line} />
+            </p>
+            <p className="ai-built-flow">{P.built.beacon.flow}</p>
             <Link href={P.built.beacon.href} className="ai-built-link">
               {P.built.beacon.link}
+              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+                <path d="M2.5 6h7M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </Link>
           </li>
           {P.built.pilot.items.map((it) => (
             <li key={it.id} className="ai-built-item">
               {it.id === "video" ? <VideoTripDiagram /> : <TripLayerDiagram />}
-              <p className="ai-built-kind">{P.built.pilot.name}, the shape only</p>
+              <p className="ai-built-role">{P.built.pilot.role}</p>
               <h3 className="ai-built-name">{it.name}</h3>
-              <p className="ai-built-line">{it.line}</p>
+              <p className="ai-built-line">
+                <Highlight text={it.line} />
+              </p>
+              <p className="ai-built-flow">{it.flow}</p>
             </li>
           ))}
         </ul>

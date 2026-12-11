@@ -1,16 +1,18 @@
 /* ————————————————————————————————————————————————————————————————
-   /ai: how I work with AI. The site's tide-table grammar (hairline rows,
-   one figure per section, blue only for what moves) plus one new figure:
-   the terminal, which shows real sessions in the only monospace face on
-   the site.
+   /ai and home AiBand: built directly on the site's shared .page-head,
+   .band, .band-head, and .tide grammar (site.css) — matching /, /work,
+   and /about — with strict White -> Water -> White -> Water rhythm.
+   Motion follows web-animation-design: ease-out-quart enters, ~20%
+   faster ease-out-cubic exits, ease-in-out-cubic glides, GPU-only.
    ———————————————————————————————————————————————————————————————— */
 
 .ai {
-  --ai-term-bg: #0e1a24; /* the ink, as a terminal ground */
-  --ai-term-fg: #e6edf0;
-  --ai-term-dim: #8fa1ad; /* 6.1:1 on the terminal ground */
-  --ai-term-act: #8cc4e6; /* the agent's actions: the water, lit */
-  --ai-term-you: #f3f6f6;
+  --ease-enter: cubic-bezier(0.165, 0.84, 0.44, 1); /* ease-out-quart */
+  --ease-exit: cubic-bezier(0.215, 0.61, 0.355, 1); /* ease-out-cubic */
+  --ease-move: cubic-bezier(0.645, 0.045, 0.355, 1); /* ease-in-out-cubic */
+}
+.ai .page-head-intro {
+  max-width: 62ch;
 }
 
 .ai-lead {
@@ -18,181 +20,26 @@
   margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
   font-size: var(--text-lead);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
-/* ——— the terminal ——— */
-.ai-term {
-  margin: 0;
-  max-width: 64rem;
-  /* as a flex or grid item it may shrink to its box: without this its min-content width (the
-     transcript's longest line, unwrapped) pushes it past the box and the right edge is cut */
-  min-width: 0;
+.ai-sub {
+  margin: 0 0 1rem;
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.3;
 }
-.ai-term-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 44px;
-  padding: 0 0.5rem 0 1rem;
-  background: #1a2a36;
-  color: var(--ai-term-dim);
-  border-radius: 10px 10px 0 0;
-  font: 0.8125rem/1 var(--font-code), ui-monospace, monospace;
+
+.band.ai-flow-band {
+  padding-top: clamp(2.5rem, 4vw, 4rem);
 }
-.ai-term-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* real or example: said in the title bar, so nobody mistakes one for the other */
-.ai-term-kind {
-  display: inline-block;
-  margin-right: 0.6rem;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 0.6875rem;
-  vertical-align: 1px;
-}
-.ai-term-kind[data-kind="real"] {
-  color: var(--ai-term-act);
-}
-.ai-term-ctl {
-  display: flex;
-  gap: 0.25rem;
-  flex: none;
-}
-.ai-term-ctl button {
-  min-height: 36px;
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ai-term-fg);
-  font: inherit;
-  cursor: pointer;
-  transition: background-color var(--duration-short) var(--ease-swell);
-}
-.ai-term-ctl button:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-.ai-term-ctl button:focus-visible,
-.ai-term-lines:focus-visible {
-  outline: 2px solid var(--ai-term-act);
-  outline-offset: -2px;
-}
-.ai-term-lines {
-  /* positioned, so each line's offsetTop is measured from here when it follows the newest line */
+.ai-flow-band,
+.ai-practice-sea {
   position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.45rem;
-  max-height: clamp(18rem, 56vh, 32rem);
-  margin: 0;
-  padding: 1rem 1.1rem 1.4rem;
-  /* never a scroll box inside the scrolling page: the wheel always moves the page. While a session
-     plays, the view follows the newest line by itself, as a terminal does. No overscroll-behavior
-     here: `contain` + `overflow: hidden` makes a dead zone — the element overflows (so the browser
-     treats it as a scroller), cannot scroll itself, and refuses to chain to the page. */
-  overflow: hidden;
-  min-width: 0;
-  list-style: none;
-  background: var(--ai-term-bg);
-  color: var(--ai-term-fg);
-  border-radius: 0 0 10px 10px;
-  font: 0.8125rem/1.55 var(--font-code), ui-monospace, monospace;
-  scrollbar-color: #3a4c59 transparent;
-}
-.ai-term-lines ::selection {
-  background: #2f5f80;
-  color: #fff;
-}
-.ai-t {
-  display: grid;
-  grid-template-columns: 1.4ch minmax(0, 1fr);
-  column-gap: 0.9ch;
-  overflow-wrap: anywhere;
-  transition:
-    opacity 260ms var(--ease-swell),
-    translate 260ms var(--ease-swell);
-}
-/* each line's text wraps inside its cell: a long tool call or path breaks rather than widening the row */
-.ai-t > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.ai-t[data-hidden] {
-  opacity: 0;
-  translate: 0 4px;
-}
-.ai-t-mark {
-  color: var(--ai-term-fg);
-}
-/* Claude Code's dot, drawn (the mono face has no such glyph in every browser): ink for what the
-   agent says, blue for what it runs */
-.ai-t-dot::before {
-  content: "";
-  display: block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-top: 0.5em;
-  border-radius: 50%;
-  background: currentColor;
-}
-.ai-t-act {
-  color: var(--ai-term-act);
-}
-.ai-t-you {
-  color: var(--ai-term-dim);
-}
-.ai-t-dim {
-  color: var(--ai-term-dim);
-  padding-left: 1ch;
-}
-/* my prompt: a lit band across the terminal, as Claude Code shows it */
-.ai-t-row-prompt {
-  margin: 0.35rem -0.5rem 0.25rem;
-  padding: 0.45rem 0.5rem;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.07);
-}
-.ai-t-row-prompt:first-child {
-  margin-top: 0;
-}
-.ai-t-ptext {
-  color: var(--ai-term-you);
-}
-.ai-t-tool {
-  font-weight: 600;
-  color: var(--ai-term-act);
-}
-.ai-t-note {
-  color: var(--ai-term-dim);
-}
-.ai-t-note::before {
-  content: "· ";
-}
-.ai-t-out {
-  display: grid;
-  padding-left: 1ch;
-  color: var(--ai-term-dim);
-}
-.ai-t-out > span {
-  white-space: pre-wrap;
-}
-.ai-t-more {
-  font-style: normal;
-  opacity: 0.75;
-}
-.ai-t-gap {
-  grid-column: 1 / -1;
-  color: var(--ai-term-dim);
+  scroll-margin-top: calc(var(--head-h) + 1rem);
 }
 
-/* ——— the sea bands: the page's water, with things floating on it ——— */
+/* ——— live WebGL water bands (mirrors .hero-water + .hero-tide in home.css) ——— */
 .ai-sea-band {
   position: relative;
   padding: var(--spacing-band) var(--spacing-gutter);
@@ -206,16 +53,39 @@
 .ai-sea-inner {
   position: relative;
 }
-/* the tools table on the water: its rules and secondary text tuned for the sea */
-.ai-sea-band .ai-table-head,
-.ai-sea-band .ai-tools li {
-  border-color: rgb(14 26 36 / 0.16);
+.ai-sea-band .tide-head,
+.ai-sea-band .tide-row,
+.ai-sea-band .ai-case-tabs,
+.ai-sea-band .ai-case-foot {
+  border-color: rgb(14 26 36 / 0.24);
 }
-.ai-sea-band .ai-tool-for {
+.ai-sea-band .tide-head {
+  border-bottom-color: rgb(14 26 36 / 0.2);
+}
+.ai-sea-band .tide-no,
+.ai-sea-band .ai-case-goal,
+.ai-sea-band .ai-case-tab {
+  color: var(--quiet);
+}
+.ai-sea-band .tide-from {
+  color: var(--color-water-deep);
+}
+.ai-sea-band .tide-what,
+.ai-sea-band .ai-lead {
   color: var(--color-ink);
 }
+.ai-sea-band .tide-row:last-child {
+  border-bottom: 0;
+}
+.ai-sea-band .ai-case-tab[data-on] {
+  color: var(--color-ink);
+}
+.ai-sea-band .ai-case-tab::after,
+.ai-sea-band .ai-case-inkbar {
+  background: var(--color-water-deep);
+}
 
-/* ——— drawings ——— */
+/* ——— shared SVG drawing tokens (matches about.css .wf-*) ——— */
 .ai-dg {
   display: block;
   width: 100%;
@@ -226,13 +96,13 @@
   fill: none;
   stroke: var(--color-ink);
   stroke-width: 1.3;
-  stroke-opacity: 0.75;
+  stroke-opacity: 0.78;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .ai-thin {
   stroke-width: 1;
-  stroke-opacity: 0.4;
+  stroke-opacity: 0.42;
 }
 .ai-water {
   fill: none;
@@ -242,7 +112,7 @@
 }
 .ai-flow {
   stroke-dasharray: 7 6;
-  animation: ai-flow 1.6s linear infinite;
+  animation: ai-flow 1.8s linear infinite;
 }
 @keyframes ai-flow {
   to {
@@ -261,7 +131,7 @@
 }
 .ai-node-issue {
   fill: var(--color-water);
-  fill-opacity: 0.7;
+  fill-opacity: 0.75;
   stroke: none;
 }
 .ai-dg-label {
@@ -270,30 +140,418 @@
 }
 .ai-dg-name {
   fill: var(--color-ink);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
 }
-
-/* ——— how I work: the whole flow, then the steps ——— */
-/* the drawing and the chosen step: one piece, no rules between */
-.ai-flowmap {
-  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+.ai-dg-plug {
+  stroke: var(--color-ink);
+  stroke-width: 1.1;
+  stroke-opacity: 0.28;
+  transition:
+    stroke 150ms ease,
+    stroke-opacity 150ms ease;
 }
-/* before the client knows (no JS, or before hydration), a phone gets the map as a sideways strip
-   at a readable size rather than squeezed to a third; then WorkflowExplorer swaps in the accordion */
-@media (max-width: 760px) {
-  .ai-flowmap {
-    overflow-x: auto;
+.ai-node-tab[data-on] .ai-dg-plug {
+  stroke: var(--color-water);
+  stroke-opacity: 0.9;
+}
+.ai-dg-tool {
+  fill: var(--color-water-deep);
+  font-family: var(--font-code), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+.ai-dg-topo {
+  fill: var(--color-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+/* ——— 01. In practice (water SeaBand, .tide grammar) ——— */
+.ai-practice {
+  display: grid;
+  gap: 1.75rem;
+}
+.ai-case-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+.ai-case-inkbar {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 1px;
+  height: 2px;
+  background: var(--color-water);
+  transform-origin: left;
+  opacity: 0;
+  will-change: transform;
+  pointer-events: none;
+  transition: transform 240ms var(--ease-move);
+}
+.ai-case-tabs[data-ready="true"] .ai-case-inkbar {
+  opacity: 1;
+}
+.ai-case-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.65rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    transform 120ms var(--ease-exit);
+}
+.ai-case-tab:active {
+  transform: scale(0.98);
+}
+.ai-case-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-water);
+  scale: 0 1;
+  transform-origin: left;
+}
+.ai-case-tab[data-on] {
+  color: var(--color-ink);
+}
+.ai-case-tab[data-on]::after {
+  scale: 1 1;
+}
+.ai-case-tabs[data-ready="true"] .ai-case-tab::after {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-case-tab:hover {
+    color: var(--color-ink);
   }
-  .ai-flowmap .ai-dg-flow {
-    width: 56rem;
+}
+.ai-case-tab:focus-visible {
+  outline: 2px solid var(--color-water);
+  outline-offset: 3px;
+}
+.ai-case-tab-n {
+  font-size: var(--text-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-case-panels {
+  display: grid;
+}
+.ai-case-panel {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 150ms var(--ease-exit),
+    transform 160ms var(--ease-exit),
+    filter 150ms var(--ease-exit),
+    visibility 0s linear 160ms;
+}
+.ai-case-panel[data-pos="before"] {
+  transform: translateX(-12px);
+}
+.ai-case-panel[data-pos="after"] {
+  transform: translateX(12px);
+}
+.ai-case-panel[data-pos="active"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+  filter: none;
+  pointer-events: auto;
+  transition:
+    opacity 240ms var(--ease-enter) 35ms,
+    transform 250ms var(--ease-enter) 35ms,
+    filter 220ms var(--ease-enter) 35ms,
+    visibility 0s;
+}
+/* 3-beat directional stagger across intro, .tide rows, and footer (finishes <= 295ms) */
+.ai-case-panel .ai-case-intro,
+.ai-case-panel .ai-beat,
+.ai-case-panel .ai-case-foot {
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-exit),
+    transform 140ms var(--ease-exit);
+}
+.ai-case-panel[data-pos="before"] .ai-case-intro,
+.ai-case-panel[data-pos="before"] .ai-beat,
+.ai-case-panel[data-pos="before"] .ai-case-foot {
+  transform: translateX(-8px);
+}
+.ai-case-panel[data-pos="after"] .ai-case-intro,
+.ai-case-panel[data-pos="after"] .ai-beat,
+.ai-case-panel[data-pos="after"] .ai-case-foot {
+  transform: translateX(8px);
+}
+.ai-case-panel[data-pos="active"] .ai-case-intro {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 200ms var(--ease-enter) 25ms,
+    transform 210ms var(--ease-enter) 25ms;
+}
+.ai-case-panel[data-pos="active"] .ai-beat {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 190ms var(--ease-enter) calc(45ms + var(--beat-i, 0) * 26ms),
+    transform 200ms var(--ease-enter) calc(45ms + var(--beat-i, 0) * 26ms),
+    color var(--duration-short) var(--ease-swell);
+}
+.ai-case-panel[data-pos="active"] .ai-case-foot {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 190ms var(--ease-enter) 105ms,
+    transform 200ms var(--ease-enter) 105ms;
+}
+.ai-case-intro {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 68ch;
+}
+.ai-case-title {
+  margin: 0;
+  font-size: var(--text-entry);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ai-case-goal {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ai-beats-tide {
+  --cols: 4ch minmax(12rem, 0.9fr) minmax(0, 1.85fr);
+}
+.ai-beats-tide .tide-where {
+  font-size: calc(var(--text-entry) * 0.78);
+}
+.ai-beats-tide .tide-what {
+  max-width: 66ch;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ai-case-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-rule);
+}
+.ai-case-out {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.ai-case-commit {
+  font-family: var(--font-code), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-water-deep);
+}
+.ai-case-link {
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ——— 02. Workflow header (.band-head with right-aligned hairline capsule switcher) ——— */
+.band-head.ai-wf-band-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+.ai-wf-lead-stack {
+  display: grid;
+  max-width: 70ch;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.ai-wf-lead {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    opacity 150ms var(--ease-exit),
+    transform 150ms var(--ease-exit),
+    filter 150ms var(--ease-exit),
+    visibility 0s linear 150ms;
+}
+.ai-wf-lead[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  filter: none;
+  pointer-events: auto;
+  transition:
+    opacity 230ms var(--ease-enter) 40ms,
+    transform 230ms var(--ease-enter) 40ms,
+    filter 230ms var(--ease-enter) 40ms,
+    visibility 0s;
+}
+.ai-mode-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid rgb(14 26 36 / 0.28);
+  border-radius: 999px;
+  background: transparent;
+}
+.ai-mode-thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--color-ink);
+  transform: translateX(0);
+  will-change: transform;
+  pointer-events: none;
+  transition: transform 240ms var(--ease-move);
+}
+.ai-mode-switch[data-mode="technical"] .ai-mode-thumb {
+  transform: translateX(100%);
+}
+.ai-mode-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 240ms var(--ease-move),
+    transform 120ms var(--ease-exit);
+}
+.ai-mode-btn:active {
+  transform: scale(0.97);
+}
+.ai-mode-btn[data-on] {
+  color: var(--color-ground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-mode-btn:not([data-on]):hover {
+    color: var(--color-ink);
   }
+}
+.ai-mode-btn:focus-visible {
+  outline: 2px solid var(--color-water);
+  outline-offset: 2px;
+}
+
+/* ——— 02. Workflow SVG cross-morph stage + locked-height stacked panels ——— */
+.ai-flowmap-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 148;
+  max-height: 185px;
+  margin: 0 0 clamp(1rem, 2vw, 1.5rem);
+  transition:
+    aspect-ratio 240ms var(--ease-move),
+    max-height 240ms var(--ease-move);
+}
+.ai-flowmap-stage[data-mode="technical"] {
+  aspect-ratio: 1000 / 222;
+  max-height: 255px;
+}
+.ai-flowmap-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.975);
+  filter: blur(3px);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    opacity 170ms var(--ease-exit),
+    transform 170ms var(--ease-exit),
+    filter 170ms var(--ease-exit),
+    visibility 0s linear 170ms;
+}
+.ai-flowmap-layer .ai-dg-flow {
+  width: 100%;
+  height: 100%;
+}
+.ai-flowmap-layer[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: scale(1);
+  filter: none;
+  pointer-events: auto;
+  transition:
+    opacity 250ms var(--ease-enter) 40ms,
+    transform 250ms var(--ease-enter) 40ms,
+    filter 230ms var(--ease-enter) 40ms,
+    visibility 0s;
 }
 .ai-node-tab {
   cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms var(--ease-exit),
+    transform 140ms var(--ease-exit);
+}
+.ai-flowmap-layer[data-on] .ai-node-tab {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 190ms var(--ease-enter) calc(40ms + min(var(--node-i, 0), 8) * 12ms),
+    transform 190ms var(--ease-enter) calc(40ms + min(var(--node-i, 0), 8) * 12ms);
+}
+.ai-node-tab:focus:not(:focus-visible) {
   outline: none;
 }
-/* each box: paper under the water, its outline and words over it */
 .ai-node-paper {
   fill: var(--color-ground);
 }
@@ -301,26 +559,45 @@
   fill: transparent;
   stroke: var(--color-ink);
   stroke-width: 1.3;
-  stroke-opacity: 0.6;
-  transition: stroke var(--duration-short) var(--ease-swell);
+  stroke-opacity: 0.55;
+  transition:
+    stroke 150ms ease,
+    stroke-opacity 150ms ease;
 }
-/* the water in the chosen box, carried between boxes on springs (WorkflowExplorer) */
 .ai-pool-water {
-  fill: rgb(31 95 139 / 0.2);
+  fill: rgb(31 95 139 / 0.19);
 }
 .ai-pool-surface {
   fill: none;
   stroke: var(--color-water);
-  stroke-width: 1.6;
+  stroke-width: 1.65;
   stroke-linejoin: round;
 }
-.ai-node-tab:hover .ai-node-box {
-  stroke-opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .ai-node-tab:hover .ai-node-box {
+    stroke-opacity: 1;
+  }
 }
 .ai-node-tab[data-on] .ai-node-box {
   stroke: var(--color-water);
   stroke-width: 2;
   stroke-opacity: 1;
+}
+.ai-node-tab[data-on] .ai-dg-plug {
+  stroke: var(--color-ink);
+  stroke-width: 1.1;
+  stroke-opacity: 0.28;
+  transition:
+    stroke 150ms ease,
+    stroke-opacity 150ms ease;
+}
+.ai-node-tab[data-on] .ai-dg-plug {
+  stroke: var(--color-water);
+  stroke-opacity: 0.9;
+}
+.ai-dg-tool {
+  fill: var(--color-water);
+  font-weight: 600;
 }
 .ai-node-tab:focus-visible .ai-node-box {
   stroke: var(--color-water);
@@ -339,58 +616,144 @@
   fill: var(--color-water);
   font-size: 10px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .ai-node-tab[data-on] .ai-node-n-t {
   fill: var(--color-ground);
 }
-/* every step's details stacked in one cell: the tallest sets the height, only the chosen one shows */
+
+/* Stacked subgrid panels: every slide across both modes shares cell 1/1..2/3 so the tallest
+   slide locks the height once — the progress bar & controls NEVER shift on slides OR mode toggle. */
 .ai-wf-panels {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  padding-top: clamp(1rem, 1.8vw, 1.5rem);
+  border-top: 1px solid var(--color-rule);
 }
 .ai-wf-panel {
   grid-area: 1 / 1 / 2 / 3;
   display: grid;
-  align-items: stretch;
   grid-template-columns: subgrid;
-  row-gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
   visibility: hidden;
   opacity: 0;
-  translate: 0 6px;
+  filter: blur(2px);
+  pointer-events: none;
+  will-change: transform, opacity;
   transition:
-    opacity 320ms var(--ease-swell),
-    translate 420ms var(--ease-swell),
-    visibility 0s linear 420ms;
+    opacity 150ms var(--ease-exit),
+    transform 160ms var(--ease-exit),
+    filter 150ms var(--ease-exit),
+    visibility 0s linear 160ms;
 }
-.ai-wf-panel[data-on] {
+.ai-wf-panel[data-pos="before"] {
+  transform: translateX(-12px);
+}
+.ai-wf-panel[data-pos="after"] {
+  transform: translateX(12px);
+}
+.ai-wf-panel[data-pos="active"] {
   visibility: visible;
   opacity: 1;
-  translate: 0 0;
+  transform: translateX(0);
+  filter: none;
+  pointer-events: auto;
   transition:
-    opacity 420ms var(--ease-swell) 80ms,
-    translate 520ms var(--ease-swell) 80ms,
+    opacity 240ms var(--ease-enter) 35ms,
+    transform 260ms var(--ease-enter) 35ms,
+    filter 220ms var(--ease-enter) 35ms,
     visibility 0s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ai-wf-panel,
-  .ai-wf-panel[data-on] {
-    transition: none;
-    translate: none;
-  }
+/* 3-beat internal hierarchy reveal synced to slide direction (finishes <= 295ms) */
+.ai-wf-panel .ai-wf-head,
+.ai-wf-panel .ai-wf-body,
+.ai-wf-panel .ai-wf-meta {
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-exit),
+    transform 140ms var(--ease-exit);
 }
-/* the tour: one segment per step, the current one filling as it runs, then the controls */
+.ai-wf-panel[data-pos="before"] .ai-wf-head,
+.ai-wf-panel[data-pos="before"] .ai-wf-body,
+.ai-wf-panel[data-pos="before"] .ai-wf-meta {
+  transform: translateX(-8px);
+}
+.ai-wf-panel[data-pos="after"] .ai-wf-head,
+.ai-wf-panel[data-pos="after"] .ai-wf-body,
+.ai-wf-panel[data-pos="after"] .ai-wf-meta {
+  transform: translateX(8px);
+}
+.ai-wf-panel[data-pos="active"] .ai-wf-head {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 200ms var(--ease-enter) 30ms,
+    transform 210ms var(--ease-enter) 30ms;
+}
+.ai-wf-panel[data-pos="active"] .ai-wf-body {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 200ms var(--ease-enter) 55ms,
+    transform 210ms var(--ease-enter) 55ms;
+}
+.ai-wf-panel[data-pos="active"] .ai-wf-meta {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 200ms var(--ease-enter) 85ms,
+    transform 210ms var(--ease-enter) 85ms;
+}
+.ai-wf-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-bottom: 4.85rem;
+}
+.ai-wf-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ai-wf-num {
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-water);
+}
+
+/* Pinned tour progress track + prev / pause / next controls: never moves across slides or modes */
 .ai-wf-tour {
   grid-area: 1 / 1 / 2 / 2;
   align-self: end;
   display: grid;
-  gap: 1rem;
-  z-index: 1;
+  gap: 0.9rem;
+  z-index: 2;
+}
+.ai-wf-tracks {
+  display: grid;
 }
 .ai-wf-track {
+  grid-area: 1 / 1;
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-exit);
+}
+.ai-wf-track[data-on] {
+  opacity: 1;
+  transition: opacity 220ms var(--ease-enter) 40ms;
 }
 .ai-wf-seg {
   height: 3px;
@@ -403,350 +766,211 @@
   height: 100%;
   background: var(--color-water);
   transform-origin: left;
+  will-change: transform;
+  transition: transform 200ms var(--ease-exit);
 }
-.ai-wf-head {
-  align-self: start;
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-}
-.ai-wf-n {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-water);
-  font-variant-numeric: tabular-nums;
-}
-.ai-wf-n span {
-  color: var(--color-muted);
-  font-weight: 400;
-}
-.ai-wf-name {
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: 600;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+.ai-wf-seg[data-active] > span {
+  transition: none;
 }
 .ai-wf-nav {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  margin: 0;
 }
 .ai-wf-nav button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgb(14 26 36 / 0.2);
+  border: 1px solid rgb(14 26 36 / 0.22);
   border-radius: 999px;
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
   transition:
-    border-color var(--duration-short) var(--ease-swell),
-    background-color var(--duration-short) var(--ease-swell);
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 120ms var(--ease-exit);
 }
-.ai-wf-play {
-  color: var(--color-water) !important;
-  border-color: rgb(31 95 139 / 0.4) !important;
+.ai-wf-nav button:active {
+  transform: scale(0.97);
+}
+.ai-wf-nav .ai-wf-play {
+  color: var(--color-water);
+  border-color: rgb(31 95 139 / 0.42);
+}
+.ai-wf-play-glyphs {
+  display: grid;
+  place-items: center;
+}
+.ai-glyph-play,
+.ai-glyph-pause {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms var(--ease-enter),
+    transform 160ms var(--ease-enter),
+    filter 150ms var(--ease-enter);
+}
+.ai-wf-play:not([data-paused]) .ai-glyph-play,
+.ai-wf-play[data-paused] .ai-glyph-pause {
+  opacity: 0;
+  transform: scale(0.82);
+  filter: blur(1.5px);
+}
+.ai-wf-play:not([data-paused]) .ai-glyph-pause,
+.ai-wf-play[data-paused] .ai-glyph-play {
+  opacity: 1;
+  transform: scale(1);
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-wf-nav button:hover {
+    border-color: var(--color-water);
+    background: rgb(31 95 139 / 0.06);
+  }
 }
 .ai-wf-nav button:focus-visible {
   outline: 2px solid var(--color-water);
   outline-offset: 2px;
 }
-.ai-wf-nav button:hover {
-  border-color: var(--color-water);
-  background: rgb(31 95 139 / 0.06);
+.ai-wf-count {
+  margin-inline-start: 0.4rem;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  min-width: 5.5ch;
+  animation: ai-count-in 180ms var(--ease-enter) both;
 }
-/* the right column fills the step area: the words at the top, "See it run" at the foot, level with
-   the tour's controls on the left, so it sits in the same place on every step */
-.ai-wf-text {
-  display: flex;
-  flex-direction: column;
+@keyframes ai-count-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Step details: compact hairline typography so the whole workflow fits in one laptop screen */
+.ai-wf-detail {
+  display: grid;
+  align-content: start;
   gap: 0.9rem;
-  max-width: 58ch;
-  padding-top: 1.6rem;
+  min-width: 0;
+  max-width: 64ch;
 }
 .ai-wf-body {
   margin: 0;
-  font-size: var(--text-lead);
-  line-height: 1.45;
+  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
-.ai-wf-why {
+.ai-wf-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.75rem 1.75rem;
   margin: 0;
-  line-height: 1.55;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-small);
+}
+.ai-wf-meta dt {
+  margin-bottom: 0.2rem;
   color: var(--color-muted);
 }
-.ai-wf-why b {
-  font-weight: 600;
-  color: var(--color-water);
+.ai-wf-meta dd {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--color-muted);
+  text-wrap: pretty;
 }
-/* the drawing spans the same width as the step's details under it */
-.ai-dg-flow {
-  max-width: none;
-}
-.ai-dg-tool {
-  fill: var(--color-water);
-  font-family: var(--font-code), ui-monospace, monospace;
-  font-size: 11px;
-}
+
 .ai-step-uses {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
+  gap: 0.25rem 1rem;
 }
-/* the tool or skill used at this step, named in the terminal's face, linked to where it lives */
 .ai-use {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 0 0.6rem;
-  border: 1px solid rgb(31 95 139 / 0.35);
-  border-radius: 6px;
+  gap: 0.3rem;
+  min-height: 44px;
   color: var(--color-water-deep);
-  font-family: var(--font-code), ui-monospace, monospace;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-a.ai-use {
-  gap: 0.35rem;
-  text-decoration: none;
-  transition:
-    background-color var(--duration-short) var(--ease-swell),
-    border-color var(--duration-short) var(--ease-swell);
-}
-a.ai-use:hover {
-  background: rgb(31 95 139 / 0.08);
-  border-color: var(--color-water);
-}
-.ai-use-plain {
-  border-style: dashed;
-}
-.ai-use-me {
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-  font-family: inherit;
-}
-.ai-step-run {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  margin-top: auto;
-  white-space: nowrap;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--color-water);
-  text-align: left;
-  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(31 95 139 / 0.45);
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
 }
-.ai-step-run .ai-toggle {
-  flex: none;
-  margin-right: 0.5rem;
+.ai-use svg {
+  transition: transform 150ms ease;
 }
-.ai-step-run .ai-toggle[data-open] .ai-toggle-v {
-  scale: 1 0;
+@media (hover: hover) and (pointer: fine) {
+  a.ai-use:hover {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-water);
+  }
+  a.ai-use:hover svg {
+    transform: translate(1.5px, -1.5px);
+  }
 }
-.ai-step-run:focus-visible {
+.ai-use:focus-visible {
   outline: 2px solid var(--color-water);
   outline-offset: 3px;
 }
-/* the right column holds the words, and the session over them in the same box */
-.ai-wf-right {
-  position: relative;
-  display: flex;
-  min-height: 0;
+.ai-use-plain {
+  text-decoration: none;
+  color: var(--color-muted);
 }
-.ai-wf-right > .ai-wf-text {
-  flex: 1;
+
+/* ——— 02b. Where I draw the line (.tide sub-table inside the white workflow band, like /about Skills) ——— */
+.ai-split-block {
+  margin-top: clamp(3rem, 6vw, 5rem);
 }
-/* the session rises out of the "See it run" button like water: the button's own box that swells
-   to fill the column on a springy curve (a little overshoot, then settles), and drains back into
-   it on Close. WorkflowExplorer measures the button into --ai-run-*; the pill is the fallback */
-.ai-wf-term {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  clip-path: inset(
-    var(--ai-run-t, calc(100% - 40px)) var(--ai-run-r, calc(100% - 17rem))
-      var(--ai-run-b, 0) var(--ai-run-l, 0) round var(--ai-run-rad, 20px)
-  );
-  opacity: 0.6;
-  transition:
-    clip-path 620ms cubic-bezier(0.3, 1.18, 0.4, 1),
-    opacity 300ms var(--ease-swell);
+.ai-split-tide {
+  --cols: 4ch minmax(9.5rem, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
 }
-.ai-wf-term[data-open] {
-  clip-path: inset(0 0 0 0 round 10px);
-  opacity: 1;
+.ai-split-tide .tide-where {
+  font-size: calc(var(--text-entry) * 0.8);
 }
-.ai-wf-term:not([data-open]) {
-  transition:
-    clip-path 520ms cubic-bezier(0.55, 0, 0.3, 1),
-    opacity 520ms ease-in;
-}
-/* carried by the site's water instead: the session simply surfaces through it, and sinks before it drains */
-.ai-wf-term[data-surface] {
-  clip-path: none;
-  opacity: 0;
-  translate: 0 6px;
-  transition:
-    opacity 360ms var(--ease-swell),
-    translate 460ms var(--ease-swell);
-}
-.ai-wf-term[data-surface][data-open] {
-  opacity: 1;
-  translate: 0 0;
-}
-.ai-wf-term[data-surface]:not([data-open]) {
-  transition:
-    opacity 160ms ease-in,
-    translate 160ms ease-in;
-}
-/* a session written on the water: the opening one on the sea band, and a step's on the water poured
-   into its box. No dark panel: the water is the ground, the transcript in ink on it, a little heavier */
-.ai-open .ai-term,
-.ai-wf-term[data-surface],
-.ai-term[data-surface] {
-  --ai-term-fg: var(--color-ink);
-  --ai-term-you: var(--color-ink);
-  --ai-term-dim: #3b464e; /* 7.1:1 on the sea */
-  --ai-term-act: var(--color-water-deep);
-}
-/* the opening session: no frame, its text on the page's own edges, and as tall as the band leaves
-   once the band is in view (under the site header), so it is seen whole */
-.ai-open {
-  padding-block: clamp(1.5rem, 4vh, 2.75rem);
-}
-/* the same columns as the page head above, so the session's text starts where "AI" and its intro do */
-.ai-open .ai-sea-inner {
-  display: grid;
-  grid-template-columns: 4ch minmax(0, 1fr);
-  column-gap: 1.25rem;
-}
-.ai-open .ai-term {
-  grid-column: 2;
-  max-width: none;
-}
-@media (max-width: 760px) {
-  .ai-open .ai-sea-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ai-open .ai-term {
-    grid-column: 1;
-  }
-}
-.ai-open .ai-term-bar {
-  padding-left: 0;
-  padding-right: 0;
-}
-.ai-open .ai-t-row-prompt {
-  margin-inline: 0;
-}
-/* the opening session shows whole, at its own height: nothing hidden, nothing to scroll; set a
-   little tighter so it reads in one screen */
-.ai-open .ai-term-lines {
-  padding-inline: 0;
-  padding-block: 0.75rem 0.25rem;
-  max-height: none;
-  height: auto;
-  gap: 0.3rem;
-  line-height: 1.45;
-}
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-term-bar {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-}
-/* on the water: no frame and no rule */
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-term-lines {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
+.ai-split-mine {
+  color: var(--color-ink);
   font-weight: 500;
 }
+.ai-split-ai {
+  color: var(--color-muted);
+}
+.ai-split-tide[data-lit] .tide-row:not([data-lit]) .ai-split-mine,
+.ai-split-tide[data-lit] .tide-row:not([data-lit]) .ai-split-ai {
+  color: var(--quiet);
+}
+.ai-split-k {
+  display: none;
+  margin-bottom: 0.25rem;
+  color: var(--color-muted);
+}
 
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-t-tool {
-  font-weight: 600;
+/* ——— 02. Accordion (phones <= 760px) ——— */
+.ai-mode-reveal {
+  animation: ai-mode-in 240ms var(--ease-enter) both;
 }
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-t-row-prompt {
-  background: rgb(243 246 246 / 0.55);
-}
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-term-ctl button:hover {
-  background: rgb(14 26 36 / 0.07);
-}
-:is(.ai-open, .ai-wf-term[data-surface]) .ai-term-lines ::selection {
-  background: var(--color-water);
-  color: var(--color-ground);
-}
-/* the water's canvas reaches past its box for the overshoot; the page never scrolls sideways for it */
-.ai-wf {
-  overflow-x: clip;
-  overflow-clip-margin: 0;
-}
-/* the water itself: the page pour's engine on a canvas a little bigger than the box */
-.ai-swap-water {
-  position: absolute;
-  top: -40px;
-  left: -40px;
-  width: calc(100% + 80px);
-  height: calc(100% + 80px);
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-}
-.ai-swap-water[data-on] {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-wf-term,
-  .ai-wf-term:not([data-open]),
-  .ai-wf-term[data-surface] {
-    transition: none;
+@keyframes ai-mode-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
   }
 }
-/* the session fills the same box the words did */
-.ai-wf-term .ai-term {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  max-width: none;
-}
-.ai-wf-term .ai-term-lines {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-  max-height: none;
-}
-.ai-term-close {
-  color: var(--ai-term-act) !important;
-}
-/* the plus / minus mark on "See it run" */
-.ai-toggle {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-}
-.ai-toggle-v {
-  transform-origin: 8px 8px;
-  transition: scale var(--duration-short) var(--ease-swell);
-}
-
-/* ——— phones and tablets: the steps as an accordion (WorkflowExplorer) ———
-   A tide table (.ai-tools): hairline rows, the number in the column heads' voice, the name at entry
-   size, the water only for the tool under it. Open or shut, a row looks the same but for its mark.
-   The number column is 3.5ch of the list's own face; the panel indents by the same, so its words
-   start under the name */
 .ai-acc-list {
   margin: 0;
   padding: 0;
@@ -762,7 +986,7 @@ a.ai-use:hover {
 }
 .ai-acc-btn {
   display: grid;
-  grid-template-columns: 3.5ch minmax(0, 1fr) 12px;
+  grid-template-columns: 3ch minmax(0, 1fr) 14px;
   grid-template-areas:
     "n name mark"
     ". sub .";
@@ -771,15 +995,18 @@ a.ai-use:hover {
   row-gap: 0.2rem;
   width: 100%;
   min-height: 44px;
-  padding: 1.1rem 0;
+  padding: 1rem 0;
   border: 0;
   background: none;
   color: var(--color-ink);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
-  scroll-margin-top: 4.5rem;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ease-exit);
+}
+.ai-acc-btn:active {
+  transform: scale(0.99);
 }
 .ai-acc-btn:focus-visible {
   outline: 2px solid var(--color-water);
@@ -790,24 +1017,23 @@ a.ai-use:hover {
 }
 .ai-acc-n {
   grid-area: n;
-  color: var(--color-muted);
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
 .ai-acc-name {
   grid-area: name;
   font-size: var(--text-entry);
-  font-weight: 500;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: 1.12;
   letter-spacing: -0.02em;
 }
 .ai-acc-sub {
   grid-area: sub;
-  color: var(--color-water);
   font-family: var(--font-code), ui-monospace, monospace;
   font-size: 0.8125rem;
-  line-height: 1.3;
+  color: var(--color-water-deep);
 }
-/* the mark: plus shut, minus open. Two 1px ink strokes; the upright one turns flat and fades */
 .ai-acc-mark {
   grid-area: mark;
   align-self: center;
@@ -815,174 +1041,67 @@ a.ai-use:hover {
   height: 12px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1;
-  shape-rendering: crispEdges;
+  stroke-width: 1.5;
 }
 .ai-acc-mark-v {
   transform-box: fill-box;
   transform-origin: center;
   transition:
-    rotate var(--duration-micro) var(--ease-swell),
-    opacity var(--duration-micro) var(--ease-swell);
+    rotate 240ms var(--ease-enter),
+    opacity 200ms var(--ease-enter);
 }
 .ai-acc-mark[data-open] .ai-acc-mark-v {
   rotate: 90deg;
   opacity: 0;
 }
-@media (hover: hover) and (pointer: fine) {
-  .ai-acc-btn:hover .ai-acc-mark {
-    color: var(--color-water);
-  }
+.ai-acc-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-enter);
 }
-/* opening: the height changes at once (the page's own reflow) and the words come up over 160ms; a
-   transition, so a re-tap mid-fade retargets it rather than starting it over. Closing is instant */
+.ai-acc-collapse[data-open] {
+  grid-template-rows: 1fr;
+}
 .ai-acc-panel {
+  min-height: 0;
+  overflow: hidden;
   display: grid;
   gap: 1rem;
-  padding: 0 0 1.5rem calc(3.5ch + 0.75rem);
-  transition: opacity var(--duration-micro) var(--ease-swell);
+  padding-inline-start: calc(3ch + 0.75rem);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 150ms var(--ease-exit),
+    transform 150ms var(--ease-exit);
 }
-@starting-style {
-  .ai-acc-panel {
-    opacity: 0;
-  }
+.ai-acc-panel > :last-child {
+  margin-bottom: 1.4rem;
 }
-.ai-acc-panel[hidden] {
-  display: none;
-}
-.ai-acc .ai-wf-body {
-  max-width: 62ch;
-  font-size: var(--text-body);
-  line-height: 1.5;
-}
-/* "why": the column heads' label on its own line, then the reason, quieter */
-.ai-acc-why {
-  max-width: 62ch;
-  margin: 0;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--color-muted);
-}
-.ai-acc-why .label {
-  display: block;
-  margin-bottom: 0.25rem;
-}
-/* the tools at this step: inline mono links, as tool names are written elsewhere on the page, with
-   the full 44px to tap */
-.ai-acc .ai-step-uses {
-  gap: 0 1.25rem;
-  /* the 44px targets reach into the gaps above and below; the words keep the panel's rhythm */
-  margin-block: -0.5rem;
-}
-.ai-acc .ai-use {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--color-ink);
-  font-weight: 400;
-}
-.ai-acc a.ai-use {
-  color: var(--color-water);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  transition: color var(--duration-micro) var(--ease-swell);
-}
-.ai-acc a.ai-use:is(:hover, :active) {
-  background: none;
-  color: var(--color-water-deep);
-  text-decoration-thickness: 2px;
-}
-.ai-acc a.ai-use:focus-visible {
-  outline: 2px solid var(--color-water);
-  outline-offset: 2px;
-}
-.ai-acc .ai-use-me {
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-acc-panel,
-  .ai-acc-mark-v,
-  .ai-acc a.ai-use {
-    transition: none;
-  }
+.ai-acc-collapse[data-open] .ai-acc-panel {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 220ms var(--ease-enter) 40ms,
+    transform 220ms var(--ease-enter) 40ms;
 }
 
-/* ——— tables: the tools ——— */
-.ai-table ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* ——— 03. Tools I work in (.tide table on live WebGL water) ——— */
+.ai-tools-tide {
+  --cols: 4ch minmax(10.5rem, 0.85fr) minmax(8rem, 0.55fr) minmax(0, 1.8fr);
 }
-.ai-table-head {
-  display: grid;
-  gap: 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--color-rule);
+.ai-tools-tide .tide-where {
+  font-size: calc(var(--text-entry) * 0.85);
 }
-.ai-tools .ai-table-head,
-.ai-tools li {
-  grid-template-columns: minmax(10rem, 0.6fr) minmax(7rem, 0.4fr) minmax(0, 2fr);
-}
-.ai-tool-when {
-  font-size: var(--text-small);
-  font-weight: 500;
-  color: var(--color-water);
-}
-.ai-tools li {
-  display: grid;
-  gap: 0.25rem 1rem;
-  align-items: baseline;
-  padding: 1.1rem 0;
-  border-bottom: 1px solid var(--color-rule);
-}
-.ai-tool-name a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: rgb(31 95 139 / 0.5);
-}
-.ai-tool-name a:hover {
-  text-decoration-color: var(--color-water);
-}
-.ai-tool-name {
-  font-size: var(--text-entry);
+.ai-tools-tide .tide-from {
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
-.ai-tool-for {
-  max-width: 68ch;
+.ai-tools-tide .tide-what {
+  max-width: 66ch;
   line-height: 1.5;
-}
-/* ——— the tools' real icons, and the trademark line ——— */
-.ai-tool-name,
-.ai-tool-name a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-.ai-tool-ic {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex: none;
-}
-.ai-tool-ic-none {
-  width: 0;
-  margin-right: -0.7rem;
-}
-.ai-tm {
-  margin: 1rem 0 0;
-  font-size: 0.8125rem;
-  color: var(--quiet);
+  text-wrap: pretty;
 }
 
-/* ——— AI I've built: three side by side, each a drawing, a name and one line ——— */
+/* ——— 04. AI I've built into products (matches /about WorkDrawings .wf-row) ——— */
 .ai-built-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -992,39 +1111,68 @@ a.ai-use:hover {
   list-style: none;
 }
 .ai-built-item {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
 }
 .ai-built-item .ai-dg {
-  margin-bottom: 1rem;
+  margin-bottom: 0.6rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
 }
-.ai-built-kind {
+.ai-built-role {
   margin: 0;
   font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-water);
+  color: var(--color-muted);
 }
 .ai-built-name {
   margin: 0;
   font-size: var(--text-entry);
   font-weight: 600;
+  line-height: 1.08;
   letter-spacing: -0.02em;
 }
 .ai-built-line {
   max-width: 44ch;
-  margin: 0;
+  margin: 0.15rem 0 0;
   line-height: 1.5;
-  color: var(--color-muted);
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+.ai-built-flow {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-code), ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-water-deep);
+  overflow-wrap: break-word;
 }
 .ai-built-link {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
   min-height: 44px;
-  color: var(--color-water);
+  margin-top: auto;
+  color: var(--color-water-deep);
+  font-size: var(--text-small);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  transition: color 150ms ease;
+}
+.ai-built-link svg {
+  transition: transform 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-built-link:hover {
+    color: var(--color-ink);
+  }
+  .ai-built-link:hover svg {
+    transform: translateX(2px);
+  }
 }
 .ai-built-note {
   margin: 1.75rem 0 0;
@@ -1032,103 +1180,70 @@ a.ai-use:hover {
   color: var(--color-muted);
 }
 
-/* ——— the home page's band ——— */
-/* the head row, then two columns as every home band has: the line, and the session beside it. The
-   short line sits centred against the session, not stranded at its top */
+/* ——— Home page AiBand (pure .tide grammar) ——— */
 .ai-band-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: center;
+  align-items: start;
 }
 .ai-band-line {
-  max-width: 40ch;
+  max-width: 36ch;
   margin: 0;
   font-size: var(--text-lead);
   line-height: 1.45;
+  text-wrap: pretty;
 }
-/* the session in ink on the page, as /ai writes it: no panel, no frame, a hairline under its bar.
-   Bar and transcript share one measure inside the column, both on its left edge */
-.ai-term[data-surface] {
-  max-width: 100%;
+.ai-band-tide {
+  --cols: 4ch minmax(9.5rem, 0.75fr) minmax(0, 1.25fr);
+  border-top: 1px solid var(--color-rule);
 }
-.ai-term[data-surface] .ai-term-bar {
-  max-width: 78ch;
-  padding-inline: 0;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  border-bottom: 1px solid var(--color-rule);
+.ai-band-tide .tide-where {
+  font-size: var(--text-lead);
+  line-height: 1.2;
 }
-.ai-term[data-surface] .ai-term-ctl button {
-  min-height: 44px;
+.ai-band-sum {
+  font-size: var(--text-small);
+  line-height: 1.48;
+  color: var(--color-muted);
+  text-wrap: pretty;
 }
-.ai-term[data-surface] .ai-term-ctl button:hover {
-  background: rgb(14 26 36 / 0.07);
-}
-/* the transcript at a reading measure; its only padding is the fade, so a row scrolling past the top
-   or bottom while it replays fades out rather than being cut through. The fade belongs to playing
-   only: at rest the window is set to end on a whole row, and a fade there would dim that row */
-.ai-term[data-surface] .ai-term-lines {
-  max-width: 78ch;
-  padding-inline: 0;
-  padding-block: 0.75rem;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  /* same weight as /ai's on-water transcript, so home does not read lighter */
-  font-weight: 500;
-}
-.ai-term[data-surface] .ai-term-lines[data-playing] {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 0.75rem,
-    #000 calc(100% - 0.75rem),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 0.75rem,
-    #000 calc(100% - 0.75rem),
-    transparent
-  );
-}
-/* on home, about six rows: close to the line's height beside it. Terminal.tsx then ends the window
-   on the last whole row under this cap */
-.ai-term-compact[data-surface] .ai-term-lines {
-  max-height: clamp(9rem, 22vh, 12rem);
-}
-.ai-term[data-surface] .ai-t-row-prompt {
-  margin-inline: 0;
-  background: rgb(14 26 36 / 0.05);
-}
-.ai-term[data-surface] .ai-term-lines ::selection {
-  background: var(--color-water);
-  color: var(--color-ground);
+@media (hover: hover) and (pointer: fine) {
+  .ai-band-row:hover .tide-where {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--color-water);
+  }
 }
 
-/* ——— tablets and phones ——— */
-@media (max-width: 900px) {
-  .ai-wf-panels {
-    grid-template-columns: minmax(0, 1fr);
+/* ——— Responsive ——— */
+@media (max-width: 960px) {
+  .ai-split-tide .tide-head {
+    display: none;
   }
-  .ai-wf-panel {
-    grid-area: 1 / 1;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.75rem;
+  .ai-split-tide .ai-split-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". mine"
+      ". ai";
+    row-gap: 0.6rem;
   }
-  /* phones: the tour under the words, full width */
-  .ai-wf-tour {
-    grid-area: 2 / 1;
-    margin-top: 1.5rem;
+  .ai-split-tide .tide-no {
+    grid-area: no;
   }
-  .ai-wf-text {
-    padding-top: 0;
+  .ai-split-tide .tide-where {
+    grid-area: where;
   }
-  .ai-step-run {
-    white-space: normal;
+  .ai-split-mine {
+    grid-area: mine;
+  }
+  .ai-split-ai {
+    grid-area: ai;
+  }
+  .ai-split-k {
+    display: block;
   }
   .ai-built-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1136,43 +1251,99 @@ a.ai-use:hover {
   .ai-band-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* one panel at a time: its name, its words straight under it, and any spare room above
-     "See it run" (not between the name and the words) */
-  .ai-wf-panel {
-    align-content: start;
-    grid-template-rows: auto 1fr;
-  }
 }
-@media (max-width: 640px) {
-  .ai-tools .ai-table-head {
-    display: none;
+
+@media (max-width: 760px) {
+  .ai-beats-tide .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what";
+    gap: 0.35rem 0.75rem;
   }
-  .ai-tools li {
+  .ai-tools-tide .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". from"
+      ". what";
+    gap: 0.3rem 0.75rem;
+  }
+  .ai-band-tide .tide-row {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-areas:
+      "no where"
+      ". what";
+  }
+  .ai-wf-panels {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ai-term-lines {
-    font-size: 0.75rem;
-    padding: 0.9rem 0.8rem 1.2rem;
+  .ai-wf-panel {
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
   }
-  /* home on a phone: the head stacks, the link straight under the title on its left edge */
-  .band-head.ai-band-head {
+  .ai-wf-head {
+    padding-bottom: 0;
+  }
+  .ai-wf-tour {
+    grid-area: 2 / 1;
+    margin-top: 1.5rem;
+  }
+  .ai-wf-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band-head.ai-band-head,
+  .band-head.ai-wf-band-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.25rem;
-    margin-bottom: 0.75rem;
-  }
-  /* the home session: about seven mono lines, set a little tighter (as /ai's opener is), so a
-     wrapped tool call still fits whole. Terminal.tsx ends the window on the last whole row */
-  .ai-term-compact[data-surface] .ai-term-lines {
-    /* the cap counts the 0.75rem bottom padding the fit leaves off: the window itself is ~9.25rem */
-    max-height: 10rem;
-    gap: 0.3rem;
-    line-height: 1.45;
+    gap: 0.75rem;
   }
 }
-/* the narrowest bars: the badge, the session's name and Replay on one line; "claude · " goes */
-@media (max-width: 420px) {
-  .ai-term-compact[data-surface] .ai-term-who {
-    display: none;
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-mode-thumb,
+  .ai-wf-seg > span,
+  .ai-case-inkbar,
+  .ai-flowmap-stage {
+    transition: none;
+  }
+  .ai-wf-lead,
+  .ai-wf-lead[data-on],
+  .ai-mode-btn,
+  .ai-flowmap-layer,
+  .ai-flowmap-layer[data-on],
+  .ai-node-tab,
+  .ai-flowmap-layer[data-on] .ai-node-tab,
+  .ai-wf-panel,
+  .ai-wf-panel[data-pos],
+  .ai-wf-panel .ai-wf-head,
+  .ai-wf-panel .ai-wf-body,
+  .ai-wf-panel .ai-wf-meta,
+  .ai-wf-track,
+  .ai-wf-track[data-on],
+  .ai-wf-nav button,
+  .ai-glyph-play,
+  .ai-glyph-pause,
+  .ai-wf-count,
+  .ai-mode-reveal,
+  .ai-acc-btn,
+  .ai-acc-mark-v,
+  .ai-acc-collapse,
+  .ai-acc-panel,
+  .ai-case-tab,
+  .ai-case-panel,
+  .ai-case-panel[data-pos],
+  .ai-case-panel .ai-case-intro,
+  .ai-case-panel .ai-beat,
+  .ai-case-panel .ai-case-foot,
+  .ai-use,
+  .ai-use svg,
+  .ai-built-link,
+  .ai-built-link svg {
+    animation: none;
+    transition: none;
+    transform: none;
+    filter: none;
   }
 }

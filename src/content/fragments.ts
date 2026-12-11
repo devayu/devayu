@@ -6,7 +6,7 @@ export const fragmentsPage = {
   n: "04",
   title: "Fragments",
   intro:
-    "Notes, quotes and images I keep while I read and build. Newest first.",
+    "A running pile of notes, quotes, and images I save while reading and building, ~~mostly~~ things I don't want to forget. Newest first.",
   heading: "The file",
   columns: {
     no: "No.",
@@ -21,9 +21,9 @@ export const fragmentsPage = {
   opensNewTab: "(opens in a new tab)",
   empty: {
     no: "00",
-    state: "Restocking",
-    title: "The shelf is being restocked",
-    body: "Nothing is on it right now. I'm sorting what I've collected, and new entries will appear here as I add them.",
+    state: "Sorting",
+    title: "Still organizing this shelf",
+    body: "Nothing's up here just yet. I'm going through what I've saved and will start dropping entries in as I clean them up.",
     tags: "Notes, quotes, images",
   },
 };

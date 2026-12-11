@@ -1,5 +1,6 @@
 "use client";
 
+import Highlight from "@/components/Highlight";
 import { home } from "@/content/home";
 import { projectHref, statusLabel } from "@/data/projects";
 import type { Project } from "@/types";
@@ -145,7 +146,9 @@ function Row({ p, n, lit, setLit }: { p: Project; n: number; lit: string | null;
         <span className="work-tick" aria-hidden />
         <span className="work-text">
           <span className="work-name">{p.title}</span>
-          <span className="work-desc">{p.description}</span>
+          <span className="work-desc">
+            <Highlight text={p.description} />
+          </span>
         </span>
         <span className="work-meta">
           <span className="work-kind">{p.status === "in-progress" ? `${p.kind}, in progress` : p.kind}</span>
