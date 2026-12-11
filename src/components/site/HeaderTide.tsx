@@ -45,11 +45,30 @@ export default function HeaderTide() {
       ctx.lineWidth = 1.4;
       ctx.stroke();
     };
+    let visible = false;
+    const stop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
     const frame = (now: number) => {
+      raf = 0;
+      if (!visible || document.hidden) return;
       raf = requestAnimationFrame(frame);
       if (now - last < 33) return; // 30fps is plenty for a slow swell
       last = now;
       draw(now / 1000);
+    };
+    const syncRun = () => {
+      if (calm || !visible || document.hidden) {
+        stop();
+        return;
+      }
+      if (!raf) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     size();
@@ -58,21 +77,27 @@ export default function HeaderTide() {
     // at the top of the page the header needs no edge (the first section has its own line)
     const under = () => {
       if (!header) return;
-      if (window.scrollY > 8) header.dataset.under = "";
+      const next = window.scrollY > 8;
+      if (next) header.dataset.under = "";
       else delete header.dataset.under;
+      if (next !== visible) {
+        visible = next;
+        syncRun();
+      }
     };
     under();
     window.addEventListener("scroll", under, { passive: true });
-    if (!calm) raf = requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", syncRun);
     const ro = new ResizeObserver(() => {
       size();
-      draw(performance.now() / 1000);
+      if (visible || calm) draw(performance.now() / 1000);
     });
     ro.observe(c);
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       ro.disconnect();
       window.removeEventListener("scroll", under);
+      document.removeEventListener("visibilitychange", syncRun);
       if (header) {
         delete header.dataset.tide;
         delete header.dataset.under;

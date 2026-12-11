@@ -7,7 +7,7 @@ export const contentType = "image/png";
 export const alt = "A project by Ayush Maurya";
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.id }));
+  return projects.filter((p) => !p.href).map((p) => ({ slug: p.id }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

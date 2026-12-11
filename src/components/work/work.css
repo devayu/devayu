@@ -215,13 +215,23 @@
   color: var(--color-muted);
 }
 
-/* no screenshot yet: said plainly */
+/* no screenshot yet: said plainly (Beacon includes its live flowing-water architecture drawing) */
 .project-pending {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   justify-items: start;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-rule);
+}
+.project-beacon-diagram {
+  width: 100%;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+@media (max-width: 760px) {
+  .project-beacon-diagram {
+    overflow-x: auto;
+  }
 }
 .project-pending-text {
   max-width: 40ch;

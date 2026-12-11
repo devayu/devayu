@@ -4,27 +4,32 @@
 
 export const nav = [
   { n: "01", label: "Work", href: "/work" },
-  { n: "02", label: "About", href: "/about" },
-  { n: "03", label: "Fragments", href: "/%E2%88%85" },
-  { n: "04", label: "Contact", href: "/contact" },
+  { n: "02", label: "AI", href: "/ai" },
+  { n: "03", label: "About", href: "/about" },
+  { n: "04", label: "Fragments", href: "/%E2%88%85" },
+  { n: "05", label: "Contact", href: "/contact" },
 ] as const;
 
 export const contactCard = {
   heading: "Let's talk about what you're building.",
-  body: "Hiring for a role, or building something of your own? A short call is the fastest way to find out if I'm the right fit.",
+  body: "Hiring for an engineering team, or building a product or website? Book a quick call or copy my email. A short conversation is the fastest way to see if we should work together.",
   book: "Book a call",
   copy: "Copy",
   copied: "Copied",
 };
 
 export const footer = {
-  colophon: "Designed and built by me, with Next.js, GSAP and a WebGL water shader. Set in Host Grotesk.",
+  colophon: "Designed and built by me with Next.js and a custom WebGL2 water shader. Set in Host Grotesk and Caveat.",
 };
+
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://devayu.vercel.app").replace(/\/+$/, "");
 
 export const meta = {
   siteName: "Ayush Maurya",
-  url: "https://devayu.vercel.app",
+  handle: "devayu",
+  twitterHandle: "@idntkno_w",
+  url: siteUrl,
   title: "Ayush Maurya (devayu) · Senior full stack engineer",
   description:
-    "Senior full stack engineer in India who also designs, 5+ years. Fraud prevention, permissions and a hotel booking engine at Pilot; four years of healthcare software at MphRx and agilon Health. React, Next.js, Node.js, Spring Boot.",
+    "Ayush Maurya, senior full stack engineer in India (5+ years) who also designs. Travel booking systems at Pilot, four years of healthcare software at MphRx and agilon Health, plus client websites and web apps.",
 };

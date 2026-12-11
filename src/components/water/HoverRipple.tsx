@@ -2,14 +2,16 @@
 
 import { useEffect } from "react";
 
-// Hovering a link or button makes it ripple gently, as if seen through moving water: an SVG
-// displacement filter on the element itself, long slow waves and at most 2.5px of movement,
-// so text stays readable. It eases in on hover and out on leave; the element keeps its own
-// colours. Not in the header or the work rows (they have their own hover), not on touch,
+// Hovering any interactive or highlighted item makes it ripple gently, as if seen through moving
+// water: an SVG displacement filter on the element itself, long slow waves and at most 2.5px of
+// movement so text stays readable. It eases in on hover and out on leave; the element keeps its
+// own colours. Not in the header or the work rows (they have their own hover), not on touch,
 // never with reduced motion.
 
-const CLICKABLE = 'a[href], button:not([disabled]), [role="button"], summary';
+const CLICKABLE = 'a[href], button:not([disabled]), [role="button"], [role="tab"], summary, li.tide-row, div.tide-row';
 const ASIDE = ".site-head, .work-table, .flow-stage";
+
+type RippleTarget = HTMLElement | SVGElement;
 
 export default function HoverRipple() {
   useEffect(() => {
@@ -19,15 +21,18 @@ export default function HoverRipple() {
     const disp = document.getElementById("hover-water-map");
     if (!turb || !disp) return;
 
-    let wet: HTMLElement | null = null;
+    let wet: RippleTarget | null = null;
     let wetness = 0;
-    let drying: HTMLElement | null = null;
+    let drying: RippleTarget | null = null;
     let dryness = 0;
     let raf = 0;
     let last = 0;
+    let lastDraw = 0;
 
     const frame = (now: number) => {
-      const dt = Math.min(1 / 30, (now - last) / 1000);
+      raf = 0;
+      if (document.hidden) return;
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
       last = now;
       if (wet) wetness += (1 - wetness) * Math.min(1, dt * 8);
       if (drying) {
@@ -35,25 +40,35 @@ export default function HoverRipple() {
         if (dryness < 0.02) {
           drying.style.filter = "";
           drying = null;
+          dryness = 0;
         }
       }
       if (!wet && !drying) {
-        raf = 0;
+        disp.setAttribute("scale", "0");
         return;
       }
-      const t = now / 1000;
-      const amt = Math.max(wetness, drying ? dryness : 0);
-      turb.setAttribute("baseFrequency", `${(0.006 + Math.sin(t * 0.6) * 0.001).toFixed(4)} ${(0.016 + Math.cos(t * 0.45) * 0.003).toFixed(4)}`);
-      disp.setAttribute("scale", (amt * 2.5).toFixed(2));
+
+      const easing = (wet && wetness <= 0.992) || Boolean(drying);
+      if (easing || now - lastDraw >= 33) {
+        lastDraw = now;
+        const t = now / 1000;
+        const amt = Math.max(wet ? wetness : 0, drying ? dryness : 0);
+        turb.setAttribute(
+          "baseFrequency",
+          `${(0.006 + Math.sin(t * 0.6) * 0.001).toFixed(4)} ${(0.016 + Math.cos(t * 0.45) * 0.003).toFixed(4)}`
+        );
+        disp.setAttribute("scale", (amt * 2.5).toFixed(2));
+      }
       raf = requestAnimationFrame(frame);
     };
+
     const run = () => {
-      if (raf) return;
+      if (raf || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
 
-    const set = (el: HTMLElement | null) => {
+    const set = (el: RippleTarget | null) => {
       if (el === wet) return;
       if (wet) {
         if (drying && drying !== wet) drying.style.filter = "";
@@ -65,20 +80,32 @@ export default function HoverRipple() {
       if (wet) wet.style.filter = "url(#hover-water)";
       run();
     };
+
     const over = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const el = (e.target as Element).closest?.(CLICKABLE) as HTMLElement | null;
+      const el = (e.target as Element).closest?.(CLICKABLE) as RippleTarget | null;
       set(el && !el.closest(ASIDE) ? el : null);
     };
     const out = (e: PointerEvent) => {
       if (!e.relatedTarget) set(null);
     };
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (wet || drying) {
+        run();
+      }
+    };
+
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerout", out);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerout", out);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (wet) wet.style.filter = "";
       if (drying) drying.style.filter = "";
     };

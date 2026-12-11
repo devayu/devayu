@@ -1,6 +1,6 @@
-import { Host_Grotesk } from "next/font/google";
+import { Caveat, Host_Grotesk } from "next/font/google";
 
-// One family for the whole site: Host Grotesk, variable 300 to 800. Chosen from
+// Primary typeface for the whole site: Host Grotesk, variable 300 to 800. Chosen from
 // rendered specimens (.bunshin/material/): compact and firm in uppercase, with
 // figures that hold a column in the tide tables.
 export const hostGrotesk = Host_Grotesk({
@@ -10,4 +10,13 @@ export const hostGrotesk = Host_Grotesk({
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
-export const allFonts = hostGrotesk.variable;
+// Handwritten accent for personal asides ("inner voice" words) set in sounding blue.
+export const caveat = Caveat({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  variable: "--font-hand",
+  fallback: ["cursive"],
+});
+
+export const allFonts = `${hostGrotesk.variable} ${caveat.variable}`;

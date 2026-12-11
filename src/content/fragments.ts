@@ -3,10 +3,10 @@
 // Voice: first person, Ayush talking to the visitor.
 
 export const fragmentsPage = {
-  n: "03",
+  n: "04",
   title: "Fragments",
   intro:
-    "Notes, quotes and images I keep while I read and build. Newest first.",
+    "A running pile of notes, quotes, and images I save while reading and building, ~~mostly~~ things I don't want to forget. Newest first.",
   heading: "The file",
   columns: {
     no: "No.",
@@ -21,9 +21,9 @@ export const fragmentsPage = {
   opensNewTab: "(opens in a new tab)",
   empty: {
     no: "00",
-    state: "Restocking",
-    title: "The shelf is being restocked",
-    body: "Nothing is on it right now. I'm sorting what I've collected, and new entries will appear here as I add them.",
+    state: "Sorting",
+    title: "Nothing filed here yet",
+    body: "I'm still sorting through my notes and bookmarks. Entries will start showing up here as I publish them.",
     tags: "Notes, quotes, images",
   },
 };

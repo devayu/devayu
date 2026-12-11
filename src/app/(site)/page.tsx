@@ -1,8 +1,14 @@
+import AiBand from "@/components/home/AiBand";
 import Hero from "@/components/home/Hero";
-import ContactCard from "@/components/site/ContactCard";
 import CategoryPools from "@/components/site/CategoryPools";
+import ContactCard from "@/components/site/ContactCard";
 import { home } from "@/content/home";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
@@ -22,6 +28,8 @@ export default function Home() {
         </div>
         <CategoryPools />
       </section>
+
+      <AiBand />
 
       <ContactCard />
     </main>

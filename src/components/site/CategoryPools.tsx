@@ -1,5 +1,6 @@
 "use client";
 
+import Highlight from "@/components/Highlight";
 import { categories, getProjectById, inCategory } from "@/data/projects";
 import Link from "next/link";
 import { useState } from "react";
@@ -59,7 +60,9 @@ export default function CategoryPools() {
                   {String(i + 1).padStart(2, "0")} · {items.length} {items.length === 1 ? "project" : "projects"}
                 </span>
                 <span className="pool-name">{c.label}</span>
-                <span className="pool-line">{c.line}</span>
+                <span className="pool-line">
+                  <Highlight text={c.line} />
+                </span>
               </span>
               <span className="pool-deck" aria-hidden>
                 {deck.map((p, k) => {

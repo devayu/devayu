@@ -1,5 +1,6 @@
 "use client";
 
+import Highlight from "@/components/Highlight";
 import { useState } from "react";
 
 type Row = { title: string; body: string };
@@ -41,7 +42,9 @@ export default function ProjectHow({
               {String(i + 1).padStart(2, "0")}
             </span>
             <h3 className="tide-where project-how-part">{r.title}</h3>
-            <p className="tide-what project-how-body">{r.body}</p>
+            <p className="tide-what project-how-body">
+              <Highlight text={r.body} />
+            </p>
           </li>
         ))}
       </ol>

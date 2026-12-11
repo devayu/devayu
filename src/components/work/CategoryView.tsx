@@ -1,3 +1,4 @@
+import Highlight from "@/components/Highlight";
 import PageHeader from "@/components/site/PageHeader";
 import WorkTable from "@/components/site/WorkTable";
 import { categories, inCategory, type Category } from "@/data/projects";
@@ -26,7 +27,9 @@ export default function CategoryView({ category: c }: { category: Category }) {
             <li key={o.id}>
               <Link href={`/work/${o.slug}`} className="work-others-link">
                 <span className="work-others-name">{o.label}</span>
-                <span className="work-others-line">{o.line}</span>
+                <span className="work-others-line">
+                  <Highlight text={o.line} />
+                </span>
                 <span aria-hidden>→</span>
               </Link>
             </li>

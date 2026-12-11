@@ -1,3 +1,6 @@
+import Highlight from "@/components/Highlight";
+import { BeaconDiagram } from "@/components/ai/AiDiagrams";
+import "@/components/ai/ai.css";
 import PageHeader from "@/components/site/PageHeader";
 import { projectPage as c, projectStories } from "@/content/work";
 import {
@@ -87,7 +90,9 @@ export default function ProjectView({ project: p }: { project: Project }) {
               <span>{c.overviewHeading}</span>
             </span>
           </h2>
-          <p className="project-overview-lead">{story.overview}</p>
+          <p className="project-overview-lead">
+            <Highlight text={story.overview} />
+          </p>
         </section>
       ) : null}
 
@@ -126,7 +131,9 @@ export default function ProjectView({ project: p }: { project: Project }) {
                 <span className="tide-no" aria-hidden>
                   {pad(i + 1)}
                 </span>
-                <span className="project-built-line">{line}</span>
+                <span className="project-built-line">
+                  <Highlight text={line} />
+                </span>
               </li>
             ))}
           </ol>
@@ -178,7 +185,14 @@ export default function ProjectView({ project: p }: { project: Project }) {
           <ProjectFigure project={{ ...p, images: p.images }} />
         ) : (
           <div className="project-pending">
-            <p className="project-pending-text">{c.noScreenshot(p.title)}</p>
+            {p.id === "beacon" ? (
+              <div className="project-beacon-diagram">
+                <BeaconDiagram />
+              </div>
+            ) : null}
+            <p className="project-pending-text">
+              <Highlight text={c.noScreenshot(p.title)} />
+            </p>
             {p.githubLink ? (
               <a
                 className="project-link project-pending-link"
@@ -218,7 +232,9 @@ export default function ProjectView({ project: p }: { project: Project }) {
                     <span>{next.title}</span>
                   </span>
                 </span>
-                <span className="tide-what">{next.description}</span>
+                <span className="tide-what">
+                  <Highlight text={next.description} />
+                </span>
                 <span className="tide-state">{statusLabel(next.status)}</span>
               </Link>
             </li>

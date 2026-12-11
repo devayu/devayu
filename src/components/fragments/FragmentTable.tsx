@@ -1,5 +1,6 @@
 "use client";
 
+import Highlight from "@/components/Highlight";
 import { fragmentsPage as c } from "@/content/fragments";
 import { useRef, useState } from "react";
 import { useWaterSurface } from "../water/Water";
@@ -36,7 +37,9 @@ function Restocking() {
                   <span>{c.empty.title}</span>
                 </span>
               </h3>
-              <p className="tide-what frag-note">{c.empty.body}</p>
+              <p className="tide-what frag-note">
+                <Highlight text={c.empty.body} />
+              </p>
             </div>
             <span className="tide-state frag-tags">{c.empty.tags}</span>
             <span aria-hidden />

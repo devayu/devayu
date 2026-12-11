@@ -7,16 +7,16 @@ export const workPage = {
   n: "01",
   title: "Work",
   intro:
-    "Products I've built end to end, sites for clients, and the lab, where I try out ideas in full. Under them, the jobs where most of my work happens.",
+    "A mix of products I've built from scratch, sites designed for clients, and a lab where I let myself ~~get a little weird~~ with visual ideas. Scroll past those for the day jobs where most of my engineering happens.",
   projectsHeading: "Projects",
   jobsHeading: "Where I've worked",
-  jobsLink: "Full history",
-  jobsColumns: { no: "No.", from: "When", where: "Company", what: "What", mark: "Impact" },
+  jobsLink: "See full experience",
+  jobsColumns: { no: "No.", from: "When", where: "Company", what: "What I worked on", mark: "Impact" },
   since: "Since",
 };
 
 export const projectPage = {
-  recordHeading: "The record",
+  recordHeading: "The basics",
   builtHeading: "What it does",
   figureHeading: "As it stands",
   columns: { no: "No.", field: "Field", entry: "Entry", built: "What it does" },
@@ -37,15 +37,15 @@ export const projectPage = {
   code: "Code",
   newTab: "(opens in a new tab)",
   /** Caption under the screenshots. The captures were taken from the live sites on 2026-12-07. */
-  caption: (title: string) => `${title}, the live site on a desktop and a phone, December 2026.`,
+  caption: (title: string) => `${title}, live on desktop and mobile, December 2026.`,
   mobileAlt: (title: string) => `${title} on a phone.`,
   noScreenshot: (title: string) =>
-    `There's no screenshot of ${title} yet. I'm still building it, and the code is on GitHub as it grows.`,
+    `No screenshot of ${title} just yet. I'm still actively building it, though you can follow along on GitHub as it comes together.`,
   repoLink: "Follow it on GitHub",
-  overviewHeading: "Overview",
+  overviewHeading: "What it's about",
   howHeading: "How it's built",
-  howColumns: { no: "No.", part: "Part", how: "How" },
-  stackHeading: "Why these pieces",
+  howColumns: { no: "No.", part: "Part", how: "How it works" },
+  stackHeading: "Why I picked this stack",
   stackColumns: { no: "No.", piece: "Piece", why: "Why it's there" },
   nextLabel: "Next project",
   allWork: "All work",
@@ -74,53 +74,53 @@ export const projectStories: Record<string, ProjectStory> = {
   // apps/ai-engine (worker/ai-worker.ts, services/priority-scorer.ts, utils/prompt.ts).
   beacon: {
     overview:
-      "Beacon checks a website for accessibility problems and then puts them in order, so a team knows what to fix first. You register the pages you care about, run a scan, and every violation comes back with a plain explanation, a technical fix and a priority score. I'm still building it.",
+      "I started Beacon as a Playwright and axe-core scanner that ranks WCAG violations and explains how to fix them. I am now evolving it into a two-agent accessibility engineering system that groups violations across routes, traces them back to shared components, proposes tested code fixes in an isolated worktree, and rescans after a developer approves the PR.",
     how: [
       {
-        title: "Three apps, one repo",
-        body: "It's a Turborepo monorepo on pnpm. A Next.js web app handles accounts, pages and results; two Node workers, the scanner engine and the AI engine, do the slow work; shared packages hold the Prisma client, the Redis connection and a logger.",
+        title: "Scanning foundation (built)",
+        body: "Set up as a Turborepo monorepo with a Next.js dashboard and background Node workers on BullMQ and Redis. The scanner opens pages in headless Chromium with Playwright, detects dark mode, runs axe-core across WCAG 2.0, 2.1, and 2.2, captures full-page and annotated screenshots, and writes structured violations to Postgres via Prisma.",
       },
       {
-        title: "Scans leave the request",
-        body: "Starting a scan writes a job to Postgres, puts it on a BullMQ queue in Redis and returns straight away. The scanner worker picks it up, with three attempts and exponential backoff if it fails.",
+        title: "Beacon Agent (platform-level)",
+        body: "Owns the accessibility layer across routes. It normalizes raw scan output, spots when dozens of violations come from one shared component, pulls WCAG and WAI-ARIA guidance, prioritizes what to fix first, and independently verifies outcomes once changes land.",
       },
       {
-        title: "The scan",
-        body: "The worker opens the page in headless Chromium with Playwright and runs axe-core against the WCAG 2.0, 2.1 and 2.2 rule sets plus axe's best practices. First it checks how the site does dark mode (media query, stored theme, cookies, classes) and sets up the scan to match.",
+        title: "Website Agent (repo-level)",
+        body: "Works inside a connected customer codebase. It inspects the repository structure, design system, and existing component conventions, locates the source file behind an issue, applies a targeted patch in an isolated git worktree, runs build and tests, and prepares a pull request.",
       },
       {
-        title: "Screenshots that point",
-        body: "It takes a full-page screenshot, then outlines every failing element with its rule id and takes a second one. Both go to UploadThing, and the violations are saved to Postgres in one transaction.",
+        title: "Three knowledge layers",
+        body: "Global WCAG, WAI-ARIA, and axe-core documentation served through hybrid RAG with reranking; per-site AST and symbol code indexing so the agent reads only relevant files; and operational memory tracking which past component fixes passed verification and developer review.",
       },
       {
-        title: "A second queue for the AI",
-        body: "The scanner then hands the job to an AI queue. That worker sends the violations to Gemini ten at a time and asks for six scores per issue: impact, reach, frequency, legal risk, how far one fix carries, and effort. I weight those into one score and sort each issue into urgent, high, medium or low; if the model's answer can't be used, the issue falls back to a score built from axe's own impact rating.",
+        title: "Shared harness & deterministic core",
+        body: "Both agents run on one model-agnostic runtime for model adapters, tool calling, context assembly, tracing, and evals while keeping separate prompts and permissions. Crawling, scanning, grouping, tests, and verification stay deterministic software; models handle investigation, planning, and patches.",
       },
       {
-        title: "Progress you can watch",
-        body: "Each step writes its progress to a Redis key that lasts two hours. The dashboard polls a status endpoint and shows the scan moving from scanning, to screenshots, to AI analysis, to done.",
+        title: "Human approval & independent rescan",
+        body: "Nothing merges automatically. A developer reviews and approves the proposed PR, then Beacon rescans the affected routes and compares real output against the original violations to mark each issue resolved or escalate what still fails.",
       },
     ],
     stackNotes: [
       {
+        piece: "Playwright + axe-core",
+        why: "Runs real headless browser checks across WCAG 2.0, 2.1, and 2.2 with DOM evidence and screenshots, packaged in Microsoft's Playwright Docker image.",
+      },
+      {
         piece: "BullMQ on Redis",
-        why: "Browser scans and model calls are slow, so they run as queued jobs with retries, never inside a web request.",
+        why: "Headless browser crawls, model calls, and rescans belong in retryable background queues, never inside a web request.",
       },
       {
-        piece: "Playwright Docker image",
-        why: "The scanner engine ships in Microsoft's Playwright image, which already has the browsers it needs.",
+        piece: "Model-agnostic harness",
+        why: "A shared adapter layer lets me compare Gemini, OpenAI, and smaller local models against the same accessibility eval dataset without rewriting application code.",
       },
       {
-        piece: "Gemini and OpenAI",
-        why: "The scorer runs Gemini 2.5 Flash at temperature 0 by default; OpenAI is wired in as the other provider.",
+        piece: "Prisma + Supabase",
+        why: "Stores scan history, structured violations, screenshots, and operational memory of past fixes and developer approvals in Postgres.",
       },
       {
-        piece: "Better Auth",
-        why: "Email and password accounts, stored in the same Postgres database through its Prisma adapter.",
-      },
-      {
-        piece: "UploadThing",
-        why: "Holds the screenshots, so the scanner can delete its local copies once they're uploaded.",
+        piece: "Isolated git worktrees",
+        why: "Every proposed remediation builds and runs tests inside a clean sandbox before a developer ever reviews the PR.",
       },
     ],
   },
@@ -133,49 +133,49 @@ export const projectStories: Record<string, ProjectStory> = {
   // simple-log-backend (Express and Drizzle), commit history (April to May 2025).
   logbase: {
     overview:
-      "Logbase is event analytics and uptime monitoring for web apps. You create a project, get an API key, add a small React SDK to your app and send events; the dashboard shows them per project. On the premium plan it also checks your site on a schedule and charts whether it's up.",
+      "I built Logbase as a lightweight way to track custom events and watch uptime without bolting on three heavy tools. You spin up a project, grab an API key, drop a tiny React SDK into your app, and events show up per project, with scheduled uptime checks and charts on the premium plan.",
     how: [
       {
-        title: "SDK, app and an earlier backend",
-        body: "The repo holds the SDK, a Next.js app that is both the dashboard and the ingest API, and the Express and Drizzle backend I started with. Partway through I moved the API into the Next.js app as route handlers and server actions, with Prisma on Postgres.",
+        title: "SDK, app, and an earlier backend",
+        body: "The repo holds the React SDK, a Next.js app that handles both the dashboard and ingest API, and the Express + Drizzle backend I started out with. Partway through I folded the API directly into Next.js route handlers and server actions with Prisma on Postgres, which made it simpler to ship and maintain.",
       },
       {
-        title: "The SDK",
-        body: "One tracker instance per page, kept on window so it survives re-renders, wrapped in a React provider and a useTracker hook. init checks the API key; trackEvent posts the event with the path and user agent, and drops a repeat event for the same path within two seconds.",
+        title: "The React SDK",
+        body: "One tracker instance per page, kept on window so React re-renders never duplicate it, wrapped in a provider and a useTracker hook. init validates the API key; trackEvent posts the event with path and user agent, and deduplicates repeat hits on the same path within two seconds.",
       },
       {
-        title: "Page views on their own",
-        body: "With autoTrackRoutes on, the SDK listens to the Next.js router or React Router, and with neither it patches history.pushState and replaceState. The server decides who gets this: the key check only turns it on for premium projects.",
+        title: "Automatic page views",
+        body: "Turn on autoTrackRoutes and the SDK hooks into Next.js Router or React Router, or patches history.pushState and replaceState if neither is there. The server controls who gets it, enabling it during the key check for premium projects.",
       },
       {
-        title: "Ingest",
-        body: "The track endpoint finds the project by its bearer key and refuses events for paused projects. It adds city, region and country from the IP through ipinfo, tags the device type from the user agent, and stores the event as JSON in Postgres.",
+        title: "Event ingest",
+        body: "The track endpoint looks up the project by its bearer key and rejects events if the project is paused. It enriches city, region, and country from the IP via ipinfo, tags the device type from the user agent, and stores the event as JSON in Postgres.",
       },
       {
-        title: "Uptime checks",
-        body: "Setting a monitoring URL creates a QStash schedule for that project, hourly by default. Each run fetches the URL and logs the response time and whether it was offline; the dashboard works out availability, average response time and current uptime from those logs.",
+        title: "Scheduled uptime checks",
+        body: "Adding a monitoring URL spins up an hourly QStash schedule for that project. Each run pings the URL and logs response time and status; the dashboard computes availability, average latency, and current uptime straight from those logs.",
       },
       {
         title: "The dashboard",
-        body: "Each project has an overview with charts, a table of all events you can export as CSV or JSON, a monitoring view, and settings for the API key, plan and SDK setup.",
+        body: "Every project gets an overview with charts, a full event table you can export as CSV or JSON, an uptime view, and settings for API keys, plan, and SDK setup.",
       },
     ],
     stackNotes: [
       {
         piece: "QStash",
-        why: "Runs the uptime checks on a cron schedule and signs every call, so the check endpoint only answers QStash.",
+        why: "Drives the cron-based uptime checks and cryptographically signs every request, so the check endpoint only trusts QStash.",
       },
       {
         piece: "Upstash Redis",
-        why: "Holds login sessions as random ids with a five-day expiry. I wrote that auth myself: scrypt password hashes, compared in constant time, behind an httpOnly cookie.",
+        why: "Stores login sessions as random IDs with a five-day expiry. I wrote the auth layer myself: scrypt password hashes compared in constant time behind an httpOnly cookie.",
       },
       {
         piece: "Prisma on Postgres",
-        why: "The schema for projects, events, accounts and uptime logs, with each project's plan and paused state on the row.",
+        why: "Holds projects, events, accounts, and uptime logs cleanly, with each project's plan and paused flag right on the row.",
       },
       {
         piece: "Recharts",
-        why: "Draws the event and response-time charts.",
+        why: "Renders the event volume and response-time charts.",
       },
     ],
   },
@@ -184,19 +184,19 @@ export const projectStories: Record<string, ProjectStory> = {
   // per project type and the admin portal are as Ayush describes them.
   inkdabble: {
     overview:
-      "INKDABBLE is the portfolio of Astha Maurya, a graphic and fashion designer. It opens on a choice between her two worlds, fashion and graphic, and holds her brand identities, printables, digital artwork and client work. I designed and built it, along with the admin portal she uses to run it.",
+      "INKDABBLE is the portfolio I designed and built for Astha Maurya, a graphic and fashion designer. It opens with a split between her two worlds, fashion and graphic, and showcases her brand identities, printables, digital artwork, and client work, backed by an admin portal she uses to run it herself.",
     how: [
       {
-        title: "Two doors",
-        body: "The home page splits down the middle: Fashion, editorial and couture, on one side; Graphic, visual and digital, on the other. You choose a path before you see any work.",
+        title: "Two doors in",
+        body: "The home page splits right down the middle: Fashion (editorial and couture) on one side, Graphic (visual and digital) on the other. You pick which world you want to step into before seeing any projects.",
       },
       {
-        title: "Layouts by the kind of work",
-        body: "A brand identity, a printable and a piece of digital artwork don't want the same page. Each kind of project gets its own layout, and a project can have sub-pages of its own.",
+        title: "Tailored layouts per project type",
+        body: "A brand identity, a printable, and a digital artwork don't belong in the same rigid template. Each kind of work gets its own layout, and larger projects can branch into sub-pages of their own.",
       },
       {
-        title: "An admin portal",
-        body: "She adds and edits her projects herself in an admin portal, so the site grows with her work without me in the loop.",
+        title: "An admin portal built for her",
+        body: "She adds, edits, and rearranges her projects directly in a custom admin portal, so the site grows alongside her work without needing me to push code.",
       },
     ],
   },
@@ -208,34 +208,34 @@ export const projectStories: Record<string, ProjectStory> = {
   // response headers (Next.js on Vercel); Tailwind from its class names.
   "kalasa-tech": {
     overview:
-      "Kalasa Tech is a global technology partner: it connects organisations with offshore engineering talent and delivery expertise. This is the landing site I designed and built for them, one page that says what they do, how they work and how to reach them, from a phone up to a desktop.",
+      "Kalasa Tech connects companies with offshore engineering teams. They needed a single clear page a busy buyer could scan in under a minute to see what they build, how their delivery process works, and how to get in touch.",
     how: [
       {
-        title: "One page, four stops",
-        body: "A hero with their line, Bridging ideas to execution, and a drawn pipeline from idea to execution; six capability areas, from product engineering to legacy modernisation; how they work; and a closing call to build something together.",
+        title: "Built to scan in four beats",
+        body: "Opens with 'Bridging ideas to execution' beside a custom drawn delivery pipeline so visitors grasp their model right away, then moves through six capability areas, how their teams operate, and a direct closing CTA.",
       },
       {
-        title: "Next.js and Tailwind, served as HTML",
-        body: "The page is built with Next.js, styled with Tailwind CSS and served from Vercel, so the words are already in the HTML when it arrives.",
+        title: "Server-rendered speed on Vercel",
+        body: "Built with Next.js and Tailwind CSS so every heading and detail arrives straight in the initial HTML, keeping mobile loads fast and search indexing clean.",
       },
     ],
   },
 
   "a1-associates": {
     overview:
-      "A1 Associates is an IT and business consulting company, and this is the landing site I designed and built for them. It's one page that says who they are, lists what they do and gives people a way to reach them, from a phone up to a desktop.",
+      "A1 Associates is an IT and business consulting firm that needed a credible web presence people could find by name and read cleanly on a phone. I designed and built a focused one-page site covering who they are, what they offer, and how to reach them.",
     how: [
       {
-        title: "One page, five stops",
-        body: "A hero with their line, Crafting solutions, building futures; an About section; their seven services; five solutions in a carousel; and a contact section with a form and their email.",
+        title: "Clear hierarchy without clutter",
+        body: "Organizes seven core services and a five-solution carousel under a clean intro and About section, ending in a direct contact form and email so prospects never have to hunt for a way to reach out.",
       },
       {
-        title: "Next.js, served as HTML",
-        body: "The page is built with Next.js and served from Vercel, so the words are already in the HTML when it arrives.",
+        title: "Fast static delivery",
+        body: "Built on Next.js and hosted on Vercel as pre-rendered HTML so pages open quickly even on slow mobile connections.",
       },
       {
-        title: "Found by name",
-        body: "The site carries a meta description and keywords, and a robots.txt that points to its sitemap. That SEO work put the company in the top 5 Google results for its name.",
+        title: "Search fundamentals that worked",
+        body: "Set up proper metadata, keywords, robots.txt, and a sitemap. That SEO groundwork put the company into the top 5 Google results for its own name.",
       },
     ],
   },
@@ -246,41 +246,41 @@ export const projectStories: Record<string, ProjectStory> = {
   // pages/api/auth/[...nextauth].js, store/store.js, store/slices/cartSlice.js.
   "kicks-store": {
     overview:
-      "The Kicks Store is a sneaker shop: you browse new arrivals and the full range, add pairs to a cart, pay through Stripe and see your past orders on your account page. It covers the whole path a shop needs, from catalogue to cart to payment to order history.",
+      "The Kicks Store is an end-to-end sneaker shop I built to cover the whole e-commerce loop: browsing new arrivals and the full catalogue, adding pairs to a persistent cart, paying through Stripe, and viewing past orders in your account.",
     how: [
       {
-        title: "Stripe is the catalogue",
-        body: "Products and their prices, in rupees, live in Stripe. The home page and the all-products page fetch them at build time, and each product page fetches its sneaker when you open it.",
+        title: "Stripe doubles as the catalogue",
+        body: "Products and prices (in rupees) live right inside Stripe. The home and catalogue pages pull them at build time, while each product page fetches its sneaker on demand.",
       },
       {
-        title: "A cart that survives a reload",
-        body: "The cart is a Redux Toolkit slice, saved to the browser's storage with redux-persist, so it's still there when you come back.",
+        title: "A cart that survives a refresh",
+        body: "Cart state lives in a Redux Toolkit slice backed by redux-persist in browser storage, so closing the tab never wipes out what you picked.",
       },
       {
-        title: "Checkout",
-        body: "The cart posts to an API route that creates a Stripe Checkout session with the cart's prices, shipping within India and the buyer's email. The browser then goes to Stripe to pay.",
+        title: "Real Stripe checkout",
+        body: "Checking out posts the cart to an API route that spins up a Stripe Checkout session with prices, India shipping, and the buyer's email, then hands off straight to Stripe.",
       },
       {
         title: "Orders written by a webhook",
-        body: "When a checkout completes, Stripe calls a webhook. The route checks Stripe's signature on the raw body, then writes the order (amount, payment, products, time) to Firestore under the buyer's email.",
+        body: "Once payment clears, Stripe hits a webhook route that verifies the raw body signature before writing the order (amount, payment, items, timestamp) to Firestore under the buyer's email.",
       },
       {
-        title: "Accounts",
-        body: "You sign in with Google through NextAuth. The account page reads your orders from Firestore on the server, newest first.",
+        title: "Google accounts & order history",
+        body: "Sign in with Google through NextAuth, and the account page pulls your past orders from Firestore on the server, newest first.",
       },
     ],
     stackNotes: [
       {
         piece: "Firebase",
-        why: "Firestore stores the orders; the webhook writes them with the Admin SDK, on the server.",
+        why: "Firestore stores completed orders; the Stripe webhook writes them server-side via the Admin SDK.",
       },
       {
         piece: "Redux Toolkit",
-        why: "Holds the cart, so the product pages that add to it and the cart page that reads it share one store.",
+        why: "Keeps cart state shared cleanly between product pages and the cart view.",
       },
       {
         piece: "Next.js 11 and SCSS modules",
-        why: "Pages router with static and server-rendered pages, styled one SCSS module per page and component.",
+        why: "Pages router combining static and server-rendered views, with scoped SCSS modules per page and component.",
       },
     ],
   },

@@ -290,58 +290,94 @@ export default function FlowStage({
     }
     if (liquid) el.dataset.liquid = "";
     document.documentElement.classList.add("flow-route");
+    let resizeRaf = 0;
     const onResize = () => {
-      liquid?.resize();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const targets = (prev.current.name === "project" ? measure(detail.current, ids.length, vw, vh)?.shapes : null) ?? layout(prev.current, null, ids, vw, vh);
-      springs.current?.forEach((s, i) => {
-        s.next = targets[i];
-        s.at = 0;
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        liquid?.resize();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const targets = (prev.current.name === "project" ? measure(detail.current, ids.length, vw, vh)?.shapes : null) ?? layout(prev.current, null, ids, vw, vh);
+        springs.current?.forEach((s, i) => {
+          s.next = targets[i];
+          s.at = 0;
+        });
       });
     };
+    let lastPointerAt = 0;
     const onMove = (e: PointerEvent) => {
       pointer.current = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
+      lastPointerAt = performance.now();
     };
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onMove, { passive: true });
 
     let raf = 0;
     let last = performance.now();
+    let lastRenderAt = 0;
+    let styledSettled = false;
     const K = 120; // stiffness
     const D = 15; // damping: a little under critical, so the water overshoots and settles
     const frame = (now: number) => {
+      raf = 0;
+      if (document.hidden) return;
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(1 / 30, (now - last) / 1000);
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
       last = now;
       const all = springs.current;
       if (!all) return;
       let energy = 0;
-      all.forEach((s, i) => {
-        if (s.next && now >= s.at) {
-          s.target = s.next;
-          s.next = null;
+      let moving = false;
+      for (let i = 0; i < all.length; i++) {
+        const s = all[i];
+        if (s.next) {
+          moving = true;
+          if (now >= s.at) {
+            s.target = s.next;
+            s.next = null;
+          }
         }
         for (const k of KEYS) {
           if (calm) {
+            if (s.cur[k] !== s.target[k]) moving = true;
             s.cur[k] = s.target[k];
             s.vel[k] = 0;
             continue;
           }
-          const a = (s.target[k] - s.cur[k]) * K - s.vel[k] * D;
-          s.vel[k] += a * dt;
-          s.cur[k] += s.vel[k] * dt;
-          energy += Math.abs(s.vel[k]);
+          const diff = s.target[k] - s.cur[k];
+          if (Math.abs(diff) > 0.08 || Math.abs(s.vel[k]) > 0.25) {
+            moving = true;
+            const a = diff * K - s.vel[k] * D;
+            s.vel[k] += a * dt;
+            s.cur[k] += s.vel[k] * dt;
+            energy += Math.abs(s.vel[k]);
+          } else if (s.cur[k] !== s.target[k] || s.vel[k] !== 0) {
+            moving = true;
+            s.cur[k] = s.target[k];
+            s.vel[k] = 0;
+          }
         }
-        const box = boxes.current[i];
-        if (box) {
-          const c = s.cur;
-          box.style.transform = `translate(${c.x}px, ${c.y}px)`;
+      }
+
+      // Only write layout-affecting styles when springs actually moved (avoids per-frame reflow at rest).
+      if (moving || !styledSettled) {
+        for (let i = 0; i < all.length; i++) {
+          const box = boxes.current[i];
+          if (!box) continue;
+          const c = all[i].cur;
+          box.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
           box.style.width = `${Math.max(0, c.w)}px`;
           box.style.height = `${Math.max(0, c.h)}px`;
           box.style.borderRadius = `${c.r}px`;
         }
-      });
+        styledSettled = !moving;
+      }
+
+      const pointerActive = now - lastPointerAt < 300;
+      if (!moving && !pointerActive && now - lastRenderAt < 33) return; // 30fps ambient idle
+      lastRenderAt = now;
+
       const e = Math.min(1, energy / 9000);
       liquid?.render(
         all.map((s) => s.cur),
@@ -353,9 +389,21 @@ export default function FlowStage({
         { wobble: wobble.current }
       );
     };
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(resizeRaf);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       liquid?.destroy();

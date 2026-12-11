@@ -3,6 +3,7 @@
 import { contactCard } from "@/content/site";
 import { personalInfo, socialLinks } from "@/data/personal";
 import CopyEmail from "./CopyEmail";
+import Highlight from "@/components/Highlight";
 import SignalButton from "@/components/glass/SignalButton";
 import { useWaterSurface } from "@/components/water/Water";
 import { useRef } from "react";
@@ -23,7 +24,9 @@ export default function ContactCard({ n }: { n?: string }) {
             <span>{contactCard.heading}</span>
           </span>
         </h2>
-        <p className="contact-card-body">{contactCard.body}</p>
+        <p className="contact-card-body">
+          <Highlight text={contactCard.body} />
+        </p>
         <div className="contact-card-actions">
           <SignalButton href={personalInfo.calendarLink}>{contactCard.book}</SignalButton>
           <CopyEmail />

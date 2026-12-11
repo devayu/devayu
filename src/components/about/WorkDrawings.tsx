@@ -1,5 +1,5 @@
 import type { WorkShow } from "@/types";
-import Highlight from "@/components/Highlight";
+import Highlight, { plainText } from "@/components/Highlight";
 
 // Small drawings of how a thing I built works, in the footer's hand: ink for structure, blue for
 // what moves through it (requests, signals, bookings). Each is one idea, readable in a second;
@@ -210,7 +210,7 @@ export default function WorkDrawings({ shows }: { shows: WorkShow[] }) {
         const Draw = DRAW[s.drawing];
         return (
           <li key={s.drawing} className="wf">
-            <svg className="wf-art" viewBox="0 0 260 144" role="img" aria-label={`${s.title}: ${s.line.replace(/\*\*/g, "")}`}>
+            <svg className="wf-art" viewBox="0 0 260 144" role="img" aria-label={`${s.title}: ${plainText(s.line)}`}>
               <Draw />
             </svg>
             <p className="wf-title">{s.title}</p>
