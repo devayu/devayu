@@ -206,7 +206,7 @@ export const sessions: Record<string, Session> = {
       {
         "k": "tool",
         "name": "Bash",
-        "t": "\"~/.claude/plugins/cache/impeccable/impeccable/4.7.1/skills/impeccable/scrip…",
+        "t": "\"~/.claude/…/impeccable/script.sh\"",
         "note": "Load impeccable's project context"
       },
       {
@@ -240,7 +240,7 @@ export const sessions: Record<string, Session> = {
       {
         "k": "out",
         "lines": [
-          "Your questions have been answered: \"Which AI tools do you actually use day to day? Only what you"
+          "Your questions have been answered: \"Which AI tools do you actually use day to day?\" …"
         ],
         "more": 0
       },
@@ -257,7 +257,7 @@ export const sessions: Record<string, Session> = {
       {
         "k": "out",
         "lines": [
-          "Your questions have been answered: \"Which kinds of Claude Code skills should the page explain? I"
+          "Your questions have been answered: \"Which kinds of Claude Code skills should the page explain?\" …"
         ],
         "more": 0
       },

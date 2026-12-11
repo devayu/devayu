@@ -2,7 +2,7 @@
 
 import { aiPage } from "@/content/ai";
 import type { Session, SessionLine } from "@/content/ai-sessions";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // A real Claude Code session, replayed the way it looked: my prompt after ">", the agent's
 // messages and tool calls after "⏺", their output under "⎿". It plays once when it scrolls into
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 //
 // Every line is in the HTML from the start (so screen readers, search and no-JS get the whole
 // transcript); lines not yet played are only faded out, so nothing shifts as it plays. Reduced
-// motion: it starts complete.
+// motion, or `staticOnMount`: it starts complete, and only Replay plays it.
 
 const T = aiPage.terminal;
 
@@ -75,18 +75,35 @@ function Line({ l }: { l: SessionLine }) {
 // full caption is the transcript's accessible name.
 export default function Terminal({
   session,
+  fromLine = 0,
   compact = false,
+  surface = false,
+  staticOnMount = false,
   onClose,
   focusClose = false,
 }: {
   session: Session;
+  /** start the transcript at this line: the lines before it are not rendered, and the transcript is
+   *  named as an excerpt (the home band starts at the agent's first move, not my long prompt) */
+  fromLine?: number;
   compact?: boolean;
+  /** written straight on the page in ink, no dark panel, cut to whole rows (the home band) */
+  surface?: boolean;
+  /** shown complete from first paint, never autoplayed; Replay plays it (the home band) */
+  staticOnMount?: boolean;
   /** shows a Close button in the title bar */
   onClose?: () => void;
   /** opened by the visitor: put focus on Close, so the keyboard isn't left where the opener was */
   focusClose?: boolean;
 }) {
-  const lines = session.lines;
+  const excerpt = fromLine > 0;
+  const all = session.lines;
+  const lines = useMemo(
+    () => (fromLine > 0 ? all.slice(fromLine) : all),
+    [all, fromLine],
+  );
+  // "claude · …": the tool's name is dropped on the narrowest bars, the session's name kept
+  const who = session.title.match(/^(claude · )(.*)$/);
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLOListElement>(null);
   // how many lines have played; null = not started (everything shows, as on the server)
@@ -98,10 +115,14 @@ export default function Terminal({
     if (focusClose) closeBtn.current?.focus({ preventScroll: true });
   }, [focusClose]);
 
-  // start when it comes into view, unless motion is unwelcome
+  // start when it comes into view, unless motion is unwelcome or it is meant to sit still
   useEffect(() => {
     const el = box.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (
+      !el ||
+      staticOnMount ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return;
     setShown(0);
     const io = new IntersectionObserver(
@@ -114,7 +135,56 @@ export default function Terminal({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [staticOnMount]);
+
+  // on the page (no panel): the window ends on a whole row, never through one. The CSS
+  // max-height is the cap; this sets the height to the bottom of the last row that fits under it
+  const fitRows = surface;
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!fitRows || !sc) return;
+    const fit = () => {
+      // hidden (display: none, or not laid out yet): every row measures 0, and fitting now would
+      // shut the window to its padding. Keep the last good height and wait for the next resize
+      const first = sc.firstElementChild as HTMLElement | null;
+      if (!first || first.offsetHeight === 0) return;
+      sc.style.height = "";
+      const cs = getComputedStyle(sc);
+      const cap = parseFloat(cs.maxHeight);
+      if (!Number.isFinite(cap)) return;
+      const padB = parseFloat(cs.paddingBottom) || 0;
+      let h = 0;
+      // the clip edge is the padding edge, so the window must end exactly on the last whole row's
+      // bottom: adding the bottom padding back would leave that padding free for the next row's
+      // first pixels to show through
+      for (const li of Array.from(sc.children) as HTMLElement[]) {
+        const bottom = li.offsetTop + li.offsetHeight;
+        if (bottom + padB > cap) break;
+        h = bottom;
+      }
+      if (h) sc.style.height = `${h}px`;
+    };
+    fit();
+    let live = true;
+    document.fonts?.ready.then(() => live && fit());
+    window.addEventListener("resize", fit);
+    // the column can change width without the window resizing (or the band was hidden and is now
+    // laid out): refit on the scroller's own width. Setting the height re-triggers this once with
+    // the same width, so only a change of width refits
+    let width = -1;
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w === width) return;
+      width = w;
+      fit();
+    });
+    ro.observe(sc);
+    return () => {
+      live = false;
+      window.removeEventListener("resize", fit);
+      ro.disconnect();
+    };
+  }, [fitRows, lines]);
 
   // advance one line at a time while playing
   useEffect(() => {
@@ -154,17 +224,25 @@ export default function Terminal({
     <figure
       ref={box}
       className={compact ? "ai-term ai-term-compact" : "ai-term"}
+      data-surface={surface || undefined}
     >
       <div className="ai-term-bar">
         <span className="ai-term-title">
           <span className="ai-term-kind" data-kind={session.kind}>
             {session.kind === "real" ? T.real : T.example}
           </span>
-          {session.title}
+          {who ? (
+            <>
+              <span className="ai-term-who">{who[1]}</span>
+              <span className="ai-term-name">{who[2]}</span>
+            </>
+          ) : (
+            <span className="ai-term-name">{session.title}</span>
+          )}
         </span>
         <span className="ai-term-ctl">
           {done ? (
-            shown !== null ? (
+            shown !== null || staticOnMount ? (
               <button type="button" onClick={replay}>
                 {T.replay}
               </button>
@@ -204,7 +282,12 @@ export default function Terminal({
       <ol
         ref={scroller}
         className="ai-term-lines"
-        aria-label={`Session transcript: ${session.caption}`}
+        data-playing={playing || undefined}
+        aria-label={
+          excerpt
+            ? `Excerpt of ${session.kind === "real" ? "a real" : "an example"} session transcript: ${session.caption}`
+            : `Session transcript: ${session.caption}`
+        }
       >
         {lines.map((l, i) => (
           <li

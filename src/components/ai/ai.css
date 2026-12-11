@@ -24,6 +24,9 @@
 .ai-term {
   margin: 0;
   max-width: 64rem;
+  /* as a flex or grid item it may shrink to its box: without this its min-content width (the
+     transcript's longest line, unwrapped) pushes it past the box and the right edge is cut */
+  min-width: 0;
 }
 .ai-term-bar {
   display: flex;
@@ -91,18 +94,17 @@
   margin: 0;
   padding: 1rem 1.1rem 1.4rem;
   /* never a scroll box inside the scrolling page: the wheel always moves the page. While a session
-     plays, the view follows the newest line by itself, as a terminal does. */
+     plays, the view follows the newest line by itself, as a terminal does. No overscroll-behavior
+     here: `contain` + `overflow: hidden` makes a dead zone — the element overflows (so the browser
+     treats it as a scroller), cannot scroll itself, and refuses to chain to the page. */
   overflow: hidden;
+  min-width: 0;
   list-style: none;
   background: var(--ai-term-bg);
   color: var(--ai-term-fg);
   border-radius: 0 0 10px 10px;
   font: 0.8125rem/1.55 var(--font-code), ui-monospace, monospace;
-  overscroll-behavior: contain;
   scrollbar-color: #3a4c59 transparent;
-}
-.ai-term-compact .ai-term-lines {
-  max-height: clamp(14rem, 40vh, 22rem);
 }
 .ai-term-lines ::selection {
   background: #2f5f80;
@@ -116,6 +118,11 @@
   transition:
     opacity 260ms var(--ease-swell),
     translate 260ms var(--ease-swell);
+}
+/* each line's text wraps inside its cell: a long tool call or path breaks rather than widening the row */
+.ai-t > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .ai-t[data-hidden] {
   opacity: 0;
@@ -183,12 +190,6 @@
 .ai-t-gap {
   grid-column: 1 / -1;
   color: var(--ai-term-dim);
-}
-.ai-term-cap {
-  max-width: 64ch;
-  margin-top: 0.75rem;
-  font-size: var(--text-small);
-  color: var(--color-muted);
 }
 
 /* ——— the sea bands: the page's water, with things floating on it ——— */
@@ -258,9 +259,6 @@
   stroke: var(--color-water);
   stroke-width: 1.6;
 }
-.ai-node-me {
-  fill: var(--color-water);
-}
 .ai-node-issue {
   fill: var(--color-water);
   fill-opacity: 0.7;
@@ -280,6 +278,16 @@
 /* the drawing and the chosen step: one piece, no rules between */
 .ai-flowmap {
   margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+/* before the client knows (no JS, or before hydration), a phone gets the map as a sideways strip
+   at a readable size rather than squeezed to a third; then WorkflowExplorer swaps in the accordion */
+@media (max-width: 760px) {
+  .ai-flowmap {
+    overflow-x: auto;
+  }
+  .ai-flowmap .ai-dg-flow {
+    width: 56rem;
+  }
 }
 .ai-node-tab {
   cursor: pointer;
@@ -474,18 +482,14 @@
   font-weight: 600;
   color: var(--color-water);
 }
+/* the drawing spans the same width as the step's details under it */
 .ai-dg-flow {
-  max-width: 76rem;
+  max-width: none;
 }
 .ai-dg-tool {
   fill: var(--color-water);
   font-family: var(--font-code), ui-monospace, monospace;
   font-size: 11px;
-}
-.ai-box-me {
-  stroke: var(--color-water);
-  stroke-width: 2;
-  stroke-opacity: 1;
 }
 .ai-step-uses {
   display: flex;
@@ -562,14 +566,18 @@ a.ai-use:hover {
 .ai-wf-right > .ai-wf-text {
   flex: 1;
 }
-/* the session rises out of the "See it run" button like water: a pill at the button that swells
-   to fill the box on a springy curve (a little overshoot, then settles), and drains back on Close */
+/* the session rises out of the "See it run" button like water: the button's own box that swells
+   to fill the column on a springy curve (a little overshoot, then settles), and drains back into
+   it on Close. WorkflowExplorer measures the button into --ai-run-*; the pill is the fallback */
 .ai-wf-term {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: flex;
-  clip-path: inset(calc(100% - 40px) calc(100% - 17rem) 0 0 round 20px);
+  clip-path: inset(
+    var(--ai-run-t, calc(100% - 40px)) var(--ai-run-r, calc(100% - 17rem))
+      var(--ai-run-b, 0) var(--ai-run-l, 0) round var(--ai-run-rad, 20px)
+  );
   opacity: 0.6;
   transition:
     clip-path 620ms cubic-bezier(0.3, 1.18, 0.4, 1),
@@ -605,7 +613,8 @@ a.ai-use:hover {
 /* a session written on the water: the opening one on the sea band, and a step's on the water poured
    into its box. No dark panel: the water is the ground, the transcript in ink on it, a little heavier */
 .ai-open .ai-term,
-.ai-wf-term[data-surface] {
+.ai-wf-term[data-surface],
+.ai-term[data-surface] {
   --ai-term-fg: var(--color-ink);
   --ai-term-you: var(--color-ink);
   --ai-term-dim: #3b464e; /* 7.1:1 on the sea */
@@ -733,6 +742,175 @@ a.ai-use:hover {
   transition: scale var(--duration-short) var(--ease-swell);
 }
 
+/* ——— phones and tablets: the steps as an accordion (WorkflowExplorer) ———
+   A tide table (.ai-tools): hairline rows, the number in the column heads' voice, the name at entry
+   size, the water only for the tool under it. Open or shut, a row looks the same but for its mark.
+   The number column is 3.5ch of the list's own face; the panel indents by the same, so its words
+   start under the name */
+.ai-acc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+}
+.ai-acc-item {
+  border-bottom: 1px solid var(--color-rule);
+}
+.ai-acc-h {
+  margin: 0;
+  font: inherit;
+}
+.ai-acc-btn {
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr) 12px;
+  grid-template-areas:
+    "n name mark"
+    ". sub .";
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 1.1rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-top: 4.5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.ai-acc-btn:focus-visible {
+  outline: 2px solid var(--color-water);
+  outline-offset: 2px;
+}
+.ai-acc-label {
+  display: contents;
+}
+.ai-acc-n {
+  grid-area: n;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ai-acc-name {
+  grid-area: name;
+  font-size: var(--text-entry);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.ai-acc-sub {
+  grid-area: sub;
+  color: var(--color-water);
+  font-family: var(--font-code), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+/* the mark: plus shut, minus open. Two 1px ink strokes; the upright one turns flat and fades */
+.ai-acc-mark {
+  grid-area: mark;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.ai-acc-mark-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    rotate var(--duration-micro) var(--ease-swell),
+    opacity var(--duration-micro) var(--ease-swell);
+}
+.ai-acc-mark[data-open] .ai-acc-mark-v {
+  rotate: 90deg;
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ai-acc-btn:hover .ai-acc-mark {
+    color: var(--color-water);
+  }
+}
+/* opening: the height changes at once (the page's own reflow) and the words come up over 160ms; a
+   transition, so a re-tap mid-fade retargets it rather than starting it over. Closing is instant */
+.ai-acc-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 0 0 1.5rem calc(3.5ch + 0.75rem);
+  transition: opacity var(--duration-micro) var(--ease-swell);
+}
+@starting-style {
+  .ai-acc-panel {
+    opacity: 0;
+  }
+}
+.ai-acc-panel[hidden] {
+  display: none;
+}
+.ai-acc .ai-wf-body {
+  max-width: 62ch;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+/* "why": the column heads' label on its own line, then the reason, quieter */
+.ai-acc-why {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.ai-acc-why .label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+/* the tools at this step: inline mono links, as tool names are written elsewhere on the page, with
+   the full 44px to tap */
+.ai-acc .ai-step-uses {
+  gap: 0 1.25rem;
+  /* the 44px targets reach into the gaps above and below; the words keep the panel's rhythm */
+  margin-block: -0.5rem;
+}
+.ai-acc .ai-use {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-ink);
+  font-weight: 400;
+}
+.ai-acc a.ai-use {
+  color: var(--color-water);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color var(--duration-micro) var(--ease-swell);
+}
+.ai-acc a.ai-use:is(:hover, :active) {
+  background: none;
+  color: var(--color-water-deep);
+  text-decoration-thickness: 2px;
+}
+.ai-acc a.ai-use:focus-visible {
+  outline: 2px solid var(--color-water);
+  outline-offset: 2px;
+}
+.ai-acc .ai-use-me {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-acc-panel,
+  .ai-acc-mark-v,
+  .ai-acc a.ai-use {
+    transition: none;
+  }
+}
+
 /* ——— tables: the tools ——— */
 .ai-table ul {
   margin: 0;
@@ -855,17 +1033,80 @@ a.ai-use:hover {
 }
 
 /* ——— the home page's band ——— */
+/* the head row, then two columns as every home band has: the line, and the session beside it. The
+   short line sits centred against the session, not stranded at its top */
 .ai-band-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
+  align-items: center;
 }
 .ai-band-line {
   max-width: 40ch;
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: var(--text-lead);
   line-height: 1.45;
+}
+/* the session in ink on the page, as /ai writes it: no panel, no frame, a hairline under its bar.
+   Bar and transcript share one measure inside the column, both on its left edge */
+.ai-term[data-surface] {
+  max-width: 100%;
+}
+.ai-term[data-surface] .ai-term-bar {
+  max-width: 78ch;
+  padding-inline: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--color-rule);
+}
+.ai-term[data-surface] .ai-term-ctl button {
+  min-height: 44px;
+}
+.ai-term[data-surface] .ai-term-ctl button:hover {
+  background: rgb(14 26 36 / 0.07);
+}
+/* the transcript at a reading measure; its only padding is the fade, so a row scrolling past the top
+   or bottom while it replays fades out rather than being cut through. The fade belongs to playing
+   only: at rest the window is set to end on a whole row, and a fade there would dim that row */
+.ai-term[data-surface] .ai-term-lines {
+  max-width: 78ch;
+  padding-inline: 0;
+  padding-block: 0.75rem;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  /* same weight as /ai's on-water transcript, so home does not read lighter */
+  font-weight: 500;
+}
+.ai-term[data-surface] .ai-term-lines[data-playing] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 0.75rem,
+    #000 calc(100% - 0.75rem),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 0.75rem,
+    #000 calc(100% - 0.75rem),
+    transparent
+  );
+}
+/* on home, about six rows: close to the line's height beside it. Terminal.tsx then ends the window
+   on the last whole row under this cap */
+.ai-term-compact[data-surface] .ai-term-lines {
+  max-height: clamp(9rem, 22vh, 12rem);
+}
+.ai-term[data-surface] .ai-t-row-prompt {
+  margin-inline: 0;
+  background: rgb(14 26 36 / 0.05);
+}
+.ai-term[data-surface] .ai-term-lines ::selection {
+  background: var(--color-water);
+  color: var(--color-ground);
 }
 
 /* ——— tablets and phones ——— */
@@ -895,13 +1136,11 @@ a.ai-use:hover {
   .ai-band-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* the flow drawing is wide: it scrolls sideways inside its own strip */
-  .ai-flowmap {
-    overflow-x: auto;
-  }
-  .ai-dg-flow {
-    width: 56rem;
-    max-width: none;
+  /* one panel at a time: its name, its words straight under it, and any spare room above
+     "See it run" (not between the name and the words) */
+  .ai-wf-panel {
+    align-content: start;
+    grid-template-rows: auto 1fr;
   }
 }
 @media (max-width: 640px) {
@@ -914,5 +1153,26 @@ a.ai-use:hover {
   .ai-term-lines {
     font-size: 0.75rem;
     padding: 0.9rem 0.8rem 1.2rem;
+  }
+  /* home on a phone: the head stacks, the link straight under the title on its left edge */
+  .band-head.ai-band-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+  /* the home session: about seven mono lines, set a little tighter (as /ai's opener is), so a
+     wrapped tool call still fits whole. Terminal.tsx ends the window on the last whole row */
+  .ai-term-compact[data-surface] .ai-term-lines {
+    /* the cap counts the 0.75rem bottom padding the fit leaves off: the window itself is ~9.25rem */
+    max-height: 10rem;
+    gap: 0.3rem;
+    line-height: 1.45;
+  }
+}
+/* the narrowest bars: the badge, the session's name and Replay on one line; "claude · " goes */
+@media (max-width: 420px) {
+  .ai-term-compact[data-surface] .ai-term-who {
+    display: none;
   }
 }

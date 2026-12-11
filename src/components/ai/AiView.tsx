@@ -40,7 +40,7 @@ export default function AiView() {
             </span>
           </h2>
         </div>
-        <p className="ai-lead">{P.workflow.lead}</p>
+        {/* the lead is in WorkflowExplorer: its words follow the map or the accordion */}
         <WorkflowExplorer />
       </section>
 

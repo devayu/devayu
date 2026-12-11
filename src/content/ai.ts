@@ -23,6 +23,8 @@ export const aiPage = {
   workflow: {
     heading: "Nine steps, brief to shipped",
     lead: "Every feature goes through the same steps. The tour runs through them on its own; pick any step in the drawing to stop and read it.",
+    /** phones and tablets: the steps are an accordion there, with no drawing and no tour */
+    leadSmall: "Every feature goes through the same steps. Open any step to read it, and to see it run.",
     steps: [
       {
         n: "01",
@@ -98,6 +100,7 @@ export const aiPage = {
     ],
     see: "See it run",
     why: "Why this way",
+    whyLabel: "Why",
     prev: "Previous step",
     next: "Next step",
     pause: "Pause the tour",
@@ -159,7 +162,10 @@ export const aiPage = {
 
   band: {
     heading: "How I work with AI",
-    line: "I build with AI every day and build AI into products. See my workflow step by step, the tools and skills at each step, and real sessions from building this site.",
+    // two lines at 390 (and still two at 1440)
+    line: "I build with AI daily, and build it into products. Here's how, with real sessions.",
     link: "See the whole workflow",
+    /** the home session starts here (a real excerpt): the agent's first move, not my long prompt */
+    fromLine: 2,
   },
 };

@@ -2,7 +2,14 @@
 
 import { aiLinks, aiPage } from "@/content/ai";
 import { sessions } from "@/content/ai-sessions";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import LiquidSwap from "./LiquidSwap";
 import Terminal from "./Terminal";
 
@@ -33,8 +40,8 @@ type Station = {
   subAbove?: boolean;
 };
 
-// where each step sits in the flow (viewBox 0 0 1000 250); y is the box's middle, boxes are 36 tall
-const NODES: Station[] = [
+// where each step sits in the flow (viewBox -4 0 1004 250); y is the box's middle, boxes are 36 tall
+const WIDE: Station[] = [
   { n: "01", x: 8, y: 132, w: 92, label: "Brief", sub: "grill-me" },
   { n: "02", x: 126, y: 132, w: 116, label: "Architecture", sub: "just me" },
   {
@@ -68,6 +75,54 @@ const NODES: Station[] = [
   { n: "09", x: 888, y: 132, w: 104, label: "Ship", sub: "next task" },
 ];
 const H = 36;
+
+// phones and tablets (the single-column layout starts at 900px, ai.css) get the steps as an
+// accordion instead of the map: nothing of the map, the water or the tour is mounted there
+const NARROW = "(max-width: 900px)";
+const onNarrow = (cb: () => void) => {
+  const q = matchMedia(NARROW);
+  q.addEventListener("change", cb);
+  return () => q.removeEventListener("change", cb);
+};
+const narrowNow = () => matchMedia(NARROW).matches;
+
+/** the water between the steps, worked out from where the boxes are */
+function channels(N: Station[]) {
+  const mid = (k: number) => N[k].x + N[k].w / 2;
+  const right = (k: number) => N[k].x + N[k].w;
+  const top = (k: number) => N[k].y - H / 2;
+  const bot = (k: number) => N[k].y + H / 2;
+  const o = 16; // the two channels between 2 and 3 sit this far from the middle
+  const loop = 30; // how high the verify and audit loops rise
+  const lo = 14;
+  const fork = (a: number, b: number, dy: number) => {
+    const x0 = right(a);
+    const x1 = N[b].x;
+    const c = (x1 - x0) * 0.55;
+    return `M${x0} ${N[a].y + dy} C${x0 + c} ${N[a].y + dy} ${x1 - c} ${N[b].y} ${x1} ${N[b].y}`;
+  };
+  const join = (a: number, b: number, dy: number) => {
+    const x0 = right(a);
+    const x1 = N[b].x;
+    const c = (x1 - x0) * 0.55;
+    return `M${x0} ${N[a].y} C${x0 + c} ${N[a].y} ${x1 - c} ${N[b].y + dy} ${x1} ${N[b].y + dy}`;
+  };
+  const across = (a: number, b: number) => `M${right(a)} ${N[a].y} H${N[b].x}`;
+  const ring = (k: number) =>
+    `M${mid(k) - lo} ${top(k)} C${mid(k) - lo} ${top(k) - loop} ${mid(k) + lo} ${top(k) - loop} ${mid(k) + lo} ${top(k)}`;
+  return [
+    across(0, 1),
+    `M${mid(1) - o} ${top(1)} C${mid(1) - o} ${top(1) - 18} ${mid(2) - o} ${bot(2) + 18} ${mid(2) - o} ${bot(2)}`,
+    `M${mid(2) + o} ${bot(2)} C${mid(2) + o} ${bot(2) + 18} ${mid(1) + o} ${top(1) - 18} ${mid(1) + o} ${top(1)}`,
+    across(1, 3),
+    fork(3, 4, -6) + " " + fork(3, 5, 6),
+    join(4, 6, -6) + " " + join(5, 6, 6),
+    ring(6),
+    across(6, 7),
+    ring(7),
+    across(7, 8),
+  ];
+}
 
 function Use({ u }: { u: string }) {
   if (u === "me") return <span className="ai-use ai-use-me">just me</span>;
@@ -130,8 +185,104 @@ function waterShape(
   return { fill, surface: `M${pts.join("L")}` };
 }
 
+// The section: its lead, then the map (wide) or the accordion (phones and tablets). Before the
+// client knows its width (no JS, or before hydration) it is the map; on a phone ai.css shows that
+// map as a sideways strip until the accordion takes over.
 export default function WorkflowExplorer() {
+  const small = useSyncExternalStore(onNarrow, narrowNow, () => false);
+  return (
+    <>
+      <p className="ai-lead">{small ? W.leadSmall : W.lead}</p>
+      {small ? <WorkflowSteps /> : <WorkflowMap />}
+    </>
+  );
+}
+
+// ——— phones and tablets: the nine steps as an accordion ———
+// All shut to begin with; one row open at a time. A row's header opens and closes it; an open step
+// shows its words, why and the tools it uses. The sessions stay on wide screens.
+function WorkflowSteps() {
+  const [open, setOpen] = useState<number | null>(null);
+  const heads = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const toggle = (i: number) => {
+    const opening = open !== i;
+    setOpen(opening ? i : null);
+    if (!opening) return;
+    // the row above may have folded away: keep the opened row's header in view
+    requestAnimationFrame(() => {
+      const b = heads.current[i];
+      if (b && b.getBoundingClientRect().top < 0)
+        b.scrollIntoView({ block: "start" });
+    });
+  };
+
+  return (
+    <div className="ai-wf ai-acc">
+      <ol className="ai-acc-list">
+        {W.steps.map((st, i) => {
+          const on = open === i;
+          const sub = WIDE[i].sub;
+          return (
+            <li key={st.n} className="ai-acc-item" data-on={on || undefined}>
+              <h3 className="ai-acc-h">
+                <button
+                  type="button"
+                  ref={(el) => {
+                    heads.current[i] = el;
+                  }}
+                  id={`ai-acc-b-${st.n}`}
+                  className="ai-acc-btn"
+                  aria-expanded={on}
+                  aria-controls={`ai-acc-p-${st.n}`}
+                  onClick={() => toggle(i)}
+                >
+                  <span className="ai-acc-n label">{st.n}</span>
+                  <span className="ai-acc-label">
+                    <span className="ai-acc-name">{st.name}</span>
+                    {sub ? <span className="ai-acc-sub">{sub}</span> : null}
+                  </span>
+                  <svg
+                    className="ai-acc-mark"
+                    viewBox="0 0 12 12"
+                    aria-hidden
+                    data-open={on || undefined}
+                  >
+                    <path d="M0 6.5h12" />
+                    <path className="ai-acc-mark-v" d="M6.5 0v12" />
+                  </svg>
+                </button>
+              </h3>
+              <div
+                id={`ai-acc-p-${st.n}`}
+                className="ai-acc-panel"
+                role="region"
+                aria-labelledby={`ai-acc-b-${st.n}`}
+                hidden={!on}
+              >
+                <p className="ai-wf-body">{st.body}</p>
+                <p className="ai-acc-why">
+                  <span className="label">{W.whyLabel}</span>
+                  {st.why}
+                </p>
+                <p className="ai-step-uses">
+                  {st.uses.map((u) => (
+                    <Use key={u} u={u} />
+                  ))}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+// ——— wide screens: the map, the water and the tour ———
+function WorkflowMap() {
   const [at, setAt] = useState(0);
+  const NODES = WIDE;
   const [held, setHeld] = useState(false); // pointer or focus inside: the tour waits
   const [progress, setProgress] = useState(0);
   const tabs = useRef<(SVGGElement | null)[]>([]);
@@ -146,8 +297,16 @@ export default function WorkflowExplorer() {
   >("closed");
   const [surfaced, setSurfaced] = useState(true); // the site's water carries it (if it can't draw, the CSS rise does)
   const run = phase === "pouring" || phase === "open";
-  const openRun = useCallback(() => setPhase("pouring"), []);
+  // a close asked for, and the timer that lets the CSS drain play when no water draws it
+  const draining = useRef(false);
+  const drainT = useRef(0);
+  useEffect(() => () => clearTimeout(drainT.current), []);
+  const openRun = useCallback(() => {
+    draining.current = false;
+    setPhase("pouring");
+  }, []);
   const closeRun = useCallback(() => {
+    draining.current = true;
     setPhase("draining");
     requestAnimationFrame(() =>
       root.current
@@ -157,6 +316,18 @@ export default function WorkflowExplorer() {
   }, []);
   const swapDone = useCallback((liquid: boolean) => {
     setSurfaced(liquid);
+    // no water drew the drain: keep the session up while its clip shrinks back into the button
+    // (ai.css, 520ms), then let it go. Reduced motion has no transition, so it goes at once
+    if (!liquid && draining.current && !still.current) {
+      draining.current = false;
+      clearTimeout(drainT.current);
+      drainT.current = window.setTimeout(
+        () => setPhase((p) => (p === "draining" ? "closed" : p)),
+        540,
+      );
+      return;
+    }
+    draining.current = false;
     setPhase((p) =>
       p === "pouring" ? "open" : p === "draining" ? "closed" : p,
     );
@@ -170,8 +341,45 @@ export default function WorkflowExplorer() {
     [],
   );
 
+  // where the session shuts to: the open step's "See it run" box, as clip insets on its right column
+  // (ai.css --ai-run-*), so Close drains it back into the button it rose from. Kept true through
+  // resizes and step changes; without a button the CSS falls back to its own pill
+  useLayoutEffect(() => {
+    const box = rightBox.current;
+    if (!box || narrowNow()) return;
+    const props = ["--ai-run-t", "--ai-run-r", "--ai-run-b", "--ai-run-l", "--ai-run-rad"];
+    const btn = box.querySelector<HTMLElement>(".ai-step-run");
+    const set = () => {
+      const r = box.getBoundingClientRect();
+      const b = btn?.getBoundingClientRect();
+      if (!btn || !b || !r.width || !b.width) {
+        props.forEach((p) => box.style.removeProperty(p));
+        return;
+      }
+      const px = (v: number) => `${Math.max(0, Math.round(v * 10) / 10)}px`;
+      box.style.setProperty("--ai-run-t", px(b.top - r.top));
+      box.style.setProperty("--ai-run-r", px(r.right - b.right));
+      box.style.setProperty("--ai-run-b", px(r.bottom - b.bottom));
+      box.style.setProperty("--ai-run-l", px(b.left - r.left));
+      box.style.setProperty(
+        "--ai-run-rad",
+        getComputedStyle(btn).borderTopLeftRadius || "0px",
+      );
+    };
+    set();
+    let live = true;
+    document.fonts?.ready.then(() => live && set());
+    const ro = new ResizeObserver(set);
+    ro.observe(box);
+    if (btn) ro.observe(btn);
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
+  }, [at, run]);
+
   const go = useCallback((i: number, focus = false) => {
-    const k = (i + NODES.length) % NODES.length;
+    const k = (i + W.steps.length) % W.steps.length;
     setAt(k);
     const st = W.steps[k];
     if (!("session" in st && st.session)) setPhase("closed");
@@ -186,7 +394,8 @@ export default function WorkflowExplorer() {
     still.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still.current) setPaused(true);
     const el = root.current;
-    if (!el) return;
+    // hydrating on a narrow screen: this map is about to give way to the accordion, so no tour
+    if (!el || narrowNow()) return;
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), {
       threshold: 0.35,
     });
@@ -209,7 +418,7 @@ export default function WorkflowExplorer() {
       last = now;
       if (done.current >= 1) {
         done.current = 0;
-        setAt((a) => (a + 1) % NODES.length);
+        setAt((a) => (a + 1) % W.steps.length);
         setProgress(0);
       } else setProgress(done.current);
       raf = requestAnimationFrame(tick);
@@ -233,6 +442,8 @@ export default function WorkflowExplorer() {
     raf: 0,
   });
   useEffect(() => {
+    // hydrating on a narrow screen: the accordion replaces this map next render, so no water loop
+    if (narrowNow()) return;
     const s = sim.current;
     const t = NODES[at];
     const tl = t.x;
@@ -254,7 +465,9 @@ export default function WorkflowExplorer() {
         String(Math.max(0, 1 - s.m * 2)),
       );
     };
+    // reduced motion: snap and stop
     if (still.current) {
+      cancelAnimationFrame(s.raf);
       Object.assign(s, {
         l: tl,
         r: tr,
@@ -325,7 +538,7 @@ export default function WorkflowExplorer() {
     };
     s.raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(s.raf);
-  }, [at]);
+  }, [at, NODES]);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const keys: Record<string, number> = {
@@ -334,7 +547,7 @@ export default function WorkflowExplorer() {
       ArrowLeft: i - 1,
       ArrowUp: i - 1,
       Home: 0,
-      End: NODES.length - 1,
+      End: W.steps.length - 1,
     };
     if (e.key in keys) {
       e.preventDefault();
@@ -344,9 +557,6 @@ export default function WorkflowExplorer() {
       go(i);
     }
   };
-  const box = (k: number) => NODES[k];
-  const mid = (k: number) => box(k).x + box(k).w / 2;
-  const right = (k: number) => box(k).x + box(k).w;
 
   return (
     <div
@@ -360,55 +570,20 @@ export default function WorkflowExplorer() {
           setHeld(false);
       }}
     >
+      {/* before the client knows it is narrow (no JS, or before hydration) a phone gets this map
+          as a sideways strip (ai.css), not squeezed; then the accordion replaces it */}
       <div className="ai-flowmap">
         <svg
           className="ai-dg ai-dg-flow"
-          viewBox="0 0 1000 250"
+          viewBox="-4 0 1004 250"
           role="tablist"
           aria-label="The nine steps"
         >
           {/* the water between the steps */}
           <g aria-hidden>
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(0)} 132 H${box(1).x}`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${mid(1) - 16} 114 C${mid(1) - 16} 92 ${mid(2) - 16} 86 ${mid(2) - 16} 68`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${mid(2) + 16} 68 C${mid(2) + 16} 86 ${mid(1) + 16} 92 ${mid(1) + 16} 114`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(1)} 132 H${box(3).x}`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(3)} 126 C390 126 380 70 ${box(4).x} 70 M${right(3)} 138 C390 138 380 194 ${box(5).x} 194`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(4)} 70 C626 70 620 126 ${box(6).x} 126 M${right(5)} 194 C626 194 620 138 ${box(6).x} 138`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${mid(6) - 14} 114 C${mid(6) - 14} 84 ${mid(6) + 14} 84 ${mid(6) + 14} 114`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(6)} 132 H${box(7).x}`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${mid(7) - 14} 114 C${mid(7) - 14} 84 ${mid(7) + 14} 84 ${mid(7) + 14} 114`}
-            />
-            <path
-              className="ai-water ai-flow"
-              d={`M${right(7)} 132 H${box(8).x}`}
-            />
+            {channels(NODES).map((d, i) => (
+              <path key={i} className="ai-water ai-flow" d={d} />
+            ))}
           </g>
           {/* the boxes' paper, then the water, then the boxes' outlines and words over it */}
           <g aria-hidden>

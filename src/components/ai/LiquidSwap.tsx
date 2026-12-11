@@ -7,7 +7,9 @@ import { Liquid, type VesselShape } from "../flow/liquid";
 // pour (flow/liquid: rounded vessels on springs, melting at the seams, the tide line for an edge).
 // Pouring: the water starts as the button's shape and swells on springs into the box; when it has
 // settled, `onDone` lets the new content surface on it, and the water stays as that content's
-// ground, moving gently. Draining: the box of water springs back into the button and is gone. Its canvas reaches a little past the box, so the overshoot shows.
+// ground, moving gently. Draining: the box of water springs back onto the button, settles on the
+// button's own box (its left and bottom edges held) and sinks into it. Its canvas reaches a little
+// past the box, so the overshoot shows.
 // No WebGL, or reduced motion: nothing is drawn and `onDone` comes at once (the caller's CSS
 // fallback carries the change).
 
@@ -84,6 +86,16 @@ export default function LiquidSwap({
     const target = mode === "pour" ? boxShape : btnShape;
     const vel: VesselShape = { x: 0, y: 0, w: 0, h: 0, r: 0 };
     const sp = SPRING[mode];
+    // the button's own box: where a drain ends, held at its left and bottom edges
+    const runShape: VesselShape = {
+      x: br.left - hr.left + M,
+      y: br.top - hr.top + M,
+      w: br.width,
+      h: br.height,
+      r: br.height / 2,
+    };
+    let landFrom: VesselShape = { ...btnShape };
+    cv.style.opacity = "";
     cv.dataset.on = "";
     let raf = 0;
     let shrinkFrom = 0;
@@ -91,7 +103,9 @@ export default function LiquidSwap({
     let last = performance.now();
     const t0 = last;
     const frame = (now: number) => {
-      const dt = Math.min(1 / 30, (now - last) / 1000 || 1 / 60);
+      // a negative dt (a frame timestamp earlier than the start recorded before the shader
+      // compiled) makes the spring explode to thousands of pixels; clamp to [0, 1/30]
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
       last = now;
       let energy = 0;
       for (const k of KEYS) {
@@ -100,14 +114,16 @@ export default function LiquidSwap({
         energy += Math.abs(vel[k]);
       }
       // a drain first flows all the way back to the button (where the pour came from), then
-      // shrinks to nothing there, around the button's own centre
+      // settles onto the button's own box, its left and bottom edges held, and sinks into it
       const near = KEYS.every((k) => Math.abs(target[k] - cur[k]) < 6);
-      if (mode === "drain" && shrinkFrom === 0 && (near || now - t0 > 900))
+      if (mode === "drain" && shrinkFrom === 0 && (near || now - t0 > 900)) {
         shrinkFrom = now;
+        landFrom = { ...cur };
+      }
+      const t = Math.min(1, (now - shrinkFrom) / 200);
       const shape =
-        mode === "drain" && shrinkFrom
-          ? shrink(target, (now - shrinkFrom) / 200)
-          : cur;
+        mode === "drain" && shrinkFrom ? land(landFrom, runShape, t) : cur;
+      if (mode === "drain" && shrinkFrom) cv.style.opacity = String(1 - t);
       lq.render(
         [{ ...shape, w: Math.max(2, shape.w), h: Math.max(2, shape.h) }],
         now / 1000,
@@ -130,6 +146,7 @@ export default function LiquidSwap({
         // a drain is finished: the water is gone
         if (mode === "drain") {
           delete cv.dataset.on;
+          cv.style.opacity = "";
           return;
         }
       }
@@ -156,15 +173,13 @@ export default function LiquidSwap({
   return <canvas ref={canvas} className="ai-swap-water" aria-hidden />;
 }
 
-function shrink(s: VesselShape, t: number): VesselShape {
-  const k = Math.max(0, 1 - Math.min(1, t));
-  const w = s.w * k;
-  const h = s.h * k;
-  return {
-    x: s.x + (s.w - w) / 2,
-    y: s.y + (s.h - h) / 2,
-    w,
-    h,
-    r: Math.min(s.r, h / 2),
-  };
+/** a drain's last step: from where the water is (a) onto the button's own box (b), its left and
+ *  bottom edges held as it goes, so it ends on the button rather than at a point */
+function land(a: VesselShape, b: VesselShape, t: number): VesselShape {
+  const k = Math.max(0, Math.min(1, t));
+  const mix = (p: number, q: number) => p + (q - p) * k;
+  const w = mix(a.w, b.w);
+  const h = mix(a.h, b.h);
+  const bottom = mix(a.y + a.h, b.y + b.h);
+  return { x: mix(a.x, b.x), y: bottom - h, w, h, r: Math.min(mix(a.r, b.r), h / 2) };
 }
