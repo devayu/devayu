@@ -134,7 +134,7 @@ export function BeaconTideTable() {
           >
             <span className="tide-no">{layer.n}</span>
             <span className="tide-where">
-              {layer.name}
+              <span className="tide-title">{layer.name}</span>
               <span className="tide-role">{layer.scope}</span>
             </span>
             <span className="tide-what">{layer.detail}</span>

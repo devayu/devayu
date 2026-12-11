@@ -16,7 +16,7 @@ export function BeaconDiagram() {
   return (
     <svg
       className="ai-dg ai-dg-beacon"
-      viewBox="0 0 820 206"
+      viewBox="-20 0 840 206"
       role="img"
       aria-label="Beacon architecture: scattered violations from a scanned site flow into Beacon Agent (fed by WCAG docs and memory), pass to Website Agent (fed by the repo and design system), fork into an isolated worktree patch with tests, go to a developer for PR review, and flow through a verified rescan back into Beacon Agent."
     >

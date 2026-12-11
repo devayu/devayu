@@ -24,7 +24,8 @@ export default function PracticeCases() {
     const wrap = tabsWrapRef.current;
     if (!tab || !bar || !wrap) return;
     if (!animate) bar.style.transition = "none";
-    bar.style.transform = `translate3d(${tab.offsetLeft}px, 0, 0) scaleX(${tab.offsetWidth})`;
+    const y = tab.offsetTop + tab.offsetHeight - 1;
+    bar.style.transform = `translate3d(${tab.offsetLeft}px, ${y}px, 0) scaleX(${tab.offsetWidth})`;
     if (!animate) {
       void bar.offsetWidth;
       bar.style.transition = "";
@@ -35,10 +36,22 @@ export default function PracticeCases() {
   useEffect(() => {
     syncBar(at, Boolean(tabsWrapRef.current?.dataset.ready));
     const wrap = tabsWrapRef.current;
-    if (!wrap || typeof ResizeObserver === "undefined") return;
+    if (!wrap) return;
+    let alive = true;
+    document.fonts?.ready.then(() => {
+      if (alive) syncBar(at, false);
+    });
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        alive = false;
+      };
+    }
     const ro = new ResizeObserver(() => syncBar(at, false));
     ro.observe(wrap);
-    return () => ro.disconnect();
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
   }, [at, syncBar]);
 
   const go = useCallback((next: number, moveFocus = false) => {
