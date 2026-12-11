@@ -6,8 +6,8 @@ export const nav = [
   { n: "01", label: "Work", href: "/work" },
   { n: "02", label: "AI", href: "/ai" },
   { n: "03", label: "About", href: "/about" },
-  { n: "04", label: "Fragments", href: "/%E2%88%85" },
-  { n: "05", label: "Contact", href: "/contact" },
+  // Fragments (/∅) is hidden until it moves off Notion; the page still resolves.
+  { n: "04", label: "Contact", href: "/contact" },
 ] as const;
 
 export const contactCard = {

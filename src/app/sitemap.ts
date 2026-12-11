@@ -51,7 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   add("/contact", 0.75, "yearly");
-  add("/%E2%88%85", 0.7, "monthly");
+  // /∅ (Fragments) is hidden for now: out of the nav and the sitemap.
 
   for (const room of LAB_ROOMS) {
     add(room, 0.6, "yearly");
