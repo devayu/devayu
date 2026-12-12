@@ -5,6 +5,33 @@ import { Project } from "@/types";
 // 2022 in the old data but its repo activity is 2021: unconfirmed.
 export const projects: Project[] = [
   {
+    // From github.com/devayu/hush (README, docs/ARCHITECTURE.md, docs/DESIGN.md, commits
+    // 2026-12-11 to 2026-12-12) and the live site (hush.offspace.studio, read 2026-12-12).
+    id: "hush",
+    category: "product",
+    title: "hush",
+    kind: "Developer secrets manager",
+    description:
+      "A personal secrets manager: keep env vars per project and environment, then run your app through the CLI and they're injected into the process, never written to disk.",
+    record: [
+      "One command, hush run, starts your app with an environment's secrets injected into the process; nothing lands in a .env file.",
+      "Every secret version sealed with its own key (XChaCha20-Poly1305 envelope encryption), bound to its org, project, environment and key name.",
+      "A dashboard to compare environments side by side, scoped API tokens for CI, and an audit log of every reveal and export.",
+    ],
+    techStack: ["Bun", "Hono", "SQLite", "Better Auth", "Next.js"],
+    githubLink: "https://github.com/devayu/hush",
+    liveLink: "https://hush.offspace.studio",
+    featured: true,
+    year: "2026",
+    status: "in-progress",
+    context: "side project",
+    images: {
+      desktop: "/work/hush-1440.webp",
+      mobile: "/work/hush-390.webp",
+      alt: "The hush sign-in page: a cobalt halftone astronaut holding a finger to the visor, beside Sign in to your vault.",
+    },
+  },
+  {
     id: "beacon",
     category: "product",
     title: "Beacon",
@@ -26,10 +53,16 @@ export const projects: Project[] = [
       "Redis",
     ],
     githubLink: "https://github.com/devayu/beacon",
+    liveLink: "https://beacon.offspace.studio",
     featured: true,
     year: "2025",
     status: "in-progress",
     context: "side project",
+    images: {
+      desktop: "/work/beacon-1440.webp",
+      mobile: "/work/beacon-390.webp",
+      alt: "The Beacon landing page: Find accessibility issues right on your page, beside a lighthouse at dusk, above a sample report with numbered findings.",
+    },
   },
   {
     id: "logbase",
@@ -53,7 +86,7 @@ export const projects: Project[] = [
     images: {
       desktop: "/work/logbase-1440.webp",
       mobile: "/work/logbase-390.webp",
-      alt: "The Logbase landing page: Industrial-grade analytics made simple, on a dark ground.",
+      alt: "The Logbase landing page: See what happens in your app, over pixel-art mountains at sunset, above a sample analytics dashboard.",
     },
   },
   {
