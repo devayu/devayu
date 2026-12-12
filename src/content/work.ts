@@ -66,6 +66,57 @@ export type ProjectStory = {
  * project), or, for A1 Associates, from src/data and the live site.
  */
 export const projectStories: Record<string, ProjectStory> = {
+  // github.com/devayu/hush: README.md, docs/ARCHITECTURE.md (components, crypto, auth,
+  // CLI run and cache), docs/DESIGN.md, Dockerfile, commits 2026-12-11 to 2026-12-12.
+  hush: {
+    overview:
+      "Keeping env files in sync across all my projects was getting hard to maintain, so I built hush, a hobby app for my own use. You create a project, add secrets per environment, and run your app with hush run; the secrets go straight into the process and never touch disk.",
+    how: [
+      {
+        title: "Three apps, one shared package",
+        body: "A Bun workspaces monorepo: a Hono API on SQLite that owns auth, data and crypto; a Next.js dashboard that never touches the database; a CLI; and a shared package of zod schemas, error codes and name rules all three import.",
+      },
+      {
+        title: "Envelope encryption per version",
+        body: "Every write gets a fresh 32-byte data key and is sealed with XChaCha20-Poly1305. The data key is wrapped by a master key that lives outside the database, and the ciphertext is bound to its org, project, environment, key name and version, so a row copied anywhere else won't decrypt.",
+      },
+      {
+        title: "Fails loudly, not quietly",
+        body: "At boot the API decrypts a canary for every master key. If one doesn't match, it starts in locked mode and refuses every route instead of looking healthy over data it can't read.",
+      },
+      {
+        title: "hush run",
+        body: "The CLI fetches one environment's secrets and starts your command with them applied on top of your shell's env, forwarding signals and passing the exit code back. Non-prod runs use a short encrypted cache keyed by the OS keychain, so a brief outage doesn't stop work; prod environments always revalidate and never fall back.",
+      },
+      {
+        title: "Dashboard behind a gate",
+        body: "Sign-in is only reachable through the dashboard: the API answers auth routes only when the request carries a proxy secret. Values are masked at a fixed width so length never leaks, and a revealed value hides itself after 30 seconds, on Esc, or when you switch tabs.",
+      },
+      {
+        title: "Tokens and audit",
+        body: "API tokens are read or write, optionally pinned to one project or environment, and stored only as hashes. Reveals, exports, sign-ins and token use all land in an audit log.",
+      },
+    ],
+    stackNotes: [
+      {
+        piece: "SQLite",
+        why: "One process, one file. For a personal vault it's the simplest store to run and back up, and the values in it are ciphertext anyway.",
+      },
+      {
+        piece: "Hono on Bun",
+        why: "A small, fast API with middleware for request ids, client IP, rate limits and the locked-mode gate, and Bun runs the CLI from the same codebase.",
+      },
+      {
+        piece: "Better Auth",
+        why: "Email and password sessions mounted inside the API, with the dashboard proxying sign-in so the CSRF origin check holds.",
+      },
+      {
+        piece: "@noble/ciphers",
+        why: "Audited, dependency-free XChaCha20-Poly1305, with random 24-byte nonces that are safe to generate per write.",
+      },
+    ],
+  },
+
   // github.com/devayu/beacon: turbo.json, dockerfile, packages/{db,redis},
   // apps/web (actions/route/register-route.ts, actions/scan/schedule-scan.ts,
   // api/jobs/[statusId]/status, hooks/useScanStatus.ts, lib/auth.ts),
@@ -292,12 +343,19 @@ export const projectStories: Record<string, ProjectStory> = {
  */
 export const todo: { project: string; supply: string[] }[] = [
   {
+    project: "hush",
+    supply: [
+      "A dashboard screenshot (the live site only shows sign-in to visitors); use a demo account with fake values.",
+      "Where the API runs now (Railway per the last commit) and whether backups are on, before the page mentions either.",
+      "Whether others can sign up, or it stays you and a few friends.",
+    ],
+  },
+  {
     project: "beacon",
     supply: [
       "The problem: who Beacon is for and what they do today without it.",
       "Key decisions: why Playwright and axe-core, how the Redis queue is shaped, what the AI analysis adds.",
       "Results: anything measured so far (sites scanned, users), only if real.",
-      "A screenshot once https://beacon-web.onrender.com responds (the harvest capture timed out).",
       "Scheduled scans: each page stores a schedule (weekly by default) but I found nothing in the code that runs it yet. Say if it does, and the page can mention it.",
       "Why the six AI factors and their weights (impact 25%, reach 20%, legal risk 20%, frequency 15%, reuse 10%, effort 10%).",
       "Lessons: what was hard about splitting the scan and the AI into two queues.",

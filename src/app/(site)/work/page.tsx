@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 const title = "Work";
 const description =
-  "Work by Ayush Maurya: products (Beacon, Logbase, The Kicks Store), client websites (INKDABBLE, Kalasa Tech, A1 Associates), and interactive design lab explorations.";
+  "Work by Ayush Maurya: products (hush, Beacon, Logbase, The Kicks Store), client websites (INKDABBLE, Kalasa Tech, A1 Associates), and interactive design lab explorations.";
 
 export const metadata: Metadata = pageMetadata({
   title,
