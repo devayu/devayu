@@ -18,9 +18,8 @@
   max-width: 16ch;
   font-size: var(--text-claim);
   font-weight: 600;
-  line-height: 0.92;
+  line-height: 1;
   letter-spacing: -0.035em;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 .hero-side {

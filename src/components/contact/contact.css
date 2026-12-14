@@ -37,9 +37,8 @@
   margin: 0;
   font-size: var(--text-title);
   font-weight: 600;
-  line-height: 0.95;
+  line-height: 1.02;
   letter-spacing: -0.035em;
-  text-transform: uppercase;
 }
 .door-body {
   max-width: 40ch;

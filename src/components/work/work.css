@@ -123,7 +123,6 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 /* the overview sits on the record's grid: heading left, lead right */
 .project-overview {
@@ -261,9 +260,8 @@
 }
 .project-next .tide-where {
   font-size: var(--text-title);
-  line-height: 0.95;
+  line-height: 1.02;
   letter-spacing: -0.035em;
-  text-transform: uppercase;
 }
 .project-next .tide-state {
   justify-self: end;
