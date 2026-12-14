@@ -29,7 +29,7 @@ export async function ogImage({
           <span>Ayush Maurya · devayu</span>
           <span style={{ color: QUIET }}>{corner}</span>
         </div>
-        <div style={{ display: "flex", flex: 1, padding: "40px 56px 0", fontSize: 84, lineHeight: 0.95, letterSpacing: -3, textTransform: "uppercase" }}>
+        <div style={{ display: "flex", flex: 1, padding: "40px 56px 0", fontSize: 84, lineHeight: 1.02, letterSpacing: -2 }}>
           {claim}
         </div>
         <div
