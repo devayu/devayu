@@ -4,6 +4,7 @@ import ScrollKeeper from "@/components/site/ScrollKeeper";
 import { StructuredData } from "@/components/StructuredData";
 import { allFonts } from "@/lib/fonts";
 import { defaultMetadata } from "@/lib/seo";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./site.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Trail />
         {/* back and forward land where you were */}
         <ScrollKeeper />
+        <Analytics />
       </body>
     </html>
   );
