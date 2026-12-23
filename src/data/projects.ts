@@ -335,7 +335,7 @@ export const categories = [
     line: "Apps I built from scratch: idea, backend, interface, and all.",
     intro:
       "Products I built on my own time because I wanted them to exist, handling the data, the backend, the UI, and ~~probably too many~~ late-night details.",
-    cover: "logbase",
+    deck: ["hush", "beacon", "logbase"],
   },
   {
     id: "client",
@@ -344,7 +344,7 @@ export const categories = [
     line: "Sites I've designed and shipped for real people and teams.",
     intro:
       "Sites I've designed and built for real clients, from focused one-page launches to a designer portfolio with its own custom admin portal.",
-    cover: "inkdabble",
+    deck: ["inkdabble", "a1-associates", "kalasa-tech"],
   },
   {
     id: "lab",
@@ -353,7 +353,7 @@ export const categories = [
     line: "Visual ideas pushed all the way into live pages you can play with.",
     intro:
       "My sandbox for pushing visual ideas ~~way further~~ than a normal brief allows. Each one pairs the thinking behind it with a live interactive page you can step into.",
-    cover: "fizzerama",
+    deck: ["fizzerama", "flow", "slow-turn"],
   },
 ] as const satisfies {
   id: Project["category"];
@@ -361,7 +361,8 @@ export const categories = [
   label: string;
   line: string;
   intro: string;
-  cover: string;
+  /** The screenshots stacked on the home page, front to back. */
+  deck: string[];
 }[];
 
 export type Category = (typeof categories)[number];

@@ -38,9 +38,9 @@ export default function CategoryPools() {
     >
       {categories.map((c, i) => {
         const items = inCategory(c.id);
-        // the cover project is dealt last, so it lies on top of the stack
-        const deck = [...items.filter((p) => p.id !== c.cover), ...items.filter((p) => p.id === c.cover)].slice(-3);
-        const fan = FAN[Math.min(3, items.length)];
+        // listed front to back, dealt back to front, so the first lies on top of the stack
+        const deck = c.deck.map((id) => getProjectById(id)!).reverse();
+        const fan = FAN[deck.length];
         return (
           <li key={c.id} className="pool" data-on={lit === i || undefined}>
             <Link
@@ -67,7 +67,7 @@ export default function CategoryPools() {
               <span className="pool-deck" aria-hidden>
                 {deck.map((p, k) => {
                   const f = fan[k];
-                  const shot = getProjectById(p.id)?.images;
+                  const shot = p.images;
                   return (
                     <span
                       key={p.id}
