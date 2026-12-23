@@ -6,20 +6,19 @@ import { Project } from "@/types";
 export const projects: Project[] = [
   {
     // From github.com/devayu/hush (README, docs/ARCHITECTURE.md, docs/DESIGN.md, commits
-    // 2026-12-11 to 2026-12-12) and the live site (hush.offspace.studio, read 2026-12-12).
+    // 2026-12-11 to 2026-12-23) and the live site's landing and security pages, read 2026-12-23.
     id: "hush",
     category: "product",
     title: "hush",
     kind: "Developer secrets manager",
     description:
-      "A personal secrets manager: keep env vars per project and environment, then run your app through the CLI and they're injected into the process, never written to disk.",
+      "A secrets manager for developers: keep env vars per project and environment, then run your app through the CLI and they're injected into the process, never written to disk.",
     record: [
       "One command, hush run, starts your app with an environment's secrets injected into the process; nothing lands in a .env file.",
-      "Every secret version sealed with its own key (XChaCha20-Poly1305 envelope encryption), bound to its org, project, environment and key name.",
-      "A dashboard to compare environments side by side, scoped API tokens for CI, and an audit log of every reveal and export.",
+      "Three layers of keys: every secret version has its own, locked by its environment's key, locked by a master key that never leaves Google Cloud KMS.",
+      "Passkeys and authenticator sign-in, scoped tokens for CI, an audit log, and an email when a token turns up on a new network.",
     ],
     techStack: ["Bun", "Hono", "SQLite", "Better Auth", "Next.js"],
-    githubLink: "https://github.com/devayu/hush",
     liveLink: "https://hush.offspace.studio",
     featured: true,
     year: "2026",
@@ -28,7 +27,7 @@ export const projects: Project[] = [
     images: {
       desktop: "/work/hush-1440.webp",
       mobile: "/work/hush-390.webp",
-      alt: "The hush sign-in page: a cobalt halftone astronaut holding a finger to the visor, beside Sign in to your vault.",
+      alt: "The hush landing page: a white halftone astronaut on cobalt blue holding a finger to the visor, between Your .env, kept quiet and Create an account.",
     },
   },
   {
@@ -61,7 +60,7 @@ export const projects: Project[] = [
     images: {
       desktop: "/work/beacon-1440.webp",
       mobile: "/work/beacon-390.webp",
-      alt: "The Beacon landing page: Find accessibility issues right on your page, beside a lighthouse at dusk, above a sample report with numbered findings.",
+      alt: "The Beacon landing page: Find what your page hides from people, over dark reeded glass, with a field to scan a page and a sample report below.",
     },
   },
   {

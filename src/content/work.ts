@@ -67,18 +67,23 @@ export type ProjectStory = {
  */
 export const projectStories: Record<string, ProjectStory> = {
   // github.com/devayu/hush: README.md, docs/ARCHITECTURE.md (components, crypto, auth,
-  // CLI run and cache), docs/DESIGN.md, Dockerfile, commits 2026-12-11 to 2026-12-12.
+  // CLI run and cache), docs/DESIGN.md, Dockerfile, commits 2026-12-11 to 2026-12-23,
+  // and hush.offspace.studio/security (read 2026-12-23).
   hush: {
     overview:
-      "Keeping env files in sync across all my projects was getting hard to maintain, so I built hush, a hobby app for my own use. You create a project, add secrets per environment, and run your app with hush run; the secrets go straight into the process and never touch disk.",
+      "Keeping env files in sync across all my projects was getting hard to maintain, so I built hush for myself, then opened it up so anyone can create an account. You create a project, add secrets per environment, and run your app with hush run; the secrets go straight into the process and never touch disk.",
     how: [
       {
         title: "Three apps, one shared package",
         body: "A Bun workspaces monorepo: a Hono API on SQLite that owns auth, data and crypto; a Next.js dashboard that never touches the database; a CLI; and a shared package of zod schemas, error codes and name rules all three import.",
       },
       {
-        title: "Envelope encryption per version",
-        body: "Every write gets a fresh 32-byte data key and is sealed with XChaCha20-Poly1305. The data key is wrapped by a master key that lives outside the database, and the ciphertext is bound to its org, project, environment, key name and version, so a row copied anywhere else won't decrypt.",
+        title: "Three keys, each locked by the next",
+        body: "Every write gets a fresh data key and is sealed with XChaCha20-Poly1305. That key is locked by the environment's key, and that one by a master key inside Google Cloud KMS. The ciphertext is bound to its org, project, environment, key name and version, so a row copied anywhere else won't decrypt.",
+      },
+      {
+        title: "A way back if KMS is gone",
+        body: "Every environment key is also locked with a second, offline recovery key. The server can lock with it but not open. Encrypted backups run every hour, and each one is checked to make sure every secret in it still opens before it's stored.",
       },
       {
         title: "Fails loudly, not quietly",
@@ -93,14 +98,22 @@ export const projectStories: Record<string, ProjectStory> = {
         body: "Sign-in is only reachable through the dashboard: the API answers auth routes only when the request carries a proxy secret. Values are masked at a fixed width so length never leaks, and a revealed value hides itself after 30 seconds, on Esc, or when you switch tabs.",
       },
       {
-        title: "Tokens and audit",
-        body: "API tokens are read or write, optionally pinned to one project or environment, and stored only as hashes. Reveals, exports, sign-ins and token use all land in an audit log.",
+        title: "Sign-in that's hard to steal",
+        body: "Passkeys, GitHub, or email and password with an authenticator app. hush asks who you are again before it creates a token or changes how you sign in, and after 10 different secrets in 24 hours the dashboard asks before it shows more.",
+      },
+      {
+        title: "Tokens, audit and alerts",
+        body: "API tokens are read or write, optionally pinned to one project or environment, and stored only as hashes. Reveals, exports, changes and sign-ins land in an audit log. You get an email about a sign-in from a new browser, a token on a new network, or a token that reads many secrets within an hour.",
+      },
+      {
+        title: "Honest about the limits",
+        body: "It isn't end-to-end encrypted: the server has to unlock a value to hand it to you or your app, and key names are stored readable. The security page says so, next to what is protected.",
       },
     ],
     stackNotes: [
       {
         piece: "SQLite",
-        why: "One process, one file. For a personal vault it's the simplest store to run and back up, and the values in it are ciphertext anyway.",
+        why: "One process, one file. At this size it's the simplest store to run and back up, and the values in it are ciphertext anyway.",
       },
       {
         piece: "Hono on Bun",
@@ -108,7 +121,11 @@ export const projectStories: Record<string, ProjectStory> = {
       },
       {
         piece: "Better Auth",
-        why: "Email and password sessions mounted inside the API, with the dashboard proxying sign-in so the CSRF origin check holds.",
+        why: "Sessions, passkeys, authenticator codes and GitHub sign-in mounted inside the API, with the dashboard proxying sign-in so the CSRF origin check holds.",
+      },
+      {
+        piece: "Google Cloud KMS",
+        why: "It holds the master key and never hands it out, so a stolen copy of the database isn't enough to open anything, and access can be cut in one place.",
       },
       {
         piece: "@noble/ciphers",
@@ -345,9 +362,7 @@ export const todo: { project: string; supply: string[] }[] = [
   {
     project: "hush",
     supply: [
-      "A dashboard screenshot (the live site only shows sign-in to visitors); use a demo account with fake values.",
-      "Where the API runs now (Railway per the last commit) and whether backups are on, before the page mentions either.",
-      "Whether others can sign up, or it stays you and a few friends.",
+      "A dashboard screenshot (the public pages don't show it); use a demo account with fake values.",
     ],
   },
   {
