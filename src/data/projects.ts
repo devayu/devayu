@@ -22,7 +22,7 @@ export const projects: Project[] = [
     liveLink: "https://hush.offspace.studio",
     featured: true,
     year: "2026",
-    status: "in-progress",
+    status: "completed",
     context: "side project",
     images: {
       desktop: "/work/hush-1440.webp",

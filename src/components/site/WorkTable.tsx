@@ -131,6 +131,18 @@ export function Bubble({
   );
 }
 
+// The description waits under the row's bottom line and slides up from behind it. Lit, the name
+// and the description sit centred in the row as one block, however many lines it runs to.
+function settle(row: HTMLElement) {
+  const name = row.querySelector<HTMLElement>(".work-text");
+  const desc = row.querySelector<HTMLElement>(".work-desc-text");
+  if (!name || !desc) return;
+  const gap = 10;
+  const top = (row.offsetHeight - name.offsetHeight - gap - desc.offsetHeight) / 2;
+  row.style.setProperty("--name-lift", `${top - name.offsetTop}px`);
+  row.style.setProperty("--desc-rise", `${top + name.offsetHeight + gap - row.offsetHeight + 1}px`);
+}
+
 function Row({ p, n, lit, setLit }: { p: Project; n: number; lit: string | null; setLit: (id: string | null) => void }) {
   return (
     <li>
@@ -138,15 +150,24 @@ function Row({ p, n, lit, setLit }: { p: Project; n: number; lit: string | null;
         href={projectHref(p)}
         className="work-row"
         data-lit={lit === p.id || undefined}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setLit(p.id)}
-        onFocus={() => setLit(p.id)}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "mouse") return;
+          settle(e.currentTarget);
+          setLit(p.id);
+        }}
+        onFocus={(e) => {
+          settle(e.currentTarget);
+          setLit(p.id);
+        }}
         onBlur={() => setLit(null)}
       >
         <span className="work-no">{String(n).padStart(2, "0")}</span>
         <span className="work-tick" aria-hidden />
         <span className="work-text">
           <span className="work-name">{p.title}</span>
-          <span className="work-desc">
+        </span>
+        <span className="work-desc">
+          <span className="work-desc-text">
             <Highlight text={p.description} />
           </span>
         </span>

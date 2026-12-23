@@ -1177,8 +1177,8 @@ main[data-surfacing] {
 
 /* ——— selected work: numbered rows, each with its screenshot on the water ———
    Rest: number, name, what it is, screenshot. Lit (one at a time): the row tints, the
-   others go quiet, the name lifts to show its description, the screenshot grows, and a
-   glass "View project" bubble follows the pointer. Transforms and opacity only. */
+   others go quiet, the name lifts and its description slides up from under the row's line,
+   the screenshot grows, and a glass "View project" bubble follows the pointer. Transforms and opacity only. */
 .work-table {
   position: relative;
   /* hover choreography: the text glides first; the screenshot starts while the text is still
@@ -1263,29 +1263,32 @@ main[data-surfacing] {
   line-height: 1;
   letter-spacing: -0.035em;
 }
+/* a window over the text column, as tall as the row and ending on its bottom line: the
+   description rests below that edge, hidden, and slides up from behind the line */
 .work-desc {
   position: absolute;
+  grid-column: 3 / 4;
+  inset: 0 0 1px;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+.work-desc-text {
+  position: absolute;
   left: 0;
-  top: calc(100% + 0.6rem);
+  top: 100%;
   width: min(44ch, 100%);
   font-size: var(--text-body);
   line-height: 1.4;
   color: var(--color-muted);
-  opacity: 0;
-  translate: 0 0.5rem;
-  transition:
-    opacity var(--duration-short) var(--ease-swell),
-    translate var(--duration-long) var(--ease-swell);
+  transition: translate var(--duration-long) var(--ease-swell);
 }
 .work-row[data-lit] .work-text {
-  translate: 0 -1.6rem;
+  translate: 0 var(--name-lift, 0);
 }
-.work-row[data-lit] .work-desc {
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 500ms var(--lift-ease) 60ms,
-    translate var(--lift-dur) var(--lift-ease);
+.work-row[data-lit] .work-desc-text {
+  translate: 0 var(--desc-rise, 0);
+  transition: translate var(--lift-dur) var(--lift-ease);
 }
 .work-meta {
   display: grid;
@@ -1404,18 +1407,16 @@ main[data-surfacing] {
     display: none;
   }
 }
-/* small laptops: the text column is narrow, so the description sets smaller and the name lifts
-   further, keeping two lines inside the row */
-@media (max-width: 1279px) {
-  .work-desc {
+/* laptops: the text column is narrower, so the description sets smaller to fit its row */
+@media (max-width: 1439px) {
+  .work-desc-text {
     font-size: var(--text-small);
     line-height: 1.35;
   }
-  .work-row[data-lit] .work-text {
-    translate: 0 -2.1rem;
-  }
 }
-@media (max-width: 1000px) {
+/* too narrow for three columns of text: the meta sits under the name, and steps aside for the
+   description while its row is lit */
+@media (max-width: 1279px) {
   .work-table {
     --thumb-col: clamp(10rem, 32vw, 18rem);
   }
@@ -1429,7 +1430,9 @@ main[data-surfacing] {
   .work-no { grid-area: no; align-self: start; }
   .work-tick { display: none; }
   .work-text { grid-area: text; }
-  .work-meta { grid-area: meta; justify-items: start; text-align: left; align-self: start; }
+  .work-desc { grid-column: 2 / 3; }
+  .work-meta { grid-area: meta; justify-items: start; text-align: left; align-self: start; transition: opacity var(--duration-short) var(--ease-swell); }
+  .work-row[data-lit] .work-meta { opacity: 0; }
   .work-thumb { grid-area: thumb; }
 }
 @media (max-width: 760px) {
@@ -1462,8 +1465,10 @@ main[data-surfacing] {
   .work-desc {
     display: none;
   }
-  .work-meta {
+  .work-meta,
+  .work-row[data-lit] .work-meta {
     align-self: start;
+    opacity: 1;
   }
   .work-stack {
     display: none;
