@@ -19,6 +19,7 @@ export const contactCard = {
 };
 
 export const footer = {
+  studio: "Creator of [Offspace](https://www.offspace.studio)",
   colophon: "Designed and built by me with Next.js and a custom WebGL2 water shader. Set in Host Grotesk and Caveat.",
   mobileNote: "The water and diagrams respond to a mouse too, if you want to play on a bigger screen.",
 };

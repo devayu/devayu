@@ -8,6 +8,7 @@ export const projects: Project[] = [
     // From github.com/devayu/hush (README, docs/ARCHITECTURE.md, docs/DESIGN.md, commits
     // 2026-12-11 to 2026-12-23) and the live site's landing and security pages, read 2026-12-23.
     id: "hush",
+    studio: true,
     category: "product",
     title: "hush",
     kind: "Developer secrets manager",
@@ -32,6 +33,7 @@ export const projects: Project[] = [
   },
   {
     id: "beacon",
+    studio: true,
     category: "product",
     title: "Beacon",
     kind: "AI accessibility platform",
@@ -117,6 +119,7 @@ export const projects: Project[] = [
     // From the live site (www.asthamaurya.com, read 2026-12-08: title, meta description, its
     // pages, Next.js); the per-type layouts and the admin portal are as Ayush describes them.
     id: "inkdabble",
+    studio: true,
     category: "client",
     title: "INKDABBLE",
     kind: "Designer portfolio and CMS",
@@ -343,7 +346,7 @@ export const categories = [
     label: "Client sites",
     line: "Sites I've designed and shipped for real people and teams.",
     intro:
-      "Sites I've designed and built for real clients, from focused one-page launches to a designer portfolio with its own custom admin portal.",
+      "Sites I've designed and built for real clients, now through my studio, [Offspace](https://www.offspace.studio). They run from focused one-page launches to a designer portfolio with its own custom admin portal.",
     deck: ["inkdabble", "a1-associates", "kalasa-tech"],
   },
   {

@@ -73,6 +73,7 @@ export default function ProjectView({ project: p }: { project: Project }) {
     { key: "year", label: c.fields.year, value: p.year },
     { key: "status", label: c.fields.status, value: statusLabel(p.status) },
     { key: "for", label: c.fields.for, value: c.context[p.context] },
+    ...(p.studio ? [{ key: "studio", label: c.fields.studio, value: <Highlight text={c.studio} /> }] : []),
     { key: "stack", label: c.fields.stack, value: p.techStack.join(", ") },
     { key: "links", label: c.fields.links, value: links },
   ];

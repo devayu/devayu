@@ -1503,6 +1503,19 @@ main[data-surfacing] {
   color: var(--quiet);
 }
 
+/* a link inside a sentence */
+.text-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-thickness 150ms ease;
+}
+.text-link:hover,
+.text-link:active {
+  text-decoration-thickness: 2px;
+}
+
 /* ——— inner voice ———
    Personal asides set in handwritten ink (Caveat) in sounding blue (#1f5f8b on paper,
    deep sounding blue #174a6d over water bands so contrast stays WCAG AA everywhere). */

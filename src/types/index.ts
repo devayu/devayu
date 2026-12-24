@@ -16,6 +16,8 @@ export interface Project {
   status: "completed" | "in-progress" | "planned";
   /** Who it was for. */
   context: "side project" | "client work" | "exploration";
+  /** Made through my studio, Offspace. Left off for anything that came before it. */
+  studio?: true;
   /** Where it sits in the work table: end-to-end products, sites for clients, or the lab. */
   category: "product" | "client" | "lab";
   /** A design exploration explains itself in its own language, so its row opens it there

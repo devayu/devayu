@@ -1,3 +1,4 @@
+import Highlight from "@/components/Highlight";
 import { footer } from "@/content/site";
 import { personalInfo } from "@/data/personal";
 import BackToTop from "./BackToTop";
@@ -19,7 +20,7 @@ export default function Footer() {
       >
         <div className="foot-shore">
           <p>
-            © {new Date().getFullYear()} {personalInfo.name} · {personalInfo.handle}
+            © {new Date().getFullYear()} {personalInfo.name} · {personalInfo.handle} · <Highlight text={footer.studio} />
           </p>
           <BackToTop>
             Back to top <span aria-hidden>↑</span>
