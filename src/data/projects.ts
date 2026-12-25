@@ -66,6 +66,34 @@ export const projects: Project[] = [
     },
   },
   {
+    // From github.com/devayu/strata (README, ARCHITECTURE.md, packages/shared and packages/server)
+    // and strata.offspace.studio, read 2026-12-25.
+    id: "strata",
+    studio: true,
+    category: "product",
+    title: "Strata",
+    kind: "Database client",
+    description:
+      "A free, open-source app for looking through and editing your Postgres and MongoDB data, on macOS, Windows, or your own server.",
+    record: [
+      "One filter syntax for both databases: type status:Pending amount:>=500 and it becomes SQL on Postgres or a query document on MongoDB.",
+      "MongoDB ids turn into links. A userId opens the matching document in users without copying it into another tab.",
+      "Edits wait as old and new values until you save them, and any connection can be locked to read only.",
+    ],
+    techStack: ["TypeScript", "React", "Rust", "Hono", "PostgreSQL", "MongoDB"],
+    githubLink: "https://github.com/devayu/strata",
+    liveLink: "https://strata.offspace.studio",
+    featured: true,
+    year: "2026",
+    status: "completed",
+    context: "side project",
+    images: {
+      desktop: "/work/strata-1440.webp",
+      mobile: "/work/strata-390.webp",
+      alt: "The end of the Strata landing page: Every layer. Finally quiet. over a dark oxblood ground crossed by a diagonal beam of orange light, with the name Strata in large faint letters.",
+    },
+  },
+  {
     id: "logbase",
     category: "product",
     title: "Logbase",
@@ -338,7 +366,7 @@ export const categories = [
     line: "Apps I built from scratch: idea, backend, interface, and all.",
     intro:
       "Products I built on my own time because I wanted them to exist, handling the data, the backend, the UI, and ~~probably too many~~ late-night details.",
-    deck: ["hush", "beacon", "logbase"],
+    deck: ["hush", "beacon", "strata", "logbase"],
   },
   {
     id: "client",

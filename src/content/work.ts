@@ -195,6 +195,66 @@ export const projectStories: Record<string, ProjectStory> = {
     ],
   },
 
+  // github.com/devayu/strata: README.md, ARCHITECTURE.md, packages/shared/src (humanFilter.ts,
+  // references.ts, safety.ts, uri.ts), packages/server/src (adapters, discovery.ts, store.ts),
+  // read 2026-12-25. The reason it exists is Ayush's own.
+  strata: {
+    overview:
+      "I wanted one app to look at my Postgres and MongoDB data. The ones I found were either paid or not very intuitive, so I built Strata. It opens both kinds of database in the same workspace, it's free, and the code is public.",
+    how: [
+      {
+        title: "One workspace, two databases",
+        body: "The workspace is React, and it talks to a small API: Hono when you host it yourself, Rust inside the desktop app. Both speak to Postgres and MongoDB through their own drivers. Each database has its own adapter, so the interface asks for rows the same way on both.",
+      },
+      {
+        title: "One way to filter",
+        body: "You type status:Pending amount:>=500 has:phone, with your real field names and values suggested as you go. Strata turns that into parameterized SQL on Postgres and a $match on MongoDB.",
+      },
+      {
+        title: "Ids you can follow",
+        body: "MongoDB doesn't store foreign keys, so most tools leave you copying a 24-character id into a new tab. Strata reads the field name instead: userId points to users, org_id to organizations. Click the arrow to peek at the linked document, or jump to it.",
+      },
+      {
+        title: "Aggregations without the brackets",
+        body: "You build $match, $group, $sort, $project and $lookup from dropdowns filled with your own fields and collections, and switch to the raw JSON whenever you want it.",
+      },
+      {
+        title: "Hard to break production",
+        body: "Double-click a cell and the change waits next to the old value until you save it. A connection locked to read only refuses writes on the server. A DROP, a TRUNCATE, or a DELETE without a WHERE stops and asks you first.",
+      },
+      {
+        title: "Connecting is a paste",
+        body: "Paste a connection string or the whole line from your .env file, or pick a database it found running locally or in Docker. Passwords are encrypted with AES-256-GCM and stay on your machine.",
+      },
+      {
+        title: "Desktop or your own server",
+        body: "It runs as an app on macOS and Windows, or in the browser with one Docker command. The desktop builds are early previews and aren't signed by Apple yet, so macOS needs one extra step the first time you open it.",
+      },
+    ],
+    stackNotes: [
+      {
+        piece: "Rust and Tauri",
+        why: "The desktop app started on Electron. Moving it to Tauri took the Mac download from about 100 MB to under 5.",
+      },
+      {
+        piece: "Hono",
+        why: "The small API behind the version you host yourself.",
+      },
+      {
+        piece: "Native database drivers",
+        why: "Talking to each database directly keeps their own types and errors, which a shared layer on top would flatten.",
+      },
+      {
+        piece: "CodeMirror",
+        why: "The SQL and JSON editors, with highlighting and autocomplete.",
+      },
+      {
+        piece: "Zod",
+        why: "On the version you host, one set of schemas checks every request before it reaches a database.",
+      },
+    ],
+  },
+
   // github.com/devayu/logbase: simple-log-sdk/src (core/tracker.ts,
   // react/TrackerProvider.tsx, react/useTracker.ts), simple-log-frontend
   // (prisma/schema.prisma, app/api/trackEvent, app/api/verifyProjectKey,

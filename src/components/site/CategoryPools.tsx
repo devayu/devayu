@@ -23,6 +23,12 @@ const FAN: Record<number, { r0: number; r1: number; x1: number; y1: number }[]> 
     { r0: 2, r1: 0, x1: 0, y1: -30 },
     { r0: -1, r1: 9, x1: 22, y1: -14 },
   ],
+  4: [
+    { r0: -4, r1: -11, x1: -27, y1: -8 },
+    { r0: 3, r1: -4, x1: -9, y1: -26 },
+    { r0: -2, r1: 4, x1: 9, y1: -26 },
+    { r0: 1, r1: 11, x1: 27, y1: -8 },
+  ],
 };
 
 export default function CategoryPools() {
